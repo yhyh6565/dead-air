@@ -24,3 +24,22 @@ export const CLICKS_RED_PER_S = 5;
 // Arrivals: a letter enters the inbox when the clock reaches its sent time (src/state/schedule.ts).
 // Fairness: before every bar end a careful player must have had a real letter long enough to read it.
 export const READ_MS = 6_000; // game-design.md v5: a letter takes 4-6 s to read with hover
+
+// Audio (src/audio). Hard cap on master gain: nothing the engine does can exceed it (audio R12).
+export const MASTER_MAX = 0.25;
+export const AUDIO_DEAD_AIR_FADE_S = 0.05; // master to 0
+export const AUDIO_DEAD_AIR_MS = 2_000; // silence length before the bed resumes
+export const AUDIO_ENDING_FADE_S = 1.5;
+export const AUDIO_DRONE_HZ = 55; // two sines: 55 Hz and 55 + AUDIO_DRONE_BEAT_HZ
+export const AUDIO_DRONE_BEAT_HZ = 0.7;
+export const AUDIO_DRONE_GAIN = 0.05; // per oscillator, before master
+export const AUDIO_STATIC_MIN = 0.02; // static gain at --noise 0
+export const AUDIO_STATIC_MAX = 0.12; // static gain at --noise 1 (cap)
+export const AUDIO_STATIC_LOWPASS_HZ = 1_200;
+export const AUDIO_ACT4_BED = 0.08; // bed level multiplier in Act 4 ("near silence")
+export const AUDIO_CHIME_HZ = 880;
+export const AUDIO_CHIME_GAIN = 0.5;
+export const AUDIO_CHIME_DECAY_S = 0.4;
+export const AUDIO_WRONG_DETUNE_CENTS = 40;
+export const AUDIO_SPEECH_RATE = 0.7;
+export const AUDIO_SPEECH_VOLUME = 0.3;
