@@ -17,7 +17,7 @@ Deadline: 2026-12-04 14:00 PT = 2026-12-05 07:00 KST. Target submit: 2026-12-04 
 1. ~~T26 review 2~~ done 2026-11-30: verdict "ship after 3 small fixes"; all 3 merged (PR #7, #8). Demo shot list: see review in kiro-notes.
 2. **Check by ear (user):** sound balance at master 0.25, Act 4 speech voice. Toggle is in the desk top bar.
 3. ~~Old letters~~ fixed: inbox is always newest sent time first (PR #7).
-4. **Feature freeze**, then Day 5: demo video (< 3 min, 5 shots in game-design.md "Demo video"), Devpost write-up from `docs/kiro-notes.md` (cover specs vs vibe, steering, hooks, MCP, property tests, custom agents, powers, IDE vs CLI), submit.
+4. **Feature freeze: DONE 2026-11-30** (after station wordmark + serif headings, PR #10). Only bug fixes from here. Day 5: demo video (< 3 min, 5 shots in game-design.md "Demo video"), Devpost write-up from `docs/kiro-notes.md` (cover specs vs vibe, steering, hooks, MCP, property tests, custom agents, powers, IDE vs CLI), submit.
 5. Optional, cut first: waveform display (engine already exposes an analyser), Vic DMs, ND-07 retry comment.
 
 ## Decisions to keep (do not reopen)

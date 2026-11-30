@@ -3,6 +3,7 @@ import { useGame } from '../state/store';
 import { SITE } from '../data/site';
 import { PERSONA_FIELDS } from '../data/persona';
 import { ARCHIVE } from '../data/endings';
+import { Wordmark } from '../ui/Wordmark';
 import './public.css';
 
 const NAME_MAX = 20;
@@ -14,6 +15,10 @@ function Shell({ head, foot, children }: { head: React.ReactNode; foot?: React.R
     <div data-surface="public">
       <div className="pub-wrap">
         <p className="pub-note" role="note">{SITE.narrowNote}</p>
+        <div className="pub-brand">
+          <Wordmark />
+          <span className="pub-brand__meta">{SITE.brandMeta}</span>
+        </div>
         {head}
         <main className="pub-main">{children}</main>
         {foot}
@@ -70,7 +75,7 @@ function Home() {
   const goTo = useGame((g) => g.goTo);
   return (
     <Shell
-      head={<header className="pub-head"><h1>{SITE.station}</h1><p className="pub-tag">{SITE.tagline}</p></header>}
+      head={<header className="pub-head"><h1 className="sr-only">{SITE.station}</h1><p className="pub-lead">{SITE.tagline}</p></header>}
       foot={<footer><button type="button" className="pub-link" onClick={() => goTo('hr')}>{SITE.staffLinkLabel}</button></footer>}
     >
       <section aria-labelledby="sched-h">
