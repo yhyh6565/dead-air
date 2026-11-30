@@ -48,6 +48,10 @@ export function Desk() {
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, [panel]);
+  const [handoffSeen, setHandoffSeen] = useState(false);
+  useEffect(() => {
+    if (panel === 'handoff') setHandoffSeen(true);
+  }, [panel]);
   const toggle = (p: 'handoff' | 'staff') => setPanel((cur) => (cur === p ? null : p));
 
   const final = act === 4;
@@ -69,7 +73,7 @@ export function Desk() {
         <Chat />
         <div className="desk-tabs">
           {(['handoff', 'staff'] as const).map((p) => (
-            <button key={p} type="button" ref={(el) => { tabRefs.current[p] = el; }} aria-expanded={panel === p} onClick={() => toggle(p)}>
+            <button key={p} type="button" ref={(el) => { tabRefs.current[p] = el; }} aria-expanded={panel === p} data-hint={p === 'handoff' && !handoffSeen ? 'true' : undefined} onClick={() => toggle(p)}>
               {LABELS[p]}
             </button>
           ))}

@@ -3,7 +3,7 @@
 Source: docs/game-design.md v5, "Persona onboarding", "Arc" Act 0.
 
 R1. When the page loads without parameters, the system shall show the public station homepage: show name, schedule, episode archive, "Send a letter", and a small "Staff" link.
-R2. The homepage shall show the tagline "On air since 1974. Nobody has asked us to stop."
+R2. The homepage shall show the tagline "On air since 1974."
 R3. The episode archive shall list past transcripts. Each transcript shall look normal except its last lines (data in `src/data/endings.ts`).
 R4. When the player opens "Staff", the system shall show the HR portal page "Confirm your details for payroll".
 R5. The HR portal shall show each persona field from `src/data/persona.ts` with its own Confirm control. The player shall confirm every field before continuing.

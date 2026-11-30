@@ -132,9 +132,13 @@ describe('tick and acts (task 4)', () => {
   it('real durations move through the acts; Act 3 bar is 20 s; 04:45 = Missing', () => {
     let s = atAct(2);
     s = clean(s, ACTS[2].realMs);
-    expect([s.act, s.clock, s.barLeft]).toEqual([3, 120, 20_000]);
+    // Float leftovers can carry a few ms of Act 3 time past the boundary; allow 1e-6 minutes.
+    expect(s.act).toBe(3);
+    expect(s.clock).toBeCloseTo(120, 6);
+    expect(s.barLeft).toBeCloseTo(20_000, 3);
     s = clean(s, ACTS[3].realMs);
-    expect([s.act, s.clock, s.exposure]).toEqual([4, 210, 0]);
+    expect([s.act, s.exposure]).toEqual([4, 0]);
+    expect(s.clock).toBeCloseTo(210, 6);
     expect(s.checkpoint.act).toBe(4);
     s = tick(s, ACTS[4].realMs, none);
     expect(s.clock).toBe(225);

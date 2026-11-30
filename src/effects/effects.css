@@ -61,11 +61,11 @@ html[data-vu='red'] .break-letter {
 }
 
 /* Desk VU meter: 12 segments lit by --noise (set on <html> by useNoise). */
-.vu { position: relative; --vu-on: var(--color-text-muted, #888); flex: 0 0 8rem; height: var(--space-3, 0.75rem); }
-.vu__segs { display: flex; gap: 2px; width: 100%; height: 100%; }
+.vu { position: relative; --vu-on: var(--color-text-muted, #888); flex: 0 0 auto; display: flex; align-items: center; gap: var(--space-2, 0.5rem); height: var(--space-3, 0.75rem); }
+.vu__segs { display: flex; gap: 2px; width: 8rem; height: 100%; }
 .vu__seg { flex: 1; min-width: 0; border-radius: 1px; background: var(--color-raised, #222); border: 1px solid var(--color-border, #444); }
 html[data-vu='green'] .vu { --vu-on: var(--color-ok-subtle, #cfe8d6); }
 html[data-vu='amber'] .vu { --vu-on: color-mix(in srgb, var(--color-accent-onair, #b42318) 45%, #e0a526); }
 html[data-vu='red'] .vu { --vu-on: var(--color-accent-onair, #b42318); }
 .vu__seg { background: color-mix(in srgb, var(--vu-on) calc(clamp(0, (var(--noise, 0) * 12 - var(--i)), 1) * 100%), var(--color-raised, #222)); }
-.vu-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.vu-label { font-size: var(--font-size-1, 0.75rem); color: var(--color-text-muted, #888); white-space: nowrap; }

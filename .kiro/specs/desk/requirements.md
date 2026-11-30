@@ -23,7 +23,7 @@ R11. Where the user prefers reduced motion, new letters shall appear in place wi
 R12. Real letters shall never mention the station, the desk or staff, and shall never be sent from Hale St.
 R13. Every ladder letter shall mention the station or the desk.
 R14. Between 03:00 and 03:33, at least one in three letters shall be a real listener sent outside that window.
-R15. Exactly one duplicate letter shall arrive at about 03:40, outside the 03:00-03:33 window; the second copy shall have a different "sent from".
+R15. Exactly one duplicate letter shall arrive at about 03:50, outside the 03:00-03:33 window; the second copy shall have a different "sent from".
 R16. In Acts 2-3, no more than two wrong letters shall be next to each other at the top of the inbox.
 R17. When the player first rejects a letter on air, the next arriving letter shall be "Thank you for reading me."
 R18. When exposure rises, the next ladder letter (L1-L4) shall be placed in the inbox within the next three arrivals.

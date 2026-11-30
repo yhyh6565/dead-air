@@ -25,7 +25,7 @@ export const THANKS_LETTER: Letter = {
   sender: 'Anonymous',
   sentAt: '00:00', // stamped on arrival
   sentFrom: 'Unknown',
-  lines: [{ id: 'X-thanks-1', text: 'Thank you for reading me.' }],
+  lines: [{ id: 'X-thanks-1', text: 'Thank you to whoever is at the desk for reading me.' }],
   rules: ['R2'],
 };
 

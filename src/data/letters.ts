@@ -266,7 +266,7 @@ export const ACT2_LETTERS: Letter[] = [
     sentFrom: 'Wick End',
     lines: [
       { id: 'A2-lamp-1', text: 'Is it true there is a desk with a green lamp, and that someone sits at it all night?' },
-      { id: 'A2-lamp-2', text: 'My brother says no. My mother says she has seen it.' },
+      { id: 'A2-lamp-2', text: 'My brother says no. My mother says she saw whoever sits at it come in off the Line 2 bus in a yellow raincoat.' },
       { id: 'A2-lamp-3', text: 'I think it is nice that someone is up.', hidden: 'The lamp is not green. You know which colour it is.' },
     ],
     rules: ['R2'],
@@ -296,7 +296,7 @@ export const ACT2_LETTERS: Letter[] = [
       { id: 'A2-plate-1', text: 'A quick question for whoever is at the desk.' },
       { id: 'A2-plate-2', text: 'Do you get to eat on the shift?' },
       { id: 'A2-plate-3', text: 'There is a plate by your left hand.', hidden: 'I am standing next to the chair.' },
-      { id: 'A2-plate-4', text: 'I only ask because I worry.' },
+      { id: 'A2-plate-4', text: 'I only ask because the last Line 2 bus gets in at ten to one and you have not eaten since.' },
     ],
     rules: ['R2'],
   },
@@ -446,21 +446,6 @@ export const ACT3_LETTERS: Letter[] = [
     rules: ['R3'],
   },
   {
-    id: 'A3-brother-copy',
-    act: 3,
-    kind: 'duplicate',
-    sender: 'Annika S.',
-    sentAt: '03:20',
-    sentFrom: 'Eastfield',
-    lines: [
-      { id: 'A3-brother-copy-1', text: 'My brother and I stopped speaking in the spring.' },
-      { id: 'A3-brother-copy-2', text: 'Last night I heard the song we used to sing in the car. I called him at six.' },
-      { id: 'A3-brother-copy-3', text: 'He did not pick up, but he called back at noon.', hidden: 'He did not call back. I am the one who is calling.' },
-      { id: 'A3-brother-copy-4', text: 'We talked about the car.' },
-    ],
-    rules: ['R4'],
-  },
-  {
     id: 'A3-forecourt',
     act: 3,
     kind: 'real',
@@ -516,6 +501,21 @@ export const ACT3_LETTERS: Letter[] = [
       { id: 'A3-harbour-4', text: 'I am usually right.' },
     ],
     rules: [],
+  },
+  {
+    id: 'A3-brother-copy',
+    act: 3,
+    kind: 'duplicate',
+    sender: 'Annika S.',
+    sentAt: '03:50',
+    sentFrom: 'Eastfield',
+    lines: [
+      { id: 'A3-brother-copy-1', text: 'My brother and I stopped speaking in the spring.' },
+      { id: 'A3-brother-copy-2', text: 'Last night I heard the song we used to sing in the car. I called him at six.' },
+      { id: 'A3-brother-copy-3', text: 'He did not pick up, but he called back at noon.', hidden: 'He did not call back. I am the one who is calling.' },
+      { id: 'A3-brother-copy-4', text: 'We talked about the car.' },
+    ],
+    rules: ['R4'],
   },
   {
     id: 'A3-coat',
@@ -613,7 +613,7 @@ export const ACT3_LETTERS: Letter[] = [
     lines: [
       { id: 'A3-ropes-1', text: 'The person at the desk reads very quietly now. Better than before.' },
       { id: 'A3-ropes-2', text: 'The last few did not learn that until the end.' },
-      { id: 'A3-ropes-3', text: 'Keep going. Nearly there.', hidden: 'There is nowhere else for you to go.' },
+      { id: 'A3-ropes-3', text: 'Keep going. Nearly there.', hidden: 'The last one did not leave either.' },
     ],
     rules: ['R2'],
   },
@@ -641,7 +641,7 @@ export const ACT3_LETTERS: Letter[] = [
     lines: [
       { id: 'A3-goodnight-1', text: 'Whoever is at the desk, I hope you sleep well after.' },
       { id: 'A3-goodnight-2', text: 'It is a long night. I know how it is.' },
-      { id: 'A3-goodnight-3', text: 'The radio goes quiet at a quarter to five. Be home before it does.', hidden: 'You will not be.' },
+      { id: 'A3-goodnight-3', text: 'The radio goes quiet at a quarter to five. Be home before it does.', hidden: 'The bus has already gone.' },
     ],
     rules: ['R2'],
   },
@@ -669,7 +669,7 @@ export const ACT3_LETTERS: Letter[] = [
     lines: [
       { id: 'A3-last-1', text: 'One more for the desk before the last one.' },
       { id: 'A3-last-2', text: 'It will be from someone you know. You will want to read it twice.' },
-      { id: 'A3-last-3', text: 'Read it once.', hidden: 'It is already in the building.' },
+      { id: 'A3-last-3', text: 'Read it once.', hidden: 'It was written before you sat down.' },
     ],
     rules: ['R2'],
   },

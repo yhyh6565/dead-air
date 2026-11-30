@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { CHAT, type ChatEvent, type ChatLine } from '../data/chat';
 import { ACT1_LETTERS } from '../data/letters';
 import { fill } from '../data/fill';
@@ -41,6 +41,33 @@ export function Chat() {
   const direct = lines.filter((l) => l.dm);
   const asking = lines.find((l) => l.asksName && replies[l.id] === undefined);
 
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const pinned = useRef(true);
+  const [unseen, setUnseen] = useState(false);
+  const toEnd = () => {
+    const el = scrollRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+    pinned.current = true;
+    setUnseen(false);
+  };
+  // New line (or reply): stay on the newest unless the player scrolled up to read.
+  const count = lines.length + Object.keys(replies).length;
+  useLayoutEffect(() => {
+    if (pinned.current) toEnd();
+    else if (count > 0) setUnseen(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [count]);
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const onScroll = () => {
+      pinned.current = el.scrollHeight - el.scrollTop - el.clientHeight < 24;
+      if (pinned.current) setUnseen(false);
+    };
+    el.addEventListener('scroll', onScroll);
+    return () => el.removeEventListener('scroll', onScroll);
+  }, []);
+
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     const t = draft.trim();
@@ -65,12 +92,17 @@ export function Chat() {
   return (
     <aside className="desk-chat" aria-label={LABELS.chat}>
       <h2 className="desk-h">{LABELS.chat}</h2>
-      <ul className="desk-chat__list" aria-live="polite">{channel.map(line)}</ul>
-      {direct.length > 0 && (
-        <section aria-label={LABELS.direct}>
-          <h3 className="desk-h">{LABELS.direct}</h3>
-          <ul className="desk-chat__list" aria-live="polite">{direct.map(line)}</ul>
-        </section>
+      <div className="desk-chat__scroll" ref={scrollRef}>
+        <ul className="desk-chat__list" aria-live="polite">{channel.map(line)}</ul>
+        {direct.length > 0 && (
+          <section aria-label={LABELS.direct}>
+            <h3 className="desk-h">{LABELS.direct}</h3>
+            <ul className="desk-chat__list" aria-live="polite">{direct.map(line)}</ul>
+          </section>
+        )}
+      </div>
+      {unseen && (
+        <button type="button" className="desk-btn desk-chat__new" onClick={toEnd}>{LABELS.newMessages}</button>
       )}
       {asking && (
         <form className="desk-chat__form" onSubmit={submit}>

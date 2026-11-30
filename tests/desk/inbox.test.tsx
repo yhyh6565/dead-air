@@ -54,7 +54,7 @@ describe('on-air inbox', () => {
     const { container } = render(<Inbox />);
     const view = container.querySelector<HTMLElement>('.desk-inbox__view')!;
     for (let t = 0; t <= 1000; t += 250) runFrame(t);
-    expect(view.style.getPropertyValue('--inbox-offset')).toBe('12px');
+    expect(view.style.getPropertyValue('--inbox-offset')).toBe('8px');
   });
 
   it('writes no drift variable with reduced motion', () => {
@@ -79,5 +79,14 @@ describe('on-air inbox', () => {
     expect(writes).toBe(0);
     expect(strip(container.innerHTML)).toBe(before);
     unsub();
+  });
+
+  it('resets the drift offset when the top letter is cleared', () => {
+    const { container } = render(<Inbox />);
+    const view = container.querySelector<HTMLElement>('.desk-inbox__view')!;
+    for (let t = 0; t <= 4000; t += 250) runFrame(t);
+    expect(parseFloat(view.style.getPropertyValue('--inbox-offset'))).toBeGreaterThan(0);
+    act(() => useGame.setState({ inbox: useGame.getState().inbox.slice(1) }));
+    expect(view.style.getPropertyValue('--inbox-offset')).toBe('-64px');
   });
 });

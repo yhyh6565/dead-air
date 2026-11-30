@@ -18,8 +18,8 @@ describe('desk', () => {
   it('shows a letter when its row is selected', () => {
     render(<Desk />);
     expect(screen.getByText('No letter selected')).toBeTruthy();
-    const first = useGame.getState().inbox[0]!;
-    fireEvent.click(screen.getAllByRole('button', { name: /^\d\d:\d\d/ })[0]!);
+    const first = useGame.getState().inbox[0]!; // Act 1 shows newest on top, so the store's first row is last
+    fireEvent.click(screen.getAllByRole('button', { name: /^\d\d:\d\d/ }).at(-1)!);
     expect(useGame.getState().selected).toBe(first);
     expect(screen.getByRole('button', { name: 'Approve' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Reject' })).toBeTruthy();

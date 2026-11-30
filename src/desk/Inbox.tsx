@@ -7,7 +7,7 @@ import { useReducedMotion } from '../effects/useReducedMotion';
 import { noteScrollBackAttempt } from './scrollBack';
 
 /** Drift speed of the on-air feed, px per second. */
-const DRIFT_PX_PER_S = 12;
+const DRIFT_PX_PER_S = 8;
 const FALLBACK_ROW_PX = 64;
 const UP_KEYS = new Set(['ArrowUp', 'PageUp', 'Home']);
 
@@ -26,6 +26,9 @@ export function Inbox() {
   const offset = useRef(0); // px; row i sits at offset + i * rowPx
   const prevTop = useRef<string | undefined>(undefined);
 
+  // Act 1 lists newest on top, like on air. Display order only; the store keeps oldest first.
+  const shown = act === 1 ? [...inbox].reverse() : inbox;
+
   const rowPx = () => listRef.current?.firstElementChild?.getBoundingClientRect().height || FALLBACK_ROW_PX;
   const write = () => viewRef.current?.style.setProperty('--inbox-offset', `${offset.current}px`);
 
@@ -35,6 +38,10 @@ export function Inbox() {
     const k = prevTop.current === undefined ? 0 : inbox.indexOf(prevTop.current);
     if (drifting && k > 0) {
       offset.current = Math.max(offset.current - k * rowPx(), -rowPx());
+      write();
+    } else if (drifting && k < 0 && inbox[0] !== undefined) {
+      // The old top letter was handled by the player: restart the feed at the top.
+      offset.current = -rowPx();
       write();
     }
     prevTop.current = inbox[0];
@@ -103,7 +110,7 @@ export function Inbox() {
       <h2 className="desk-h">{LABELS.inbox}</h2>
       <div className="desk-inbox__view" data-onair={onAir ? 'true' : undefined} ref={viewRef}>
         <ul ref={listRef}>
-          {inbox.map((id, i) => {
+          {shown.map((id, i) => {
             const l = getLetter(id);
             if (!l) return null;
             return (
