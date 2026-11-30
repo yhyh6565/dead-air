@@ -1,6 +1,6 @@
 # Tasks: game-state
 
-- [ ] 1. Scaffold Vite + React + TS, Vitest, fast-check, Zustand. Test: `npm test` runs.
+- [x] 1. Scaffold Vite + React + TS, Vitest, fast-check, Zustand. Test: `npm test` runs.
 - [ ] 2. `timings.ts` with all numbers from game-design.md v5. Test: type check.
 - [ ] 3. `addExposure`. Test: P1, P2, P6.
 - [ ] 4. `tick` and clock-to-act mapping. Test: P5, P9; act boundaries at 02:00, 03:00, 04:30.

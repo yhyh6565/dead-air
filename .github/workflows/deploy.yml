@@ -22,16 +22,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Build
+      - name: Test and build
         run: |
-          if [ -f package.json ]; then
-            npm ci
-            npm test --if-present
-            npm run build
-          else
-            mkdir -p dist
-            cp placeholder/index.html dist/index.html
-          fi
+          npm ci
+          npm test
+          npm run build
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
