@@ -43,3 +43,13 @@ Takeaway for the write-up: specs + property tests + content lint caught 1 and 2 
 ## Session wrap (2026-11-30)
 - Days 1-4 of the plan landed in one session through 5 PRs, each gated by CI. Pattern that worked: parent writes the contract, parallel role agents own disjoint files, a playtest agent finds what unit tests cannot, the finding becomes a test (fair supply, balance sim), then content/timing is tuned until it is green.
 - Open for next session: review 2, sound by ear, freeze, video, write-up (HANDOFF.md).
+
+## Review 2 (2026-11-30)
+- Verdict: ship after 3 small fixes, no blockers. Fixed: inbox newest-first; Act 4 dims at the edges and ON AIR breathes; ND-07 "On shift" turns to "Missing".
+- The inbox sort first made every tick write the store, which slowed the balance sim past the 5 s test timeout on CI (PR passed, deploy failed on a slower runner). Fixed both: no write when order is unchanged, and a 30 s timeout for the sim. "Green once on CI" is not "green on every runner".
+- Demo shots (live site):
+  1. Base URL -> footer Staff -> confirm HR rows (address, bus, cat, coat, key).
+  2. `?press=1` -> open a letter, hover the dotted line -> Handoff tab.
+  3. `?press=1&act=2` -> select a letter, sweep the mouse fast (VU red, text breaks).
+  4. `?press=1&act=2` -> approve the top letter each time; yellow coat -> bus -> cat in 4B -> key arrive about 20 s apart.
+  5. `?press=1&act=4` -> wait for the dim -> Approve -> letter read -> Staff: ND-07 turns to Missing.

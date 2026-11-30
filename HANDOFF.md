@@ -14,9 +14,9 @@ Deadline: 2026-12-04 14:00 PT = 2026-12-05 07:00 KST. Target submit: 2026-12-04 
 - Game: public site -> HR portal (persona) -> desk sign-in -> Acts 1-4 -> three endings (Missing / Home / Dead Air). Handoff rules, staff list, chat script, ladder letters closing in, desk-mic noise + VU + text break, listener count, Web Audio (off by default).
 
 ## Not done (in order)
-1. **T26 review 2** on the live site (stopped by the user before it ran). Brief to reuse: final reviewer, check review-1 fixes, 60-second judge impression, 3 cheapest polish changes, demo shot list, freeze verdict.
+1. ~~T26 review 2~~ done 2026-11-30: verdict "ship after 3 small fixes"; all 3 merged (PR #7, #8). Demo shot list: see review in kiro-notes.
 2. **Check by ear (user):** sound balance at master 0.25, Act 4 speech voice. Toggle is in the desk top bar.
-3. **Open observation:** early real letters (e.g. 01:50) can sit at the bottom of the inbox until 04:xx; drift may be too slow to hand them off. Decide: fine, or hand off letters older than N clock-minutes.
+3. ~~Old letters~~ fixed: inbox is always newest sent time first (PR #7).
 4. **Feature freeze**, then Day 5: demo video (< 3 min, 5 shots in game-design.md "Demo video"), Devpost write-up from `docs/kiro-notes.md` (cover specs vs vibe, steering, hooks, MCP, property tests, custom agents, powers, IDE vs CLI), submit.
 5. Optional, cut first: waveform display (engine already exposes an analyser), Vic DMs, ND-07 retry comment.
 
