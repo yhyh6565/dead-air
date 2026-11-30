@@ -3,6 +3,7 @@ import fc from 'fast-check';
 import { ACT1_LETTERS, ACT2_LETTERS, FINAL_LETTER } from '../../src/data/letters';
 import { ACTS, EXPOSURE_MAX } from '../../src/data/timings';
 import { useGame } from '../../src/state/store';
+import { getLetter } from '../../src/data/lookup';
 import { arrivalMs, bySentTime, sentMin } from '../../src/state/schedule';
 
 const g = () => useGame.getState();
@@ -216,5 +217,18 @@ describe('store: properties over random action sequences', () => {
       }),
       { numRuns: 100 },
     );
+  });
+});
+
+describe('store: inbox order (review 2)', () => {
+  it('on air the inbox is always newest sent time first', () => {
+    g().jumpTo(3, 2);
+    for (let t = 0; t < 120; t++) {
+      g().tick(1_000);
+      if (g().phase !== 'desk') break;
+      const s = g();
+      const times = s.inbox.map((id) => sentMin(s.stamps[id] ?? getLetter(id)!.sentAt));
+      for (let i = 1; i < times.length; i++) expect(times[i - 1]!, s.inbox.join(',')).toBeGreaterThanOrEqual(times[i]!);
+    }
   });
 });

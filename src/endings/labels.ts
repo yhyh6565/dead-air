@@ -5,6 +5,7 @@ export const ENDING_LABELS = {
   staffName: 'Name',
   staffCode: 'Code',
   staffStatus: 'Status',
+  onShift: 'On shift',
 } as const;
 
 /** ms per revealed letter line. */
