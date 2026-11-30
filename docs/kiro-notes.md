@@ -39,3 +39,7 @@ Takeaway for the write-up: specs + property tests + content lint caught 1 and 2 
 - Parallel agents shared one working tree; one agent's commit swept in another's unstaged file. Code was right, history muddled. Lesson: per-agent git worktrees for parallel writers.
 - Accessibility pass found real bugs a sighted mouse user never hits: buttons under an open panel stayed tabbable (fixed with inert), focus was lost when the Act 4 Reject button disappeared.
 - Perf: the desk was already ~120 fps under 4x CPU throttle; the one real win was not rewriting an unchanged CSS variable on <html> every frame (halved style recalcs).
+
+## Session wrap (2026-11-30)
+- Days 1-4 of the plan landed in one session through 5 PRs, each gated by CI. Pattern that worked: parent writes the contract, parallel role agents own disjoint files, a playtest agent finds what unit tests cannot, the finding becomes a test (fair supply, balance sim), then content/timing is tuned until it is green.
+- Open for next session: review 2, sound by ear, freeze, video, write-up (HANDOFF.md).

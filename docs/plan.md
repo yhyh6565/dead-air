@@ -1,5 +1,7 @@
 # Build plan (2026-11-30 -> 2026-12-04)
 
+**Status (2026-11-30, end of session):** T01-T25 done and deployed (PRs #1-#5), plus review 1 fixes. Open: T26 review 2, sound check by ear, freeze, Day 5 (T27 check, T28 video, T29 write-up, T30 submit). See HANDOFF.md.
+
 Deadline: 2026-12-04 14:00 PT = 2026-12-05 07:00 KST. Target: submit 2026-12-04 by 20:00 KST.
 Source of truth: docs/game-design.md (v5) and .kiro/specs/. Task ids below point to spec tasks (`spec#n`).
 
