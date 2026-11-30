@@ -90,7 +90,13 @@ export const useGame = create<GameStore>()((set, get) => {
         return;
       }
       if (g.act === 4 && id === FINAL_LETTER.id) {
-        return set({ phase: 'ending', ending: R.pickEnding(g, { approved4B: true }) });
+        // Vic reads it: record it as aired so the Missing ending shows this letter.
+        return set({
+          phase: 'ending',
+          ending: R.pickEnding(g, { approved4B: true }),
+          aired: [...g.aired, id],
+          log: { ...g.log, aired: [...g.log.aired, id] },
+        });
       }
       const r = R.approve(g, id);
       if (r.refused) return set({ refusedAt: performance.now() });

@@ -90,6 +90,7 @@ describe('store: flow', () => {
     g().approve(FINAL_LETTER.id);
     expect(g().phase).toBe('ending');
     expect(g().ending).toBe('missing');
+    expect(g().aired).toContain(FINAL_LETTER.id); // the Missing ending shows this letter, not L5
   });
 
   it('sign out is refused until the final letter is rejected', () => {
