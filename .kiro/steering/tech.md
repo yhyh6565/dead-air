@@ -3,7 +3,6 @@
 - Vite + React + TypeScript (strict). One Zustand store. CSS custom properties, masks, clip-path for effects.
 - Canvas/WebGL only if clearly worth it (VU and waveform may use a small canvas).
 - Deploy: GitHub Pages via `.github/workflows/deploy.yml` on push to `main`. Site URL: https://yhyh6565.github.io/dead-air/ -- so Vite `base` must be `/dead-air/`. The workflow runs `npm test` before `npm run build`; a failing test blocks the deploy.
-- When the Vite app exists (T01), delete `placeholder/`.
 - Everything runs in the browser. No webcam. No server handling of player input. Persona fields stay in memory and localStorage.
 - Pointer and scroll handlers write CSS variables. No React re-render per mouse move.
 - Pool DOM nodes for trails. Target 60 fps on a mid laptop.
