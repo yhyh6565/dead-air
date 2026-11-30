@@ -63,7 +63,7 @@ How it shows -- letters about the desk get more specific. Every ladder letter me
 | 1 | "A person in a yellow coat went in the station's side door at ten to one. I waved. They didn't wave back." | Downtown |
 | 2 | "The last 2 bus is empty except for the one from the station in the yellow coat. They get off at Hale & 9th." | Hale St area |
 | 3 | "There is a grey cat in the window of 4B. {cat} has been waiting up for the night desk." | Hale St |
-| 4 | "The key was under the mat. I let myself in. {cat} didn't mind. Nobody will notice for a few days." | 212 Hale St |
+| 4 | "The key was under the mat. I let myself in while you were at the desk. {cat} didn't mind. Nobody will notice for a few days." | 212 Hale St |
 | 5 | A letter from 212 Hale St, Apt 4B, sent now, signed {name}. Vic reads it at once. -> Missing | 212 Hale St, Apt 4B |
 
 After the player's first rejection, one letter arrives: "Thank you for reading me." (Being read by the desk is the contact.)

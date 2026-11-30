@@ -1,0 +1,50 @@
+/* Effects. Colors use design tokens (src/ui/tokens.css) with fallbacks. */
+
+.reveal-line {
+  --reveal-radius: 5rem;
+  position: relative;
+  display: inline-block;
+  /* faint dotted underline: the only cue. Native cursor is never hidden. */
+  border-bottom: 1px dotted var(--color-text-muted, rgba(200, 200, 200, 0.35));
+  outline-offset: 2px;
+}
+
+.reveal-line__hidden {
+  position: absolute;
+  inset: 0;
+  white-space: nowrap;
+  background: var(--color-bg, #0b0b0c);
+  color: var(--color-text, inherit);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 100ms linear; /* hide again well inside 150 ms */
+  -webkit-mask-image: radial-gradient(circle var(--reveal-radius) at var(--mx, -999px) var(--my, -999px), #000 98%, transparent 100%);
+  mask-image: radial-gradient(circle var(--reveal-radius) at var(--mx, -999px) var(--my, -999px), #000 98%, transparent 100%);
+}
+
+.reveal-line:hover .reveal-line__hidden {
+  opacity: 1;
+}
+
+/* Keyboard focus: the whole hidden text, no mask. */
+.reveal-line:focus .reveal-line__hidden,
+.reveal-line:focus-within .reveal-line__hidden {
+  opacity: 1;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+/* Reduced motion: instant swap of the whole line, no transition. */
+.reveal-line[data-reduced='true'] .reveal-line__hidden {
+  transition: none;
+}
+.reveal-line[data-reduced='true']:hover .reveal-line__hidden {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-line__hidden {
+    transition: none;
+  }
+}
