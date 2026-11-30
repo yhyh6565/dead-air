@@ -3,16 +3,19 @@
 .reveal-line {
   --reveal-radius: 5rem;
   position: relative;
-  display: inline-block;
+  /* One grid cell holds both layers, so the box fits the longer text. */
+  display: inline-grid;
   /* faint dotted underline: the only cue. Native cursor is never hidden. */
   border-bottom: 1px dotted var(--color-text-muted, rgba(200, 200, 200, 0.35));
   outline-offset: 2px;
 }
 
+.reveal-line__surface {
+  grid-area: 1 / 1;
+}
+
 .reveal-line__hidden {
-  position: absolute;
-  inset: 0;
-  white-space: nowrap;
+  grid-area: 1 / 1;
   background: var(--color-bg, #0b0b0c);
   color: var(--color-text, inherit);
   opacity: 0;
@@ -48,3 +51,21 @@
     transition: none;
   }
 }
+
+/* BreakText: letters shake and blur only while the desk is loud (red). */
+.break-word { display: inline-block; white-space: nowrap; }
+.break-letter { display: inline-block; }
+html[data-vu='red'] .break-letter {
+  transform: translate(calc(var(--bx) * var(--noise, 0) * 4px), calc(var(--by) * var(--noise, 0) * 3px));
+  filter: blur(calc(var(--bb) * var(--noise, 0) * 1.5px));
+}
+
+/* Desk VU meter: 12 segments lit by --noise (set on <html> by useNoise). */
+.vu { position: relative; --vu-on: var(--color-text-muted, #888); flex: 0 0 8rem; height: var(--space-3, 0.75rem); }
+.vu__segs { display: flex; gap: 2px; width: 100%; height: 100%; }
+.vu__seg { flex: 1; min-width: 0; border-radius: 1px; background: var(--color-raised, #222); border: 1px solid var(--color-border, #444); }
+html[data-vu='green'] .vu { --vu-on: var(--color-ok-subtle, #cfe8d6); }
+html[data-vu='amber'] .vu { --vu-on: color-mix(in srgb, var(--color-accent-onair, #b42318) 45%, #e0a526); }
+html[data-vu='red'] .vu { --vu-on: var(--color-accent-onair, #b42318); }
+.vu__seg { background: color-mix(in srgb, var(--vu-on) calc(clamp(0, (var(--noise, 0) * 12 - var(--i)), 1) * 100%), var(--color-raised, #222)); }
+.vu-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

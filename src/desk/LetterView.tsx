@@ -3,6 +3,7 @@ import { FINAL_LETTER } from '../data/letters';
 import { getLetter } from '../data/lookup';
 import { fill } from '../data/fill';
 import { RevealLine } from '../effects/RevealLine';
+import { BreakText, BREAK_MAX_LETTERS } from '../effects/BreakText';
 import { LABELS } from './labels';
 
 export function LetterView() {
@@ -30,6 +31,7 @@ export function LetterView() {
       </section>
     );
   }
+  let budget = BREAK_MAX_LETTERS; // only the first 200 characters of the body may break
   return (
     <section className="desk-letter" aria-label={fill(letter.sender, persona)}>
       <dl className="desk-letter__head">
@@ -38,15 +40,20 @@ export function LetterView() {
         <div><dt>{LABELS.sentFrom}</dt><dd>{fill(letter.sentFrom, persona)}</dd></div>
       </dl>
       <div className="desk-letter__body">
-        {letter.lines.map((line) => (
+        {letter.lines.map((line) => {
+          const text = line.hidden ? '' : fill(line.text, persona);
+          const limit = Math.max(0, budget);
+          budget -= text.length;
+          return (
           <p key={line.id}>
             {line.hidden ? (
               <RevealLine id={line.id} surface={fill(line.text, persona)} hidden={fill(line.hidden, persona)} />
             ) : (
-              fill(line.text, persona)
+              <BreakText text={text} limit={limit} />
             )}
           </p>
-        ))}
+          );
+        })}
       </div>
       <div className="desk-letter__actions">
         <button type="button" className="desk-btn" onClick={() => reject(letter.id)}>{LABELS.reject}</button>

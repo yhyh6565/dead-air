@@ -87,7 +87,12 @@ export function addExposure(s: State, source: ExposureSource): State {
     log: source === 'noise' ? { ...s.log, noiseEvents: s.log.noiseEvents + 1 } : s.log,
   };
   // shortcut: exposure 5 jumps straight to Missing; the UI shows the exposure-5 letter before the ending screen.
-  return next.exposure >= EXPOSURE_MAX ? endWith(next, 'missing') : next;
+  if (next.exposure < EXPOSURE_MAX) return next;
+  // L5 is read at once: record it as aired so the Missing ending shows it (once).
+  const withL5: State = next.aired.includes('L5')
+    ? next
+    : { ...next, aired: [...next.aired, 'L5'], log: { ...next.log, aired: [...next.log.aired, 'L5'] } };
+  return endWith(withL5, 'missing');
 }
 
 /** R3: Act 1 clock advances only when the player finishes an Act 1 letter. */

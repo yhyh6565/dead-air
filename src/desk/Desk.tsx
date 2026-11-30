@@ -1,9 +1,12 @@
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useGame } from '../state/store';
 import { TopBar } from './TopBar';
 import { Inbox } from './Inbox';
 import { LetterView } from './LetterView';
 import { Slot } from './Slot';
+import { Chat } from './Chat';
+import { HandoffDoc } from './HandoffDoc';
+import { StaffTab } from './StaffTab';
 import { LABELS } from './labels';
 import './desk.css';
 
@@ -24,6 +27,29 @@ export function Desk() {
     return () => cancelAnimationFrame(id);
   }, []);
 
+  const [panel, setPanel] = useState<'handoff' | 'staff' | null>(null);
+  const panelRef = useRef<HTMLElement>(null);
+  const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const opened = useRef<'handoff' | 'staff' | null>(null);
+
+  // Focus moves into the panel on open and back to its tab button on close.
+  useEffect(() => {
+    if (panel) {
+      opened.current = panel;
+      panelRef.current?.focus();
+    } else if (opened.current) {
+      tabRefs.current[opened.current]?.focus();
+      opened.current = null;
+    }
+  }, [panel]);
+  useEffect(() => {
+    if (!panel) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setPanel(null);
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [panel]);
+  const toggle = (p: 'handoff' | 'staff') => setPanel((cur) => (cur === p ? null : p));
+
   const final = act === 4;
   return (
     <main data-surface="desk" className="desk">
@@ -33,13 +59,20 @@ export function Desk() {
         <div className="desk-centre">
           {!final && <Slot />}
           <LetterView />
+          {panel && (
+            <section ref={panelRef} tabIndex={-1} className="desk-panel" aria-label={panel === 'handoff' ? LABELS.handoff : LABELS.staff}>
+              <button type="button" className="desk-btn desk-panel__close" onClick={() => setPanel(null)}>{LABELS.close}</button>
+              {panel === 'handoff' ? <HandoffDoc /> : <StaffTab />}
+            </section>
+          )}
         </div>
-        <aside className="desk-chat" aria-label={LABELS.chat}>
-          <h2 className="desk-h">{LABELS.chat}</h2>
-        </aside>
+        <Chat />
         <div className="desk-tabs">
-          <button type="button" disabled title={LABELS.soon}>{LABELS.handoff}</button>
-          <button type="button" disabled title={LABELS.soon}>{LABELS.staff}</button>
+          {(['handoff', 'staff'] as const).map((p) => (
+            <button key={p} type="button" ref={(el) => { tabRefs.current[p] = el; }} aria-expanded={panel === p} onClick={() => toggle(p)}>
+              {LABELS[p]}
+            </button>
+          ))}
         </div>
       </div>
     </main>
