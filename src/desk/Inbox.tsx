@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useGame } from '../state/store';
-import { letterById } from '../data/letters';
+import { getLetter } from '../data/lookup';
 import { fill } from '../data/fill';
 import { LABELS } from './labels';
 import { useReducedMotion } from '../effects/useReducedMotion';
@@ -16,6 +16,7 @@ export function Inbox() {
   const selected = useGame((g) => g.selected);
   const act = useGame((g) => g.act);
   const persona = useGame((g) => g.persona);
+  const stamps = useGame((g) => g.stamps);
   const select = useGame((g) => g.select);
   const onAir = act === 2 || act === 3;
   const reduced = useReducedMotion();
@@ -103,7 +104,7 @@ export function Inbox() {
       <div className="desk-inbox__view" data-onair={onAir ? 'true' : undefined} ref={viewRef}>
         <ul ref={listRef}>
           {inbox.map((id, i) => {
-            const l = letterById(id);
+            const l = getLetter(id);
             if (!l) return null;
             return (
               <li key={id}>
@@ -115,7 +116,7 @@ export function Inbox() {
                   aria-current={selected === id ? 'true' : undefined}
                   onClick={() => select(id)}
                 >
-                  <span className="mono desk-row__time">{l.sentAt}</span>
+                  <span className="mono desk-row__time">{stamps[id] ?? l.sentAt}</span>
                   <span className="desk-row__sender">{fill(l.sender, persona)}</span>
                   <span className="desk-row__line">{fill(l.lines[0]?.text ?? '', persona)}</span>
                 </button>
