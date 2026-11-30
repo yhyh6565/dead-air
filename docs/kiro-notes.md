@@ -32,3 +32,10 @@ Takeaway for the write-up: specs + property tests + content lint caught 1 and 2 
 - Turned that finding into a content test before writing more content: "fair supply" checks that before every bar end enough real letters have arrived 6 s earlier. It was red on purpose; the copywriter's job (T18) was "make it green". Spec-as-test, not spec-as-prose.
 - Arrival moved from a fixed interval to "when the clock reaches the sent time", so a letter can never show a time later than the shift clock (another M1 finding).
 - Before each parallel wave, the parent writes the shared contract (store fields/actions, data shapes, lookup) and gives each agent exclusive files. Day 3 ran 4 agents with no merge conflicts; 137 tests green after integration.
+
+## 2026-12-03 (Day 4 tuning)
+- Balance by simulation, not by feel: tests/sim drives the real store with three scripted players (careful, rushed, reckless), 200 shifts each, seeded. It asserts the targets (careful Missing <= 5%, rushed 30-70%, reckless >= 95%), so a balance regression fails CI. Tuning only touched two numbers in timings.ts (Act 2 230 s, Act 3 190 s).
+- Simulation vs a human-like browser bot disagreed in a useful way: the simulated careful player never got exposure (it "knows" every letter's kind), while the browser bot playing by the handoff rules reached the Home ending (exposure 2-4) -- one dead air and one wrong letter aired. The real tension lives in reading time, which the sim abstracts away.
+- Parallel agents shared one working tree; one agent's commit swept in another's unstaged file. Code was right, history muddled. Lesson: per-agent git worktrees for parallel writers.
+- Accessibility pass found real bugs a sighted mouse user never hits: buttons under an open panel stayed tabbable (fixed with inert), focus was lost when the Act 4 Reject button disappeared.
+- Perf: the desk was already ~120 fps under 4x CPU throttle; the one real win was not rewriting an unchanged CSS variable on <html> every frame (halved style recalcs).

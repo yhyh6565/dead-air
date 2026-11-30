@@ -104,8 +104,8 @@ One sends a letter in Act 2 (rejected by rule 2): "... Please reject this after 
 |---|---|---|---|---|---|---|
 | 0 Hire | -- | 1:30 | -- | -- | -- | Public site (archive transcripts end oddly). HR portal: confirm details. Sign in with desk code. |
 | 1 Handoff | 01:00-02:00 | 2:30 | none | 5, own pace | 1 of 5 | Off air. Read R.'s handoff. Chat hellos. Slot shown greyed. Teaches hover and rule 2. No exposure possible. |
-| 2 On air | 02:00-03:00 | 3:30 | 25 s | ~18 | ~35% | ON AIR lights. Inbox scrolls by itself. Slot bar live. VU matters. Ladder letters begin. One former-staff letter. |
-| 3 Close | 03:00-04:30 | 3:00 | 20 s | ~22 | ~50% | 03:00-03:33 window. Duplicate at 03:50. Name question in chat. Vic DMs (optional). |
+| 2 On air | 02:00-03:00 | 3:50 | 25 s | ~18 | ~35% | ON AIR lights. Inbox scrolls by itself. Slot bar live. VU matters. Ladder letters begin. One former-staff letter. |
+| 3 Close | 03:00-04:30 | 3:10 | 20 s | ~22 | ~50% | 03:00-03:33 window. Duplicate at 03:50. Name question in chat. Vic DMs (optional). |
 | 4 Sign-off | 04:30-04:44 | 1:00 | none | 1 | -- | Slot, bar and VU stop. The 4B letter: "I'm home now. Come home when you're done." Vic: "This one's for you." Dana: "Need one more!" R. (deactivated): "If it's read, there are two of you." Two actions only: Reject then Sign out, or Approve. |
 
 Careful-player check: a letter takes 4-6 s to read with hover. A 25 s bar allows 4-5 reads at 35% wrong; a 20 s bar allows 3-4 reads at 50% wrong. A careful player always finds one real letter. A rushing player reaches exposure 5 in about 10 letters.
