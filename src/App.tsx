@@ -1,14 +1,16 @@
+import { useGame } from './state/store';
 import { TokenPreview } from './ui/TokenPreview';
+import { PublicSite } from './public/PublicSite';
+import { Desk } from './desk/Desk';
+import { EndingScreen } from './endings/EndingScreen';
 
-// Placeholder shell. ui-builder replaces this in T07/T08.
+const showTokens = new URLSearchParams(window.location.search).has('tokens');
+
+// Routing is one store value (phase). No router library (public-site design).
 export function App() {
-  if (new URLSearchParams(window.location.search).get('tokens') === '1') {
-    return <TokenPreview />;
-  }
-  return (
-    <main>
-      <h1>Night Signal FM</h1>
-      <p>The overnight show is back soon. On air since 1974.</p>
-    </main>
-  );
+  const phase = useGame((g) => g.phase);
+  if (showTokens) return <TokenPreview />;
+  if (phase === 'desk') return <Desk />;
+  if (phase === 'ending') return <EndingScreen />;
+  return <PublicSite />;
 }

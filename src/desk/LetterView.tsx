@@ -1,0 +1,55 @@
+import { useGame } from '../state/store';
+import { FINAL_LETTER, letterById } from '../data/letters';
+import { fill } from '../data/fill';
+import { RevealLine } from '../effects/RevealLine';
+import { LABELS } from './labels';
+
+export function LetterView() {
+  const act = useGame((g) => g.act);
+  const selected = useGame((g) => g.selected);
+  const rejected4B = useGame((g) => g.rejected4B);
+  const persona = useGame((g) => g.persona);
+  const approve = useGame((g) => g.approve);
+  const reject = useGame((g) => g.reject);
+  const signOut = useGame((g) => g.signOut);
+
+  if (act === 4 && rejected4B) {
+    return (
+      <section className="desk-letter" data-empty="true">
+        <button type="button" className="desk-btn" onClick={signOut}>{LABELS.signOut}</button>
+      </section>
+    );
+  }
+  const letter = act === 4 ? FINAL_LETTER : selected ? letterById(selected) : undefined;
+  if (!letter) {
+    return (
+      <section className="desk-letter" data-empty="true">
+        <p className="desk-muted">{LABELS.noLetter}</p>
+      </section>
+    );
+  }
+  return (
+    <section className="desk-letter" aria-label={fill(letter.sender, persona)}>
+      <dl className="desk-letter__head">
+        <div><dt>{LABELS.from}</dt><dd>{fill(letter.sender, persona)}</dd></div>
+        <div><dt>{LABELS.sent}</dt><dd className="mono">{letter.sentAt}</dd></div>
+        <div><dt>{LABELS.sentFrom}</dt><dd>{fill(letter.sentFrom, persona)}</dd></div>
+      </dl>
+      <div className="desk-letter__body">
+        {letter.lines.map((line) => (
+          <p key={line.id}>
+            {line.hidden ? (
+              <RevealLine id={line.id} surface={fill(line.text, persona)} hidden={fill(line.hidden, persona)} />
+            ) : (
+              fill(line.text, persona)
+            )}
+          </p>
+        ))}
+      </div>
+      <div className="desk-letter__actions">
+        <button type="button" className="desk-btn" onClick={() => reject(letter.id)}>{LABELS.reject}</button>
+        <button type="button" className="desk-btn desk-btn--primary" onClick={() => approve(letter.id)}>{LABELS.approve}</button>
+      </div>
+    </section>
+  );
+}

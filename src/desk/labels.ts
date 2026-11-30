@@ -1,0 +1,20 @@
+// UI labels only. In-world text lives in src/data/.
+export const LABELS = {
+  inbox: 'Inbox',
+  approve: 'Approve',
+  reject: 'Reject',
+  nextOnAir: 'Next on air',
+  emptySlot: 'Empty',
+  pullBack: 'Pull back',
+  signOut: 'Sign out',
+  onAir: 'ON AIR',
+  noLetter: 'No letter selected',
+  from: 'From',
+  sent: 'Sent',
+  sentFrom: 'Sent from',
+  chat: 'Chat',
+  handoff: 'Handoff',
+  staff: 'Staff',
+  vu: 'Desk mic',
+  soon: 'Not available yet',
+} as const;

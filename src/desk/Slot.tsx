@@ -1,0 +1,50 @@
+import { useEffect, useRef } from 'react';
+import { useGame } from '../state/store';
+import { letterById } from '../data/letters';
+import { fill } from '../data/fill';
+import { ACTS } from '../data/timings';
+import { LABELS } from './labels';
+
+const barOf = (g: { act: number; barLeft: number }) => {
+  const ms = g.act === 2 || g.act === 3 ? ACTS[g.act].barMs : 0;
+  return ms > 0 ? Math.max(0, Math.min(1, g.barLeft / ms)) : 0;
+};
+
+export function Slot() {
+  const act = useGame((g) => g.act);
+  const slot = useGame((g) => g.slot);
+  const refusedAt = useGame((g) => g.refusedAt);
+  const persona = useGame((g) => g.persona);
+  const rejectSlot = useGame((g) => g.rejectSlot);
+  const ref = useRef<HTMLDivElement>(null);
+  const live = act === 2 || act === 3;
+
+  // The bar changes every frame: write the CSS variable, do not re-render.
+  useEffect(() => {
+    const set = (g: { act: number; barLeft: number }) => ref.current?.style.setProperty('--bar', String(barOf(g)));
+    set(useGame.getState());
+    return useGame.subscribe(set);
+  }, []);
+
+  const letter = slot ? letterById(slot) : undefined;
+  return (
+    <div
+      ref={ref}
+      className="desk-slot"
+      data-greyed={live ? undefined : 'true'}
+      data-shake={refusedAt ? refusedAt : undefined}
+    >
+      {/* key restarts the shake animation each time refusedAt changes */}
+      <div className="desk-slot__inner" key={refusedAt}>
+        <span className="desk-slot__label">{LABELS.nextOnAir}</span>
+        <span className="desk-slot__letter" data-testid="slot-letter">
+          {letter ? fill(letter.sender, persona) : LABELS.emptySlot}
+        </span>
+        {live && <span className="desk-slot__bar" aria-hidden="true" />}
+        {live && letter && (
+          <button type="button" className="desk-btn" onClick={rejectSlot}>{LABELS.pullBack}</button>
+        )}
+      </div>
+    </div>
+  );
+}

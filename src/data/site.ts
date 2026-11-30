@@ -1,0 +1,81 @@
+// Public station site copy. Stub shapes; the copywriter fills the text (T11).
+export interface ScheduleRow {
+  time: string; // '23:00'
+  show: string;
+  note?: string;
+}
+
+export interface SiteCopy {
+  station: string; // 'Night Signal FM'
+  tagline: string; // 'On air since 1974. Nobody has asked us to stop.'
+  about: string[];
+  schedule: ScheduleRow[];
+  sendLetterIntro: string[];
+  sendLetterThanks: string; // shown after a normal submit
+  staffLinkLabel: string; // small footer link that opens the HR portal
+  hrTitle: string; // 'Confirm your details for payroll'
+  hrIntro: string;
+  signInTitle: string;
+  signInHelp: string;
+  narrowNote: string; // 'This shift is best on a desktop.'
+  // Added by T07 (UI labels). Placeholder values; the copywriter fills them.
+  scheduleTitle: string;
+  aboutTitle: string;
+  archiveTitle: string;
+  archiveEmpty: string; // shown while ARCHIVE has no transcripts
+  sendLetterTitle: string;
+  sendLetterLabel: string; // label of the letter text area
+  sendLetterSubmit: string;
+  hrConfirmLabel: string; // per-field button
+  hrConfirmedLabel: string; // same button once confirmed
+  hrContinueLabel: string;
+  hrInvalid: string; // shown when a typed field is empty or over 20 characters
+  mapLabel: string; // accessible name of the commute map
+  mapStreet: string; // 'Hale St'
+  signInCodeLabel: string;
+  signInButton: string;
+}
+
+export const SITE: SiteCopy = {
+  station: 'Night Signal FM',
+  tagline: 'On air since 1974. Nobody has asked us to stop.',
+  about: [
+    'Night Signal FM is a small local station. We play music, read the weather and read your letters.',
+    'The overnight show runs from 01:00 until 04:44. Most of our listeners are awake for a reason.',
+    'We read every letter, usually the same night.',
+  ],
+  schedule: [
+    { time: '06:00', show: 'Morning Drive' },
+    { time: '10:00', show: 'The Weather and the Roads' },
+    { time: '14:00', show: 'Afternoon Records' },
+    { time: '19:00', show: 'Evening Requests' },
+    { time: '23:00', show: 'Late Music' },
+    { time: '01:00', show: 'The Overnight Show', note: 'Letters read on air until 04:44.' },
+  ],
+  sendLetterIntro: [
+    'Write to the overnight show. Tell us what you are listening to, or who is listening with you.',
+    'Letters are read by a person before they go on air. Not every letter is read out.',
+  ],
+  sendLetterThanks: 'Thanks for your letter. We read every one, usually the same night.',
+  staffLinkLabel: 'Staff',
+  hrTitle: 'Confirm your details for payroll',
+  hrIntro: 'Please confirm each detail below so we can set up your first shift. It takes about a minute.',
+  signInTitle: 'Desk sign-in',
+  signInHelp: 'Your desk code is on your offer letter. If it does not work, ask the person who held the desk before you.',
+  narrowNote: 'This shift is best on a desktop.',
+  scheduleTitle: 'Schedule',
+  aboutTitle: 'About the station',
+  archiveTitle: 'Archive',
+  archiveEmpty: 'No transcripts yet.',
+  sendLetterTitle: 'Send a letter',
+  sendLetterLabel: 'Your letter',
+  sendLetterSubmit: 'Send',
+  hrConfirmLabel: 'Confirm',
+  hrConfirmedLabel: 'Confirmed',
+  hrContinueLabel: 'Continue',
+  hrInvalid: 'Enter 1 to 20 characters.',
+  mapLabel: 'Commute map',
+  mapStreet: 'Hale St',
+  signInCodeLabel: 'Desk code',
+  signInButton: 'Sign in',
+};

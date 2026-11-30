@@ -15,6 +15,7 @@ dead-air/
     audio/          engine.ts
     public/         Home, Archive, SendLetter, HrPortal, SignIn
     desk/           Desk, Inbox, LetterView, Slot, Chat, HandoffDoc, StaffTab, TopBar (ON AIR, VU, clock, listeners)
+    endings/        EndingScreen (Missing, Home, Dead Air)
     ui/             tokens.css, shared primitives
   tests/            *.test.ts, *.property.test.ts
 ```
