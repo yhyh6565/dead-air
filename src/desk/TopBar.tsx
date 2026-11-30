@@ -28,7 +28,7 @@ export function TopBar() {
   return (
     <header className="desk-top">
       <span className="desk-top__clock mono" data-testid="shift-clock">{time}</span>
-      <span className="desk-top__onair" data-lit={onAir ? 'true' : 'false'}>{LABELS.onAir}</span>
+      <span className="desk-top__onair" data-lit={onAir ? 'true' : 'false'}>{LABELS.onAir}<span className="sr-only">: {onAir ? LABELS.live : LABELS.off}</span></span>
       <span className="vu" data-testid="vu">
         <span className="vu-label">{LABELS.vu}</span>
         <span className="vu__segs" aria-hidden="true">

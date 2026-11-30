@@ -56,6 +56,14 @@ export function Inbox() {
     }
     let id = 0;
     let last: number | null = null;
+    // Layout reads once, and again on resize: not every frame (a read after the write forces layout).
+    let h = viewRef.current?.clientHeight ?? 0;
+    let row = rowPx();
+    const measure = () => {
+      h = viewRef.current?.clientHeight ?? 0;
+      row = rowPx();
+    };
+    window.addEventListener('resize', measure);
     const frame = (now: number) => {
       const dt = last === null ? 0 : Math.min(now - last, 250);
       last = now;
@@ -63,12 +71,11 @@ export function Inbox() {
       write();
       // A row whose top has passed the bottom edge is handled: it leaves for good.
       // Not aired, not rejected. One store write per removal, none otherwise.
-      const h = viewRef.current?.clientHeight ?? 0;
       if (h > 0) {
-        const row = rowPx();
         const g = useGame.getState();
         const gone = g.inbox.filter((_, i) => offset.current + i * row >= h);
         if (gone.length) {
+          measure(); // the list changed: re-read once
           useGame.setState({
             inbox: g.inbox.filter((x) => !gone.includes(x)),
             selected: g.selected && gone.includes(g.selected) ? null : g.selected,
@@ -78,7 +85,10 @@ export function Inbox() {
       id = requestAnimationFrame(frame);
     };
     id = requestAnimationFrame(frame);
-    return () => cancelAnimationFrame(id);
+    return () => {
+      cancelAnimationFrame(id);
+      window.removeEventListener('resize', measure);
+    };
   }, [drifting]);
 
   // Nothing above the top can be scrolled back to. Count the attempts.
@@ -123,8 +133,8 @@ export function Inbox() {
                   aria-current={selected === id ? 'true' : undefined}
                   onClick={() => select(id)}
                 >
-                  <span className="mono desk-row__time">{stamps[id] ?? l.sentAt}</span>
-                  <span className="desk-row__sender">{fill(l.sender, persona)}</span>
+                  <span className="mono desk-row__time">{stamps[id] ?? l.sentAt}</span>{' '}
+                  <span className="desk-row__sender">{fill(l.sender, persona)}</span>{' '}
                   <span className="desk-row__line">{fill(l.lines[0]?.text ?? '', persona)}</span>
                 </button>
               </li>

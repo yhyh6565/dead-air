@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { useGame } from '../state/store';
 import { FINAL_LETTER } from '../data/letters';
 import { getLetter } from '../data/lookup';
@@ -5,6 +6,17 @@ import { fill } from '../data/fill';
 import { RevealLine } from '../effects/RevealLine';
 import { BreakText, BREAK_MAX_LETTERS } from '../effects/BreakText';
 import { LABELS } from './labels';
+
+/** Rejecting the 4B letter removes the button that had focus: put focus on Sign out. */
+function SignOutOnly({ onClick }: { onClick: () => void }) {
+  const ref = useRef<HTMLButtonElement>(null);
+  useEffect(() => { ref.current?.focus(); }, []);
+  return (
+    <section className="desk-letter" data-empty="true">
+      <button ref={ref} type="button" className="desk-btn" onClick={onClick}>{LABELS.signOut}</button>
+    </section>
+  );
+}
 
 export function LetterView() {
   const act = useGame((g) => g.act);
@@ -17,11 +29,7 @@ export function LetterView() {
   const signOut = useGame((g) => g.signOut);
 
   if (act === 4 && rejected4B) {
-    return (
-      <section className="desk-letter" data-empty="true">
-        <button type="button" className="desk-btn" onClick={signOut}>{LABELS.signOut}</button>
-      </section>
-    );
+    return <SignOutOnly onClick={signOut} />;
   }
   const letter = act === 4 ? FINAL_LETTER : selected ? getLetter(selected) : undefined;
   if (!letter) {

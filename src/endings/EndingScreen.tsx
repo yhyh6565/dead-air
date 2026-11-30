@@ -21,9 +21,11 @@ function useFocusOnMount<T extends HTMLElement>() {
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <main data-surface="public" className="end-fade">
-      <div className="pub-wrap">{children}</div>
-    </main>
+    <div data-surface="public" className="end-fade">
+      <div className="pub-wrap">
+          <main className="pub-main">{children}</main>
+      </div>
+    </div>
   );
 }
 
@@ -72,7 +74,6 @@ function Home() {
   if (!ready) return <Silence />;
   return (
     <Shell>
-      <header className="pub-head"><h1>{SITE.station}</h1></header>
       <section aria-labelledby="end-h">
         <h2 id="end-h" ref={h} tabIndex={-1}>{SITE.sendLetterTitle}</h2>
         {ENDINGS.home.lines.map((t, i) => <p key={i} className="pub-ok" role="status">{fill(t, persona)}</p>)}
@@ -88,7 +89,6 @@ function DeadAir() {
   if (!ready) return <Silence />;
   return (
     <Shell>
-      <header className="pub-head"><h1>{SITE.station}</h1></header>
       <section aria-labelledby="end-h">
         <h2 id="end-h" ref={h} tabIndex={-1}>{SITE.archiveTitle}</h2>
         <Transcripts items={[ENDINGS.deadair.transcript, ...ARCHIVE]} />
@@ -107,7 +107,6 @@ function StaffList() {
   const initial = (persona.name || '').trim().charAt(0);
   return (
     <Shell>
-      <header className="pub-head"><h1>{SITE.station}</h1></header>
       <section aria-labelledby="end-h">
         <h2 id="end-h" ref={h} tabIndex={-1}>{SITE.staffLinkLabel}</h2>
         <table className="end-staff">
@@ -163,8 +162,9 @@ function Missing() {
   if (staff) return <StaffList />;
   return (
     <main data-surface="desk" className="end-desk">
+      <h1 className="sr-only">{SITE.station}</h1>
       <div className="end-desk__top"><span className="end-onair">{L.onAir}</span></div>
-      <article ref={ref} className="end-letter" tabIndex={-1} aria-label={L.letterRegion}>
+      <article ref={ref} className="end-letter" tabIndex={-1} aria-label={L.letterRegion} aria-live="polite">
         <dl>
           <div><dd>{fill(letter.sender, persona)}</dd></div>
           <div><dd>{letter.from}</dd></div>

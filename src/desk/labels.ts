@@ -33,4 +33,9 @@ export const LABELS = {
   showLog: 'Show log',
   hideLog: 'Hide log',
   comment: 'Comment',
+  deskTitle: 'Letter desk',
+  panels: 'Panels',
+  chatLog: 'Chat messages',
+  live: 'live',
+  off: 'off',
 } as const;

@@ -56,13 +56,17 @@ export function Desk() {
 
   const final = act === 4;
   return (
-    <main data-surface="desk" className="desk">
+    <div data-surface="desk" className="desk">
       <TopBar />
-      <div className="desk-grid" data-final={final ? 'true' : undefined}>
+      <main className="desk-grid" data-final={final ? 'true' : undefined}>
+        <h1 className="sr-only">{LABELS.deskTitle}</h1>
         {!final && <Inbox />}
         <div className="desk-centre">
-          {!final && <Slot />}
-          <LetterView />
+          {/* While a panel covers the centre, what lies under it cannot take focus. */}
+          <div className="desk-centre__main" inert={panel ? true : undefined}>
+            {!final && <Slot />}
+            <LetterView />
+          </div>
           {panel && (
             <section ref={panelRef} tabIndex={-1} className="desk-panel" aria-label={panel === 'handoff' ? LABELS.handoff : LABELS.staff}>
               <button type="button" className="desk-btn desk-panel__close" onClick={() => setPanel(null)}>{LABELS.close}</button>
@@ -71,14 +75,14 @@ export function Desk() {
           )}
         </div>
         <Chat />
-        <div className="desk-tabs">
+        <nav className="desk-tabs" aria-label={LABELS.panels}>
           {(['handoff', 'staff'] as const).map((p) => (
             <button key={p} type="button" ref={(el) => { tabRefs.current[p] = el; }} aria-expanded={panel === p} data-hint={p === 'handoff' && !handoffSeen ? 'true' : undefined} onClick={() => toggle(p)}>
               {LABELS[p]}
             </button>
           ))}
-        </div>
-      </div>
-    </main>
+        </nav>
+      </main>
+    </div>
   );
 }

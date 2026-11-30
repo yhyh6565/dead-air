@@ -37,7 +37,8 @@ export function Slot() {
       {/* key restarts the shake animation each time refusedAt changes */}
       <div className="desk-slot__inner" key={refusedAt}>
         <span className="desk-slot__label">{LABELS.nextOnAir}</span>
-        <span className="desk-slot__letter" data-testid="slot-letter">
+        <span className="desk-slot__letter" data-testid="slot-letter" role="status">
+          <span className="sr-only">{LABELS.nextOnAir}: </span>
           {letter ? fill(letter.sender, persona) : LABELS.emptySlot}
         </span>
         {live && <span className="desk-slot__bar" aria-hidden="true" />}
