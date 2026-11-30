@@ -2,7 +2,6 @@ import type { LadderLine } from './types';
 
 // L0-L5 from docs/game-design.md v5. Every line mentions the station or the desk (rule R2 always applies).
 // L5 is stamped with the shift clock when it is sent.
-// L5 text is not given in the design doc; written here, change freely.
 export const LADDER: LadderLine[] = [
   {
     level: 0,
@@ -38,6 +37,6 @@ export const LADDER: LadderLine[] = [
     level: 5,
     sender: '{name}',
     sentFrom: '212 Hale St, Apt 4B',
-    text: 'I am writing to the night desk from my kitchen. {cat} is asleep on the sill. Please read this one tonight. {name}',
+    text: "Hi Vic. It's {name}, from 4B. I got home early tonight. {cat} was waiting by the door. I think I'll stay in. You can tell the desk they don't need to come back.",
   },
 ];
