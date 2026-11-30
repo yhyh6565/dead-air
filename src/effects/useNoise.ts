@@ -30,6 +30,7 @@ export function useNoise(): void {
       let lastX = NaN;
       let lastY = NaN;
       let inSpell = false;
+      let lastLevel = '';
       const moves: { t: number; d: number }[] = [];
       const clicks: number[] = [];
       const keys: number[] = [];
@@ -81,7 +82,11 @@ export function useNoise(): void {
           inSpell = true;
           useGame.getState().noise();
         }
-        root.style.setProperty('--noise', level.toFixed(3));
+        const lv = level.toFixed(3);
+        if (lv !== lastLevel) { // an unchanged write still dirties style for the whole page
+          lastLevel = lv;
+          root.style.setProperty('--noise', lv);
+        }
         if (root.dataset.vu !== vu) root.dataset.vu = vu;
       };
 
