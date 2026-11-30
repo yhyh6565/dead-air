@@ -95,7 +95,7 @@ describe('SoundToggle', () => {
 
 describe('bridge', () => {
   const fake = () => ({
-    setMode: vi.fn(), chime: vi.fn(), deadAirCut: vi.fn(), speak: vi.fn((_t: string) => true), cancelSpeech: vi.fn(),
+    setMode: vi.fn(), chime: vi.fn(), sting: vi.fn(), deadAirCut: vi.fn(), speak: vi.fn((_t: string) => true), cancelSpeech: vi.fn(),
     isEnabled: vi.fn(() => true), onEnabledChange: vi.fn(() => () => {}),
   });
   const wrong = [...NOT_REAL][0]!;
@@ -120,6 +120,20 @@ describe('bridge', () => {
     act(() => useGame.setState({ log: { ...s.log, deadAirCount: s.log.deadAirCount + 1 } }));
     act(() => useGame.setState({ selected: 'q' }));
     expect(f.deadAirCut).toHaveBeenCalledTimes(1);
+  });
+
+  it('stings: wrong letter, dead air, 4B and the loud event', () => {
+    const f = fake();
+    renderHook(() => useAudioBridge(f as never));
+    act(() => useGame.setState({ aired: [...useGame.getState().aired, wrong] }));
+    expect(f.sting).toHaveBeenCalledWith('wrong');
+    const s = useGame.getState();
+    act(() => useGame.setState({ log: { ...s.log, deadAirCount: s.log.deadAirCount + 1 } }));
+    expect(f.sting).toHaveBeenCalledWith('deadair');
+    act(() => useGame.getState().jumpTo(4, 0));
+    expect(f.sting).toHaveBeenCalledWith('letter4b');
+    act(() => void window.dispatchEvent(new Event('deadair:loud')));
+    expect(f.sting).toHaveBeenCalledWith('loud');
   });
 
   it('maps screens to bed modes', () => {
@@ -187,6 +201,19 @@ describe('engine', () => {
     e.dispose();
   });
 
+  it('stings: silent while off, and every gain stays within MASTER_MAX', () => {
+    const e = createEngine();
+    e.sting('wrong');
+    expect(contexts.length).toBe(0);
+    e.setEnabled(true);
+    const before = contexts[0]!.oscillators.length;
+    for (const k of ['deadair', 'wrong', 'letter4b', 'loud'] as const) e.sting(k);
+    expect(contexts[0]!.oscillators.length - before).toBe(2 + 3 + 1 + 2);
+    const bus = contexts[0]!.masters.find((n) => n.gain.value === MASTER_MAX && n !== contexts[0]!.masters[0]);
+    expect(bus).toBeDefined(); // the dead-air bus sits at the cap
+    e.dispose();
+  });
+
   it('speech: no error and returns false when speechSynthesis is missing', () => {
     const e = createEngine();
     e.setEnabled(true);
@@ -208,5 +235,31 @@ describe('engine', () => {
     expect(u.rate).toBeLessThan(1);
     expect(u.volume).toBeLessThan(0.5);
     e.dispose();
+  });
+});
+
+describe('SoundPrompt', () => {
+  beforeEach(() => { localStorage.clear(); useGame.getState().newShift(); useGame.getState().signIn(); });
+  it('asks once in Act 1, turns sound on from the click, and remembers the choice', async () => {
+    const { SoundPrompt } = await import('../../src/desk/SoundPrompt');
+    const { audio } = await import('../../src/audio/engine');
+    const { unmount } = render(<SoundPrompt />);
+    expect(screen.getByText('This shift is easier with headphones.')).toBeTruthy();
+    expect(contexts.length).toBe(0);
+    fireEvent.click(screen.getByRole('button', { name: 'Turn sound on' }));
+    expect(contexts.length).toBe(1);
+    expect(localStorage.getItem('deadair.sound')).toBe('on');
+    expect(screen.queryByText('This shift is easier with headphones.')).toBeNull();
+    unmount();
+    render(<SoundPrompt />);
+    expect(screen.queryByText('This shift is easier with headphones.')).toBeNull();
+    audio.dispose();
+  });
+  it('Keep it quiet leaves audio off', async () => {
+    const { SoundPrompt } = await import('../../src/desk/SoundPrompt');
+    render(<SoundPrompt />);
+    fireEvent.click(screen.getByRole('button', { name: 'Keep it quiet' }));
+    expect(contexts.length).toBe(0);
+    expect(localStorage.getItem('deadair.sound')).toBe('off');
   });
 });

@@ -26,9 +26,17 @@ export function useAudioBridge(engine: AudioEngine = audio): void {
 
       if (g.phase !== 'ending') {
         const before = new Set(prev.aired);
-        for (const id of g.aired) if (!before.has(id)) engine.chime(NOT_REAL.has(id));
+        for (const id of g.aired) if (!before.has(id)) {
+          const wrong = NOT_REAL.has(id);
+          engine.chime(wrong);
+          if (wrong) engine.sting('wrong');
+        }
       }
-      if (g.log.deadAirCount > prev.log.deadAirCount) engine.deadAirCut();
+      if (g.log.deadAirCount > prev.log.deadAirCount) {
+        engine.sting('deadair');
+        engine.deadAirCut();
+      }
+      if (g.phase === 'desk' && g.act === 4 && !(prev.phase === 'desk' && prev.act === 4)) engine.sting('letter4b');
 
       // Act 4: read the last line of the 4B letter once per visit, only if sound is on.
       const inAct4 = g.phase === 'desk' && g.act === 4;
@@ -42,10 +50,13 @@ export function useAudioBridge(engine: AudioEngine = audio): void {
     };
 
     sync();
+    const onLoud = () => engine.sting('loud');
+    window.addEventListener('deadair:loud', onLoud);
     const unsub = useGame.subscribe(sync);
     const unsubSound = engine.onEnabledChange(sync);
     return () => {
       unsub();
+      window.removeEventListener('deadair:loud', onLoud);
       unsubSound();
     };
   }, [engine]);

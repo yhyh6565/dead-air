@@ -38,4 +38,7 @@ export const LABELS = {
   chatLog: 'Chat messages',
   live: 'live',
   off: 'off',
+  soundPrompt: 'This shift is easier with headphones.',
+  soundOn: 'Turn sound on',
+  soundQuiet: 'Keep it quiet',
 } as const;

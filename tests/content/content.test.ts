@@ -124,6 +124,23 @@ describe('letters: fairness rules (desk R12-R16)', () => {
   });
 });
 
+describe('hidden lines decide letters', () => {
+  const onAirLetters = LETTERS.filter((l) => l.act === 2 || l.act === 3);
+  const visible = (l: Letter) => l.lines.map((x) => x.text).join(' ');
+  const hiddenOf = (l: Letter) => l.lines.map((x) => x.hidden ?? '').join(' ');
+
+  it('at least 4 wrong letters look innocent until the hidden line is read', () => {
+    const picked = onAirLetters.filter((l) => l.kind !== 'real' && !STAFF_WORDS.test(visible(l)) && STAFF_WORDS.test(hiddenOf(l)));
+    expect(picked.length).toBeGreaterThanOrEqual(4);
+    expect(picked.some((l) => l.act === 2) && picked.some((l) => l.act === 3)).toBe(true);
+  });
+
+  it('at least 2 real letters carry an unsettling hidden line that never names the station, desk or staff', () => {
+    const real = onAirLetters.filter((l) => l.kind === 'real' && hiddenOf(l) && !STAFF_WORDS.test(hiddenOf(l)));
+    expect(real.length).toBeGreaterThanOrEqual(2);
+  });
+});
+
 describe('fourth wall (copy.md)', () => {
   const sources: [string, unknown][] = [
     ['letters', LETTERS],

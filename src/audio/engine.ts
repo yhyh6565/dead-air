@@ -17,9 +17,15 @@ import {
   AUDIO_STATIC_MIN,
   AUDIO_WRONG_DETUNE_CENTS,
   MASTER_MAX,
+  STING_4B,
+  STING_DEADAIR,
+  STING_LOUD,
+  STING_WRONG,
 } from '../data/timings';
 
 /** What the bed should be doing. 'ending' fades out; 'deadair' (the Dead Air ending) goes silent and stays silent. */
+export type StingKind = 'deadair' | 'wrong' | 'letter4b' | 'loud';
+
 export type AudioMode = 'off' | 'bed' | 'quiet' | 'ending' | 'deadair';
 
 /** Static loudness for a --noise value. Monotonic, clamped to [AUDIO_STATIC_MIN, AUDIO_STATIC_MAX]; NaN counts as 0. */
@@ -42,6 +48,7 @@ const readNoise = (): number => {
 export function createEngine() {
   let ctx: AudioContext | null = null;
   let master: GainNode;
+  let stingBus: GainNode; // dead-air sting only: it must be heard while master is cut
   let bed: GainNode;
   let staticGain: GainNode;
   let analyser: AnalyserNode;
@@ -67,6 +74,10 @@ export function createEngine() {
     analyser = c.createAnalyser();
     master.connect(analyser);
     master.connect(c.destination);
+
+    stingBus = c.createGain();
+    stingBus.gain.value = MASTER_MAX;
+    stingBus.connect(c.destination);
 
     bed = c.createGain();
     bed.gain.value = 0;
@@ -177,6 +188,56 @@ export function createEngine() {
       o.connect(g).connect(master);
       o.start(t);
       o.stop(t + AUDIO_CHIME_DECAY_S + 0.05);
+    },
+
+    /** Short synthesized stings. No-op while sound is off or an ending is playing. All peaks stay under MASTER_MAX. */
+    sting(kind: StingKind) {
+      if (!ctx || !enabled || mode === 'ending' || mode === 'deadair') return;
+      const t = now();
+      // One enveloped oscillator: fast attack, exponential decay, optional pitch glide.
+      const tone = (to: AudioNode, hz: number, gain: number, at: number, attack: number, sec: number, endHz = hz, detune = 0) => {
+        const o = ctx!.createOscillator();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(hz, at);
+        if (endHz !== hz) o.frequency.exponentialRampToValueAtTime(endHz, at + sec);
+        o.detune.value = detune;
+        const g = ctx!.createGain();
+        g.gain.setValueAtTime(0.0001, at);
+        g.gain.linearRampToValueAtTime(gain, at + attack);
+        g.gain.exponentialRampToValueAtTime(0.0001, at + sec);
+        o.connect(g).connect(to);
+        o.start(at);
+        o.stop(at + sec + 0.05);
+      };
+      if (kind === 'deadair') {
+        const s = STING_DEADAIR;
+        tone(stingBus, s.fromHz, s.gain, t, 0.02, s.sec, s.toHz);
+        tone(stingBus, s.fromHz, s.gain, t, 0.02, s.sec, s.toHz, s.detuneCents);
+      } else if (kind === 'wrong') {
+        const s = STING_WRONG;
+        for (const hz of s.hz) tone(master, hz, s.gain, t, 0.03, s.sec);
+      } else if (kind === 'letter4b') {
+        const s = STING_4B;
+        tone(master, s.hz, s.gain, t, s.attackS, s.sec);
+        const n = ctx.createBuffer(1, Math.max(1, Math.floor(ctx.sampleRate * s.staticS)), ctx.sampleRate);
+        const d = n.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+        const src = ctx.createBufferSource();
+        src.buffer = n;
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = s.staticHz;
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(s.staticGain, t + s.staticS / 2);
+        g.gain.linearRampToValueAtTime(0.0001, t + s.staticS);
+        src.connect(bp).connect(g).connect(master);
+        src.start(t);
+      } else {
+        const s = STING_LOUD;
+        tone(master, s.hz, s.gain, t, 0.01, s.thumpS, s.endHz);
+        tone(master, s.hz, s.secondGain, t + s.gapS, 0.01, s.thumpS, s.endHz);
+      }
     },
 
     /** Dead air: master to 0 in 50 ms, back after 2 s (unless an ending started meanwhile). */

@@ -41,6 +41,11 @@ export const AUDIO_CHIME_HZ = 880;
 export const AUDIO_CHIME_GAIN = 0.5;
 export const AUDIO_CHIME_DECAY_S = 0.4;
 export const AUDIO_WRONG_DETUNE_CENTS = 40;
+// Stings (Web Audio, no files). Gains are before master; the dead-air sting uses its own bus capped at MASTER_MAX.
+export const STING_DEADAIR = { fromHz: 150, toHz: 38, detuneCents: 35, gain: 0.8, sec: 1 }; // low detuned drop
+export const STING_WRONG = { hz: [220, 233, 311], gain: 0.12, sec: 1.4 }; // minor-second cluster plus tritone, under the chime
+export const STING_4B = { hz: 73, gain: 0.5, attackS: 0.3, sec: 2.6, staticGain: 0.12, staticS: 0.7, staticHz: 1800 }; // distant tone, then a swell of static
+export const STING_LOUD = { hz: 62, endHz: 40, gain: 0.9, gapS: 0.22, secondGain: 0.65, thumpS: 0.18 }; // double thump
 export const AUDIO_SPEECH_RATE = 0.7;
 export const AUDIO_SPEECH_VOLUME = 0.3;
 
