@@ -10,6 +10,7 @@ import { fill } from '../data/fill';
 import { useReducedMotion } from '../effects/useReducedMotion';
 import { ENDING_LABELS as L, LINE_MS, SILENCE_MS } from './labels';
 import { Wordmark } from '../ui/Wordmark';
+import { NightWindow } from '../ui/NightWindow';
 import '../public/public.css';
 import './endings.css';
 
@@ -78,6 +79,7 @@ function Home() {
     <Shell>
       <section aria-labelledby="end-h">
         <h2 id="end-h" ref={h} tabIndex={-1}>{SITE.sendLetterTitle}</h2>
+        <NightWindow className="end-window" label={L.windowAlt} />
         {ENDINGS.home.lines.map((t, i) => <p key={i} className="pub-ok" role="status">{fill(t, persona)}</p>)}
         <NewShiftButton label={ENDINGS.home.newShiftLabel} />
       </section>

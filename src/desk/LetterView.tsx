@@ -1,11 +1,21 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useGame } from '../state/store';
 import { FINAL_LETTER } from '../data/letters';
 import { getLetter } from '../data/lookup';
 import { fill } from '../data/fill';
 import { RevealLine } from '../effects/RevealLine';
 import { BreakText, BREAK_MAX_LETTERS } from '../effects/BreakText';
+import { NightWindow } from '../ui/NightWindow';
 import { LABELS } from './labels';
+
+/** True once `ms` have passed since mount. */
+function useAfter(ms: number): boolean {
+  const [done, setDone] = useState(false);
+  useEffect(() => { const t = setTimeout(() => setDone(true), ms); return () => clearTimeout(t); }, [ms]);
+  return done;
+}
+
+const WINDOW_DELAY_MS = 3000;
 
 /** Rejecting the 4B letter removes the button that had focus: put focus on Sign out. */
 function SignOutOnly({ onClick }: { onClick: () => void }) {
@@ -27,6 +37,7 @@ export function LetterView() {
   const approve = useGame((g) => g.approve);
   const reject = useGame((g) => g.reject);
   const signOut = useGame((g) => g.signOut);
+  const showWindow = useAfter(WINDOW_DELAY_MS);
 
   if (act === 4 && rejected4B) {
     return <SignOutOnly onClick={signOut} />;
@@ -40,7 +51,8 @@ export function LetterView() {
     );
   }
   let budget = BREAK_MAX_LETTERS; // only the first 200 characters of the body may break
-  return (
+  const final = act === 4;
+  const card = (
     <section className="desk-letter" aria-label={fill(letter.sender, persona)}>
       <dl className="desk-letter__head">
         <div><dt>{LABELS.from}</dt><dd>{fill(letter.sender, persona)}</dd></div>
@@ -68,5 +80,12 @@ export function LetterView() {
         <button type="button" className="desk-btn desk-btn--primary" onClick={() => approve(letter.id)}>{LABELS.approve}</button>
       </div>
     </section>
+  );
+  if (!final) return card;
+  return (
+    <div className="desk-final">
+      {card}
+      {showWindow && <NightWindow className="desk-final__window" label={LABELS.windowAlt} />}
+    </div>
   );
 }
