@@ -18,6 +18,7 @@ export interface SiteCopy {
   signInTitle: string;
   signInHelp: string;
   narrowNote: string; // 'This shift is best on a desktop.'
+  brandMeta: string; // small line beside the wordmark
   // Added by T07 (UI labels). Placeholder values; the copywriter fills them.
   scheduleTitle: string;
   aboutTitle: string;
@@ -63,6 +64,7 @@ export const SITE: SiteCopy = {
   signInTitle: 'Desk sign-in',
   signInHelp: 'Your desk code is on your offer letter. If it does not work, contact the station.',
   narrowNote: 'This shift is best on a desktop.',
+  brandMeta: 'Overnight 01:00-04:44',
   scheduleTitle: 'Schedule',
   aboutTitle: 'About the station',
   archiveTitle: 'Archive',

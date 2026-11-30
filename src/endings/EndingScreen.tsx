@@ -9,6 +9,7 @@ import { SITE } from '../data/site';
 import { fill } from '../data/fill';
 import { useReducedMotion } from '../effects/useReducedMotion';
 import { ENDING_LABELS as L, LINE_MS, SILENCE_MS } from './labels';
+import { Wordmark } from '../ui/Wordmark';
 import '../public/public.css';
 import './endings.css';
 
@@ -23,7 +24,8 @@ function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div data-surface="public" className="end-fade">
       <div className="pub-wrap">
-          <main className="pub-main">{children}</main>
+        <div className="pub-brand"><Wordmark /></div>
+        <main className="pub-main">{children}</main>
       </div>
     </div>
   );
