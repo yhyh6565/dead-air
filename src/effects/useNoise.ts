@@ -81,6 +81,7 @@ export function useNoise(): void {
         if (loud && !inSpell) {
           inSpell = true;
           useGame.getState().noise();
+          window.dispatchEvent(new CustomEvent('deadair:loud')); // the audio layer listens
         }
         const lv = level.toFixed(3);
         if (lv !== lastLevel) { // an unchanged write still dirties style for the whole page
