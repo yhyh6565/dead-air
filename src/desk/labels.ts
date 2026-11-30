@@ -8,7 +8,8 @@ export const LABELS = {
   pullBack: 'Pull back',
   signOut: 'Sign out',
   onAir: 'ON AIR',
-  noLetter: 'No letter selected',
+  noLetter: 'Select a letter from the inbox.',
+  windowAlt: 'A window at night. A lamp is lit and a grey cat sits in the window.',
   from: 'From',
   sent: 'Sent',
   sentFrom: 'Sent from',
@@ -38,4 +39,7 @@ export const LABELS = {
   chatLog: 'Chat messages',
   live: 'live',
   off: 'off',
+  soundPrompt: 'This shift is easier with headphones.',
+  soundOn: 'Turn sound on',
+  soundQuiet: 'Keep it quiet',
 } as const;

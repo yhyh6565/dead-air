@@ -7,6 +7,7 @@ import { Slot } from './Slot';
 import { Chat } from './Chat';
 import { HandoffDoc } from './HandoffDoc';
 import { StaffTab } from './StaffTab';
+import { SoundPrompt } from './SoundPrompt';
 import { LABELS } from './labels';
 import './desk.css';
 
@@ -58,6 +59,7 @@ export function Desk() {
   return (
     <div data-surface="desk" className="desk">
       <TopBar />
+      <SoundPrompt />
       <main className="desk-grid" data-final={final ? 'true' : undefined}>
         <h1 className="sr-only">{LABELS.deskTitle}</h1>
         {!final && <Inbox />}

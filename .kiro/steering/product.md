@@ -41,5 +41,5 @@ Missing (exposure 5, approved the 4B letter, or 04:45) / Home (exposure 2-4) / D
 ## Player experience
 - Calm, believable product first. Wrongness is found, never announced.
 - Effects are rare so they hit hard.
-- Sound is off by default with a clear toggle.
+- Sound starts off. At sign-in a card offers "Turn sound on" or "Keep it quiet" (asked once). A toggle stays in the top bar.
 - Desktop first; mobile shows a "best on desktop" note and must not break.

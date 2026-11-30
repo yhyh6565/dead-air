@@ -21,7 +21,13 @@ export function Slot() {
 
   // The bar changes every frame: write the CSS variable, do not re-render.
   useEffect(() => {
-    const set = (g: { act: number; barLeft: number }) => ref.current?.style.setProperty('--bar', String(barOf(g)));
+    const set = (g: { act: number; barLeft: number }) => {
+      const b = barOf(g);
+      ref.current?.style.setProperty('--bar', String(b));
+      // Pulse under 20%: a data attribute that flips once, so React never renders per frame.
+      const low = b > 0 && b < 0.2;
+      if (ref.current && (ref.current.dataset.low === 'true') !== low) ref.current.dataset.low = low ? 'true' : 'false';
+    };
     set(useGame.getState());
     return useGame.subscribe(set);
   }, []);
@@ -41,7 +47,7 @@ export function Slot() {
           <span className="sr-only">{LABELS.nextOnAir}: </span>
           {letter ? fill(letter.sender, persona) : LABELS.emptySlot}
         </span>
-        {live && <span className="desk-slot__bar" aria-hidden="true" />}
+        {live && <span className="desk-slot__track" aria-hidden="true"><span className="desk-slot__bar" /></span>}
         {live && letter && (
           <button type="button" className="desk-btn" onClick={rejectSlot}>{LABELS.pullBack}</button>
         )}

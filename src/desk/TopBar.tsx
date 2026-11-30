@@ -2,6 +2,8 @@ import { useGame } from '../state/store';
 import { LABELS } from './labels';
 import { LISTENER_BASE } from '../data/timings';
 import { useNoise } from '../effects/useNoise';
+import { Wordmark } from '../ui/Wordmark';
+import '../public/public.css';
 import { SoundToggle } from '../audio/SoundToggle';
 import '../effects/effects.css';
 
@@ -27,6 +29,7 @@ export function TopBar() {
   useNoise();
   return (
     <header className="desk-top">
+      <Wordmark size="sm" />
       <span className="desk-top__clock mono" data-testid="shift-clock">{time}</span>
       <span className="desk-top__onair" data-lit={onAir ? 'true' : 'false'}>{LABELS.onAir}<span className="sr-only">: {onAir ? LABELS.live : LABELS.off}</span></span>
       <span className="vu" data-testid="vu">

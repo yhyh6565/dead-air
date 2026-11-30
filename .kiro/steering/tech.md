@@ -10,7 +10,7 @@
 - Effects are reusable components. Props: surface text, hidden text, onReveal. Each has a prefers-reduced-motion fallback (instant swap, no drift, no auto-scroll).
 - All in-world content (letters, chat, handoff doc, logs, persona defaults, timings) lives in `src/data/`. Never in components.
 - Game rules are pure functions in `src/state/rules.ts`. The store only calls them.
-- Sound: Web Audio only, generated in code. Off by default. Voice via Web Speech API is allowed.
+- Sound: Web Audio only, generated in code. Off until the player chooses on the sign-in sound card (a click is required by browsers). Voice via Web Speech API is allowed.
 - Tests: Vitest + fast-check for state rules (exposure 0-5 and never down within a run, dead air exactly +1, noise exposure at most 2, slot holds at most one letter, clock never goes back, ending order).
 - Never commit secrets. License: MIT.
 - `/.kiro` is committed. Never add it to .gitignore.

@@ -1,55 +1,102 @@
 /* Effects. Colors use design tokens (src/ui/tokens.css) with fallbacks. */
 
 .reveal-line {
-  --reveal-radius: 5rem;
+  --reveal-radius: 7rem;
+  /* Muted broadcast red, mixed toward the text colour so it stays >= 4.5:1 on the desk bg. */
+  --reveal-ink: color-mix(in srgb, var(--color-accent-onair, #b42318) 60%, var(--color-text, #e2e5e9));
   position: relative;
-  /* One grid cell holds both layers, so the box fits the longer text. */
+  /* One grid cell holds all layers, so the box fits the longer text. */
   display: inline-grid;
   /* faint dotted underline: the only cue. Native cursor is never hidden. */
   border-bottom: 1px dotted var(--color-text-muted, rgba(200, 200, 200, 0.35));
   outline-offset: 2px;
 }
 
+/* The lens: soft-edged circle at the pointer. Hidden layer shows inside it, surface layer outside it. */
 .reveal-line__surface {
   grid-area: 1 / 1;
 }
-
 .reveal-line__hidden {
   grid-area: 1 / 1;
-  background: var(--color-bg, #0b0b0c);
-  color: var(--color-text, inherit);
+  color: var(--reveal-ink);
   opacity: 0;
   pointer-events: none;
   transition: opacity 100ms linear; /* hide again well inside 150 ms */
-  -webkit-mask-image: radial-gradient(circle var(--reveal-radius) at var(--mx, -999px) var(--my, -999px), #000 98%, transparent 100%);
-  mask-image: radial-gradient(circle var(--reveal-radius) at var(--mx, -999px) var(--my, -999px), #000 98%, transparent 100%);
+  -webkit-mask-image: radial-gradient(circle var(--reveal-radius) at var(--mx, -999px) var(--my, -999px), #000 88%, transparent 100%);
+  mask-image: radial-gradient(circle var(--reveal-radius) at var(--mx, -999px) var(--my, -999px), #000 88%, transparent 100%);
+}
+/* Scanline / static texture, same lens. */
+.reveal-line::after {
+  content: '';
+  grid-area: 1 / 1;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    repeating-linear-gradient(0deg, color-mix(in srgb, var(--reveal-ink) 22%, transparent) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--reveal-ink) 10%, transparent) 0 1px, transparent 1px 5px);
+  -webkit-mask-image: radial-gradient(circle var(--reveal-radius) at var(--mx, -999px) var(--my, -999px), #000 88%, transparent 100%);
+  mask-image: radial-gradient(circle var(--reveal-radius) at var(--mx, -999px) var(--my, -999px), #000 88%, transparent 100%);
+  animation: reveal-static 180ms steps(2) infinite;
 }
 
 .reveal-line:hover .reveal-line__hidden {
   opacity: 1;
+  animation: reveal-jitter 140ms steps(1) infinite;
+}
+.reveal-line:hover::after {
+  opacity: 1;
+}
+/* Surface text is removed inside the lens (inverse mask), so nothing overlaps. */
+.reveal-line:hover .reveal-line__surface {
+  -webkit-mask-image: radial-gradient(circle var(--reveal-radius) at var(--mx, -999px) var(--my, -999px), transparent 88%, #000 100%);
+  mask-image: radial-gradient(circle var(--reveal-radius) at var(--mx, -999px) var(--my, -999px), transparent 88%, #000 100%);
 }
 
-/* Keyboard focus: the whole hidden text, no mask. */
+@keyframes reveal-jitter {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(1px, -1px); }
+  50% { transform: translate(-1px, 1px); }
+  75% { transform: translate(-2px, 0); }
+}
+@keyframes reveal-static {
+  to { background-position: 0 3px, 5px 0; }
+}
+
+/* Keyboard focus: the whole hidden line in red, surface gone, no mask. */
 .reveal-line:focus .reveal-line__hidden,
 .reveal-line:focus-within .reveal-line__hidden {
   opacity: 1;
   -webkit-mask-image: none;
   mask-image: none;
 }
+.reveal-line:focus .reveal-line__surface,
+.reveal-line:focus-within .reveal-line__surface {
+  opacity: 0;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
 
-/* Reduced motion: instant swap of the whole line, no transition. */
+/* Reduced motion: instant swap of the whole line, no jitter, no static, no transition. */
 .reveal-line[data-reduced='true'] .reveal-line__hidden {
   transition: none;
+  animation: none;
+}
+.reveal-line[data-reduced='true']::after {
+  display: none;
 }
 .reveal-line[data-reduced='true']:hover .reveal-line__hidden {
   -webkit-mask-image: none;
   mask-image: none;
 }
+.reveal-line[data-reduced='true']:hover .reveal-line__surface {
+  opacity: 0;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .reveal-line__hidden {
-    transition: none;
-  }
+  .reveal-line__hidden { transition: none; animation: none !important; }
+  .reveal-line::after { display: none; }
 }
 
 /* BreakText: letters shake and blur only while the desk is loud (red). */
@@ -69,3 +116,55 @@ html[data-vu='amber'] .vu { --vu-on: color-mix(in srgb, var(--color-accent-onair
 html[data-vu='red'] .vu { --vu-on: var(--color-accent-onair, #b42318); }
 .vu__seg { background: color-mix(in srgb, var(--vu-on) calc(clamp(0, (var(--noise, 0) * 12 - var(--i)), 1) * 100%), var(--color-raised, #222)); }
 .vu-label { font-size: var(--font-size-1, 0.75rem); color: var(--color-text-muted, #888); white-space: nowrap; }
+
+/* Loud desk: html[data-vu] drives everything. Amber is a hint, red hits the whole desk. */
+html::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(ellipse at center, transparent 45%, #000 135%);
+  transition: opacity 400ms ease-out;
+}
+html[data-vu='amber']::before { opacity: 0.18; }
+html[data-vu='red']::before { opacity: 0.75; }
+
+@keyframes desk-shake {
+  0% { transform: translate(0, 0); }
+  20% { transform: translate(-2px, 1px); }
+  40% { transform: translate(3px, -1px); }
+  60% { transform: translate(-3px, -2px); }
+  80% { transform: translate(2px, 2px); }
+  100% { transform: translate(0, 0); }
+}
+@keyframes onair-flicker {
+  0%, 100% { opacity: 1; }
+  12% { opacity: 0.35; }
+  24% { opacity: 1; }
+  46% { opacity: 0.55; }
+  58% { opacity: 1; }
+  80% { opacity: 0.25; }
+}
+@keyframes reveal-break {
+  0% { transform: translate(0, 0); filter: none; }
+  20% { transform: translate(-3px, 1px); filter: blur(0.6px); }
+  40% { transform: translate(3px, -2px); filter: none; }
+  60% { transform: translate(-1px, 2px); filter: blur(1px); }
+  80% { transform: translate(2px, 0); filter: none; }
+}
+html[data-vu='red'] .desk-grid { animation: desk-shake 120ms linear 8; } /* about 1 s of shaking, then still */
+html[data-vu='red'] .desk-top__onair[data-lit='true'] { animation: onair-flicker 700ms steps(1) infinite; }
+html[data-vu='red'] .reveal-line__hidden,
+html[data-vu='red'] .reveal-line:hover .reveal-line__hidden { animation: reveal-break 160ms steps(1) infinite; }
+html[data-vu='red'] .reveal-line__surface { animation: reveal-break 220ms steps(1) infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  html::before { transition: none; }
+  html[data-vu='red'] .desk-grid,
+  html[data-vu='red'] .desk-top__onair[data-lit='true'],
+  html[data-vu='red'] .reveal-line__hidden,
+  html[data-vu='red'] .reveal-line:hover .reveal-line__hidden,
+  html[data-vu='red'] .reveal-line__surface { animation: none; }
+}

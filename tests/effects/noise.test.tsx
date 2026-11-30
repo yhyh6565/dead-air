@@ -67,6 +67,8 @@ describe('useNoise', () => {
 
   it('a >1.5 s fast sweep calls noise() once; a second spell needs green first', () => {
     const noise = vi.spyOn(useGame.getState(), 'noise');
+    const loud = vi.fn();
+    window.addEventListener('deadair:loud', loud);
     render(<Mount />);
     sweep(1000);
     expect(vu()).toBe('amber');
@@ -74,6 +76,8 @@ describe('useNoise', () => {
     expect(vu()).toBe('red');
     sweep(1000);
     expect(noise).toHaveBeenCalledTimes(1);
+    expect(loud).toHaveBeenCalledTimes(1);
+    window.removeEventListener('deadair:loud', loud);
     // quiet: back to green, then a new spell counts again
     for (let i = 0; i < 20; i++) frame();
     expect(vu()).toBe('green');

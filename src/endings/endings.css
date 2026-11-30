@@ -29,3 +29,7 @@
   .end-staff__flip-old { animation: none; opacity: 0; }
   .end-staff__flip-new { animation: none; opacity: 1; }
 }
+
+/* Review 3: the lamp and the cat, above the Home ending's thanks. */
+.end-window { display: block; width: 8rem; margin: var(--space-4) 0; color: var(--color-text); animation: end-in var(--motion-slow) var(--ease) both; }
+@media (prefers-reduced-motion: reduce) { .end-window { animation: none; } }

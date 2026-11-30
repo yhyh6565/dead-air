@@ -53,3 +53,10 @@ Takeaway for the write-up: specs + property tests + content lint caught 1 and 2 
   3. `?press=1&act=2` -> select a letter, sweep the mouse fast (VU red, text breaks).
   4. `?press=1&act=2` -> approve the top letter each time; yellow coat -> bus -> cat in 4B -> key arrive about 20 s apart.
   5. `?press=1&act=4` -> wait for the dim -> Approve -> letter read -> Staff: ND-07 turns to Missing.
+
+## Expert reviews and 8 fixes (2026-11-30)
+- Two independent reviewer agents: game expert 6.0/10 (visual effects 5.5 the weakest), UI/UX 7.3/10. Both agreed: strong writing and rules, flat grey desk, muddy cursor reveal, Approve looked disabled.
+- Fixed all 8 with three agents in three separate git worktrees (fx / ui / audio). Merged with zero conflicts -- the worktree lesson from Day 4 paid off.
+- Effects: the reveal now masks out the surface text inside the lens and shows the hidden line in muted red with a little jitter; a loud desk shakes, dims at the edges and flickers ON AIR.
+- Content: six wrong letters now look innocent; only the hidden line names the desk, so reading under the cursor finally decides letters. A content test enforces at least four of these.
+- Sound: a one-time in-world card at sign-in ("This shift is easier with headphones.") plus four synthesized stings. Steering updated: sound is off until the player chooses.
