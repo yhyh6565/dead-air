@@ -173,5 +173,5 @@ describe('balance: simulated players on the real store', () => {
     expect(r.rushed.missing).toBeGreaterThanOrEqual(0.3);
     expect(r.rushed.missing).toBeLessThanOrEqual(0.7);
     expect(r.reckless.missing).toBeGreaterThanOrEqual(0.95);
-  });
+  }, 30_000); // ~2 s locally, up to ~9 s on GitHub runners; the 5 s default made CI flaky
 });
