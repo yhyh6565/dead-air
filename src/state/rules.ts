@@ -174,9 +174,9 @@ export function approveAct1(s: State, id: LetterId): State {
   return finishAct1Letter({ ...s, inbox: s.inbox.filter((x) => x !== id) });
 }
 
-/** R7: second Approve while the slot is full is refused. Act 0/1 have no live slot. */
+/** R7: second Approve while the slot is full is refused. Act 0/1 have no live slot. A letter not in the inbox is refused too. */
 export function approve(s: State, id: LetterId): { s: State; refused: boolean } {
-  if (!live(s) || s.act < 2 || s.slot !== null) return { s, refused: true };
+  if (!live(s) || s.act < 2 || s.slot !== null || !s.inbox.includes(id)) return { s, refused: true };
   return { s: { ...s, slot: id, inbox: s.inbox.filter((x) => x !== id) }, refused: false };
 }
 

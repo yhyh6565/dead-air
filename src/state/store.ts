@@ -131,13 +131,16 @@ export const useGame = create<GameStore>()((set, get) => {
       apply(R.tick(g, dtMs, WRONG_IDS));
       const after = get();
       if ((after.act === 2 || after.act === 3) && after.pending.length > 0 && after.act === g.act) {
-        const left = after.arrivalLeft - dtMs;
-        if (left <= 0) {
-          const [id, ...rest] = after.pending;
-          set({ ...R.arrive(after, id!), pending: rest, arrivalLeft: ARRIVAL_MS[after.act] + left });
-        } else {
-          set({ arrivalLeft: left });
+        // A long dt can span several arrivals; deliver each one.
+        let cur: State = after;
+        let pending = after.pending;
+        let left = after.arrivalLeft - dtMs;
+        while (left <= 0 && pending.length > 0) {
+          cur = R.arrive(cur, pending[0]!);
+          pending = pending.slice(1);
+          left += ARRIVAL_MS[after.act];
         }
+        set({ ...cur, pending, arrivalLeft: left });
       }
     },
 

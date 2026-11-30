@@ -8,5 +8,5 @@
 - [x] 6. `isLoud`. Test: normal hover speed never loud; 1.5 s over threshold is loud.
 - [x] 7. `pickEnding`. Test: P7.
 - [x] 8. Checkpoint and `retry`. Test: P8.
-- [ ] 9. Zustand store wiring with one rAF loop. Test: store calls rules only (no logic in store).
-- [ ] 10. Session log. Test: counts never negative.
+- [x] 9. Zustand store wiring with one rAF loop. Test: store calls rules only (no logic in store).
+- [x] 10. Session log. Test: counts never negative.

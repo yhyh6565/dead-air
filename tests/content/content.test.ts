@@ -6,6 +6,8 @@ import { LADDER } from '../../src/data/ladder';
 import { HANDOFF } from '../../src/data/handoff';
 import { STAFF } from '../../src/data/staff';
 import { PERSONA_FIELDS } from '../../src/data/persona';
+import { SITE } from '../../src/data/site';
+import { ARCHIVE, ENDINGS } from '../../src/data/endings';
 import type { Letter } from '../../src/data/types';
 
 // ALL_LETTERS is the single list every act must be added to.
@@ -102,6 +104,9 @@ describe('fourth wall (copy.md)', () => {
     ['handoff', HANDOFF],
     ['staff', STAFF],
     ['persona', PERSONA_FIELDS.map((f) => ({ label: f.label, value: f.value }))],
+    ['site', SITE],
+    ['archive', ARCHIVE],
+    ['endings', ENDINGS],
   ];
 
   it('never uses banned in-world words', () => {
@@ -115,6 +120,6 @@ describe('fourth wall (copy.md)', () => {
       for (const s of letterStrings(l)) expect(s, l.id).not.toMatch(NAME_SLOT);
     }
     for (const l of LADDER.filter((x) => x.level < 5)) expect(l.text, `L${l.level}`).not.toMatch(NAME_SLOT);
-    for (const s of stringsOf([HANDOFF, STAFF])) expect(s).not.toMatch(NAME_SLOT);
+    for (const s of stringsOf([HANDOFF, STAFF, SITE, ARCHIVE])) expect(s).not.toMatch(NAME_SLOT);
   });
 });
