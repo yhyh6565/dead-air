@@ -2,6 +2,7 @@
 
 - Vite + React + TypeScript (strict). One Zustand store. CSS custom properties, masks, clip-path for effects.
 - Canvas/WebGL only if clearly worth it (VU and waveform may use a small canvas).
+- Node 24 everywhere (`.nvmrc`; CI reads it). Vitest 5 does not run on Node 20.
 - Deploy: GitHub Pages via `.github/workflows/deploy.yml` on push to `main`. Site URL: https://yhyh6565.github.io/dead-air/ -- so Vite `base` must be `/dead-air/`. The workflow runs `npm test` before `npm run build`; a failing test blocks the deploy.
 - Everything runs in the browser. No webcam. No server handling of player input. Persona fields stay in memory and localStorage.
 - Pointer and scroll handlers write CSS variables. No React re-render per mouse move.
