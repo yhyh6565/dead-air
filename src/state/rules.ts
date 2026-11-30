@@ -44,6 +44,9 @@ function snapshot(s: State): Snapshot {
   };
 }
 
+/** Public alias for jumps (?act=N): take a checkpoint of any state. */
+export const snapshotOf = (s: State): Snapshot => snapshot(s);
+
 export function initialState(persona: Persona, inbox: LetterId[] = []): State {
   const base: State = {
     phase: 'public', act: 0, clock: 0, exposure: 0, noiseExposure: 0,
@@ -145,6 +148,30 @@ export function tick(s: State, dtMs: number, wrong: WrongSet): State {
     if (atActEnd) cur = enterAct(cur, actForClock(cur.clock));
   }
   return cur;
+}
+
+/** A new letter enters at the top of the inbox (on air). */
+export function arrive(s: State, id: LetterId): State {
+  if (!live(s) || s.inbox.includes(id)) return s;
+  return { ...s, inbox: [id, ...s.inbox] };
+}
+
+/** Reject an inbox letter: archived. In Act 1 it also finishes the letter (R3). */
+export function rejectLetter(s: State, id: LetterId): State {
+  if (!live(s) || !s.inbox.includes(id)) return s;
+  const next: State = {
+    ...s,
+    inbox: s.inbox.filter((x) => x !== id),
+    rejected: [...s.rejected, id],
+    log: { ...s.log, rejected: [...s.log.rejected, id] },
+  };
+  return s.act === 1 ? finishAct1Letter(next) : next;
+}
+
+/** Act 1 Approve: no live slot yet; the letter is accepted for later and finished (R3). */
+export function approveAct1(s: State, id: LetterId): State {
+  if (!live(s) || s.act !== 1 || !s.inbox.includes(id)) return s;
+  return finishAct1Letter({ ...s, inbox: s.inbox.filter((x) => x !== id) });
 }
 
 /** R7: second Approve while the slot is full is refused. Act 0/1 have no live slot. */

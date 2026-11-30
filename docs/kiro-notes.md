@@ -16,3 +16,13 @@ Add one entry after each finished task. Cover: specs vs vibe coding, steering, h
 - Property tests (fast-check) caught a real bug on the first run: floating-point drift left the clock at 119.99999 and Act 2 never ended. Fixed with a tolerance at act boundaries.
 - Content lint moved into a Vitest file (tests/content) so it can import the TypeScript data. On its first run it caught a design-doc line (ladder L4) that broke our own rule R13 (every ladder letter must mention the desk). The doc and data were fixed together.
 - Agents guessed one token name (--color-text-faint) that did not exist; caught at integration. Lesson: share the token list before parallel UI work.
+
+### Day 1 problems: cause, how it was caught, what changed
+| # | Problem | Cause | Caught by | Prevention |
+|---|---|---|---|---|
+| 1 | Act 2 never ended | Float steps summed to 119.99999, never reaching the 120-minute boundary | fast-check property (act advances as time passes) failed on a generated case | Tolerance at act boundaries; the property stays in the suite |
+| 2 | Ladder L4 broke rule R13 | The design doc line itself lacked "station/desk" -- the bug was in the spec, not the code | Content lint (tests/content) on its first run | Lint runs in every `npm test`, so spec text and data are checked together |
+| 3 | Effect used a token name that does not exist | Two agents ran in parallel; the effects agent guessed `--color-text-faint` before tokens.css existed | Manual compare of `var(--...)` names against tokens.css at integration | Briefs for parallel UI work now include the token list; a token-name check is a Day 2 candidate |
+| 4 | First deploy failed | Local Node 24, GitHub runner Node 20; Vitest 5 needs Node 22.12+. Tests were green locally only | The deploy run log ("Failed to start forks worker") | `.nvmrc` = 24 for every workflow; new CI workflow tests each PR before merge |
+
+Takeaway for the write-up: specs + property tests + content lint caught 1 and 2 before merge. 4 slipped because there was no PR check; adding CI closed that gap. "Green locally" is not evidence for "green in CI" unless the runtime matches.

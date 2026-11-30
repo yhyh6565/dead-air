@@ -89,3 +89,27 @@ export const ACT1_LETTERS: Letter[] = [
     rules: [],
   },
 ];
+
+// Acts 2-3: arrival order (first = first to arrive). Filled by the copywriter (T11, T18).
+export const ACT2_LETTERS: Letter[] = [];
+export const ACT3_LETTERS: Letter[] = [];
+
+// Act 4: the letter from 4B. Placeholder until T11; text in docs/game-design.md v5 Act 4.
+export const FINAL_LETTER: Letter = {
+  id: 'A4-home',
+  act: 4,
+  kind: 'final',
+  sender: '{name}',
+  sentAt: '04:30',
+  sentFrom: '212 Hale St, Apt 4B',
+  lines: [{ id: 'A4-home-1', text: "I'm home now. Come home when you're done." }],
+  rules: ['R8'],
+};
+
+export const ALL_LETTERS: Letter[] = [...ACT1_LETTERS, ...ACT2_LETTERS, ...ACT3_LETTERS, FINAL_LETTER];
+
+const BY_ID = new Map(ALL_LETTERS.map((l) => [l.id, l]));
+export const letterById = (id: string): Letter | undefined => BY_ID.get(id);
+
+/** Ids of letters that must not go on air (everything except real listeners). */
+export const WRONG_IDS: ReadonlySet<string> = new Set(ALL_LETTERS.filter((l) => l.kind !== 'real').map((l) => l.id));

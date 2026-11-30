@@ -1,21 +1,15 @@
 // Content lint (T06). Enforces the content rules in .kiro/specs/desk/requirements.md R12-R16
 // and the fourth-wall rules in .kiro/steering/copy.md. Runs in `npm test` and in the content-lint hook.
 import { describe, expect, it } from 'vitest';
-import * as letterModule from '../../src/data/letters';
+import { ALL_LETTERS } from '../../src/data/letters';
 import { LADDER } from '../../src/data/ladder';
 import { HANDOFF } from '../../src/data/handoff';
 import { STAFF } from '../../src/data/staff';
 import { PERSONA_FIELDS } from '../../src/data/persona';
 import type { Letter } from '../../src/data/types';
 
-const isLetter = (x: unknown): x is Letter =>
-  typeof x === 'object' && x !== null && 'lines' in x && 'sentFrom' in x;
-
-// Every exported array in letters.ts counts, so new acts are checked without editing this file.
-const LETTERS: Letter[] = Object.values(letterModule)
-  .filter(Array.isArray)
-  .flat()
-  .filter(isLetter);
+// ALL_LETTERS is the single list every act must be added to.
+const LETTERS: Letter[] = ALL_LETTERS;
 
 const STAFF_WORDS = /\b(station|desk|staff|night desk)\b/i;
 const BANNED = /\b(player|level|game|retry|click|save|exposure|quota|segment|act)\b/i;
