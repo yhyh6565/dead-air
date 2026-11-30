@@ -6,6 +6,7 @@ export const ENDING_LABELS = {
   staffCode: 'Code',
   staffStatus: 'Status',
   onShift: 'On shift',
+  windowAlt: 'A window at night. A lamp is lit and a grey cat sits in the window.',
 } as const;
 
 /** ms per revealed letter line. */

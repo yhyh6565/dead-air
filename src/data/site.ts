@@ -29,6 +29,7 @@ export interface SiteCopy {
   sendLetterSubmit: string;
   hrConfirmLabel: string; // per-field button
   hrConfirmedLabel: string; // same button once confirmed
+  hrConfirmedMark: string; // shown before the confirmed label (decorative)
   hrContinueLabel: string;
   hrInvalid: string; // shown when a typed field is empty or over 20 characters
   mapLabel: string; // accessible name of the commute map
@@ -74,6 +75,7 @@ export const SITE: SiteCopy = {
   sendLetterSubmit: 'Send',
   hrConfirmLabel: 'Confirm',
   hrConfirmedLabel: 'Confirmed',
+  hrConfirmedMark: '✓',
   hrContinueLabel: 'Continue',
   hrInvalid: 'Enter 1 to 20 characters.',
   mapLabel: 'Commute map',

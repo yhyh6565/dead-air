@@ -120,7 +120,7 @@ function HrRow({ id, label, value, editable, confirmed, onConfirm, onEdit }: {
   const [bad, setBad] = useState(false);
   const inputId = `hr-${id}`;
   return (
-    <div className="pub-card">
+    <div className="pub-card" data-confirmed={confirmed ? 'true' : undefined}>
       <div className="pub-row">
         <div>
           {editable ? (
@@ -151,6 +151,7 @@ function HrRow({ id, label, value, editable, confirmed, onConfirm, onEdit }: {
             onConfirm(editable ? clean(draft) : value);
           }}
         >
+          {confirmed && <span className="pub-check" aria-hidden="true">{SITE.hrConfirmedMark}</span>}
           {confirmed ? SITE.hrConfirmedLabel : SITE.hrConfirmLabel}
           <span className="sr-only">: {label}</span>
         </button>

@@ -42,3 +42,7 @@
 .wordmark--sm .wordmark__mark { width: 1.25rem; height: 1.25rem; }
 .wordmark--sm .wordmark__text { font-size: var(--font-size-3); }
 [data-surface="public"] .pub-lead { font-family: var(--font-display); font-size: var(--font-size-6); line-height: var(--line-height-tight); font-weight: 600; letter-spacing: -0.01em; }
+
+/* Review 3: a confirmed HR row shows a check and a soft green ground, so it differs from an open one. */
+[data-surface="public"] .pub-card[data-confirmed="true"] { background: var(--color-ok-subtle); }
+[data-surface="public"] .pub-check { margin-right: var(--space-2); }
