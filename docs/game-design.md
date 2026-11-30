@@ -17,7 +17,7 @@ On your first night as the letter screener for a late-night radio show, you deci
 | Theo, engineer (chat) | Human, tired, notices things | The signal to stay clean |
 | R., ND-06 (handoff doc, deactivated chat) | Your predecessor. Missing | That you do not end up like R. |
 
-Public site tagline: "On air since 1974. Nobody has asked us to stop." The station is never explained.
+Public site tagline: "On air since 1974." The station is never explained.
 
 ## Persona onboarding (Act 0)
 Station HR portal, "Confirm your details for payroll". The player confirms each field (one click each), so each one is read:
@@ -79,8 +79,8 @@ Normal part: shift 01:00-04:44. Approve sends a letter to the slot; Reject archi
 5. Keep the desk quiet. They listen to the show, and the mic is on.
 6. Nobody at the station will ask your name in chat. They know it. If someone asks, don't answer.
 7. ~~Vic is nice.~~
-8. If a letter comes from your address, it isn't from you. Don't approve it. Then sign out, even if it isn't 04:44.
-9. Sign out before 04:45. If the clock reaches 04:45, you will not be signing out.
+8. If a letter comes from your address, it isn't from you. Don't approve it.
+9. Sign out before 04:45.
 
 Comments (doc-style, by R., dated R.'s last night):
 - on 3: "My sister wrote at 03:12. It wasn't her."
@@ -92,7 +92,7 @@ Content rules that keep the puzzle fair:
 - Real listeners write about the show, songs and their own lives. They never mention the station, the desk or staff.
 - No real letter is sent from Hale St.
 - During 03:00-03:33, at least 1 in 3 letters is a real listener sent outside the window (02:5x or 03:34+).
-- Rule 4 is one scripted event (about 03:20): a duplicate letter whose second copy has a different "sent from". No other duplicates.
+- Rule 4 is one scripted event (about 03:50, outside the 03:00-03:33 window so rule 4 alone decides it): a duplicate letter whose second copy has a different "sent from". No other duplicates.
 - Never more than 2 wrong letters in a row at the top of the inbox in Acts 2-3.
 
 ## Former staff
@@ -104,8 +104,8 @@ One sends a letter in Act 2 (rejected by rule 2): "... Please reject this after 
 |---|---|---|---|---|---|---|
 | 0 Hire | -- | 1:30 | -- | -- | -- | Public site (archive transcripts end oddly). HR portal: confirm details. Sign in with desk code. |
 | 1 Handoff | 01:00-02:00 | 2:30 | none | 5, own pace | 1 of 5 | Off air. Read R.'s handoff. Chat hellos. Slot shown greyed. Teaches hover and rule 2. No exposure possible. |
-| 2 On air | 02:00-03:00 | 3:00 | 25 s | ~18 | ~35% | ON AIR lights. Inbox scrolls by itself. Slot bar live. VU matters. Ladder letters begin. One former-staff letter. |
-| 3 Close | 03:00-04:30 | 2:30 | 20 s | ~22 | ~50% | 03:00-03:33 window. Duplicate at 03:20. Name question in chat. Vic DMs (optional). |
+| 2 On air | 02:00-03:00 | 3:30 | 25 s | ~18 | ~35% | ON AIR lights. Inbox scrolls by itself. Slot bar live. VU matters. Ladder letters begin. One former-staff letter. |
+| 3 Close | 03:00-04:30 | 3:00 | 20 s | ~22 | ~50% | 03:00-03:33 window. Duplicate at 03:50. Name question in chat. Vic DMs (optional). |
 | 4 Sign-off | 04:30-04:44 | 1:00 | none | 1 | -- | Slot, bar and VU stop. The 4B letter: "I'm home now. Come home when you're done." Vic: "This one's for you." Dana: "Need one more!" R. (deactivated): "If it's read, there are two of you." Two actions only: Reject then Sign out, or Approve. |
 
 Careful-player check: a letter takes 4-6 s to read with hover. A 25 s bar allows 4-5 reads at 35% wrong; a 20 s bar allows 3-4 reads at 50% wrong. A careful player always finds one real letter. A rushing player reaches exposure 5 in about 10 letters.

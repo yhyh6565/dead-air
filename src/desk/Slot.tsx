@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useGame } from '../state/store';
-import { letterById } from '../data/letters';
+import { getLetter } from '../data/lookup';
 import { fill } from '../data/fill';
 import { ACTS } from '../data/timings';
 import { LABELS } from './labels';
@@ -26,7 +26,7 @@ export function Slot() {
     return useGame.subscribe(set);
   }, []);
 
-  const letter = slot ? letterById(slot) : undefined;
+  const letter = slot ? getLetter(slot) : undefined;
   return (
     <div
       ref={ref}

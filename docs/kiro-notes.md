@@ -26,3 +26,9 @@ Add one entry after each finished task. Cover: specs vs vibe coding, steering, h
 | 4 | First deploy failed | Local Node 24, GitHub runner Node 20; Vitest 5 needs Node 22.12+. Tests were green locally only | The deploy run log ("Failed to start forks worker") | `.nvmrc` = 24 for every workflow; new CI workflow tests each PR before merge |
 
 Takeaway for the write-up: specs + property tests + content lint caught 1 and 2 before merge. 4 slipped because there was no PR check; adding CI closed that gap. "Green locally" is not evidence for "green in CI" unless the runtime matches.
+
+## 2026-11-30 (Day 2 -> Day 3)
+- M1 playtest (qa agent driving headless Chromium on the live URL) found the biggest problem so far: a careful player could not win, because the inbox ran out of real letters. Unit tests were all green -- each part worked, the content did not add up.
+- Turned that finding into a content test before writing more content: "fair supply" checks that before every bar end enough real letters have arrived 6 s earlier. It was red on purpose; the copywriter's job (T18) was "make it green". Spec-as-test, not spec-as-prose.
+- Arrival moved from a fixed interval to "when the clock reaches the sent time", so a letter can never show a time later than the shift clock (another M1 finding).
+- Before each parallel wave, the parent writes the shared contract (store fields/actions, data shapes, lookup) and gives each agent exclusive files. Day 3 ran 4 agents with no merge conflicts; 137 tests green after integration.

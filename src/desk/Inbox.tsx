@@ -1,13 +1,13 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useGame } from '../state/store';
-import { letterById } from '../data/letters';
+import { getLetter } from '../data/lookup';
 import { fill } from '../data/fill';
 import { LABELS } from './labels';
 import { useReducedMotion } from '../effects/useReducedMotion';
 import { noteScrollBackAttempt } from './scrollBack';
 
 /** Drift speed of the on-air feed, px per second. */
-const DRIFT_PX_PER_S = 12;
+const DRIFT_PX_PER_S = 8;
 const FALLBACK_ROW_PX = 64;
 const UP_KEYS = new Set(['ArrowUp', 'PageUp', 'Home']);
 
@@ -16,6 +16,7 @@ export function Inbox() {
   const selected = useGame((g) => g.selected);
   const act = useGame((g) => g.act);
   const persona = useGame((g) => g.persona);
+  const stamps = useGame((g) => g.stamps);
   const select = useGame((g) => g.select);
   const onAir = act === 2 || act === 3;
   const reduced = useReducedMotion();
@@ -24,6 +25,9 @@ export function Inbox() {
   const listRef = useRef<HTMLUListElement>(null);
   const offset = useRef(0); // px; row i sits at offset + i * rowPx
   const prevTop = useRef<string | undefined>(undefined);
+
+  // Act 1 lists newest on top, like on air. Display order only; the store keeps oldest first.
+  const shown = act === 1 ? [...inbox].reverse() : inbox;
 
   const rowPx = () => listRef.current?.firstElementChild?.getBoundingClientRect().height || FALLBACK_ROW_PX;
   const write = () => viewRef.current?.style.setProperty('--inbox-offset', `${offset.current}px`);
@@ -34,6 +38,10 @@ export function Inbox() {
     const k = prevTop.current === undefined ? 0 : inbox.indexOf(prevTop.current);
     if (drifting && k > 0) {
       offset.current = Math.max(offset.current - k * rowPx(), -rowPx());
+      write();
+    } else if (drifting && k < 0 && inbox[0] !== undefined) {
+      // The old top letter was handled by the player: restart the feed at the top.
+      offset.current = -rowPx();
       write();
     }
     prevTop.current = inbox[0];
@@ -102,8 +110,8 @@ export function Inbox() {
       <h2 className="desk-h">{LABELS.inbox}</h2>
       <div className="desk-inbox__view" data-onair={onAir ? 'true' : undefined} ref={viewRef}>
         <ul ref={listRef}>
-          {inbox.map((id, i) => {
-            const l = letterById(id);
+          {shown.map((id, i) => {
+            const l = getLetter(id);
             if (!l) return null;
             return (
               <li key={id}>
@@ -115,7 +123,7 @@ export function Inbox() {
                   aria-current={selected === id ? 'true' : undefined}
                   onClick={() => select(id)}
                 >
-                  <span className="mono desk-row__time">{l.sentAt}</span>
+                  <span className="mono desk-row__time">{stamps[id] ?? l.sentAt}</span>
                   <span className="desk-row__sender">{fill(l.sender, persona)}</span>
                   <span className="desk-row__line">{fill(l.lines[0]?.text ?? '', persona)}</span>
                 </button>

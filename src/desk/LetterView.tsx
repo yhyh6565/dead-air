@@ -1,11 +1,14 @@
 import { useGame } from '../state/store';
-import { FINAL_LETTER, letterById } from '../data/letters';
+import { FINAL_LETTER } from '../data/letters';
+import { getLetter } from '../data/lookup';
 import { fill } from '../data/fill';
 import { RevealLine } from '../effects/RevealLine';
+import { BreakText, BREAK_MAX_LETTERS } from '../effects/BreakText';
 import { LABELS } from './labels';
 
 export function LetterView() {
   const act = useGame((g) => g.act);
+  const stamps = useGame((g) => g.stamps);
   const selected = useGame((g) => g.selected);
   const rejected4B = useGame((g) => g.rejected4B);
   const persona = useGame((g) => g.persona);
@@ -20,7 +23,7 @@ export function LetterView() {
       </section>
     );
   }
-  const letter = act === 4 ? FINAL_LETTER : selected ? letterById(selected) : undefined;
+  const letter = act === 4 ? FINAL_LETTER : selected ? getLetter(selected) : undefined;
   if (!letter) {
     return (
       <section className="desk-letter" data-empty="true">
@@ -28,23 +31,29 @@ export function LetterView() {
       </section>
     );
   }
+  let budget = BREAK_MAX_LETTERS; // only the first 200 characters of the body may break
   return (
     <section className="desk-letter" aria-label={fill(letter.sender, persona)}>
       <dl className="desk-letter__head">
         <div><dt>{LABELS.from}</dt><dd>{fill(letter.sender, persona)}</dd></div>
-        <div><dt>{LABELS.sent}</dt><dd className="mono">{letter.sentAt}</dd></div>
+        <div><dt>{LABELS.sent}</dt><dd className="mono">{stamps[letter.id] ?? letter.sentAt}</dd></div>
         <div><dt>{LABELS.sentFrom}</dt><dd>{fill(letter.sentFrom, persona)}</dd></div>
       </dl>
       <div className="desk-letter__body">
-        {letter.lines.map((line) => (
+        {letter.lines.map((line) => {
+          const text = line.hidden ? '' : fill(line.text, persona);
+          const limit = Math.max(0, budget);
+          budget -= text.length;
+          return (
           <p key={line.id}>
             {line.hidden ? (
               <RevealLine id={line.id} surface={fill(line.text, persona)} hidden={fill(line.hidden, persona)} />
             ) : (
-              fill(line.text, persona)
+              <BreakText text={text} limit={limit} />
             )}
           </p>
-        ))}
+          );
+        })}
       </div>
       <div className="desk-letter__actions">
         <button type="button" className="desk-btn" onClick={() => reject(letter.id)}>{LABELS.reject}</button>

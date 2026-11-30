@@ -1,12 +1,14 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import { ACT1_LETTERS, ACT2_LETTERS, FINAL_LETTER } from '../../src/data/letters';
-import { ACTS, ARRIVAL_MS, EXPOSURE_MAX, INBOX_START } from '../../src/data/timings';
+import { ACTS, EXPOSURE_MAX } from '../../src/data/timings';
 import { useGame } from '../../src/state/store';
+import { arrivalMs, bySentTime, sentMin } from '../../src/state/schedule';
 
 const g = () => useGame.getState();
 const act1 = ACT1_LETTERS.map((l) => l.id);
-const FIRST = Math.min(INBOX_START[2], ACT2_LETTERS.length);
+const act2 = bySentTime(ACT2_LETTERS);
+const dueAtStart = act2.filter((l) => sentMin(l.sentAt) <= ACTS[2].startMin);
 
 function toAct2() {
   g().signIn();
@@ -25,29 +27,37 @@ describe('store: flow', () => {
     expect(act1).toHaveLength(5);
   });
 
-  it('five approve/reject in any mix -> act 2 with the first letters on top', () => {
+  it('five approve/reject in any mix -> act 2 with letters sent before 02:00 already in, newest on top', () => {
     g().signIn();
     act1.forEach((id, i) => (i % 2 ? g().reject(id) : g().approve(id)));
     expect(g().act).toBe(2);
     expect(g().clock).toBe(ACTS[2].startMin);
-    expect(g().inbox.slice(0, FIRST)).toEqual(ACT2_LETTERS.slice(0, FIRST).map((l) => l.id));
-    expect(g().inbox).toHaveLength(FIRST);
-    expect(g().pending).toHaveLength(Math.max(0, ACT2_LETTERS.length - FIRST));
+    expect(g().inbox).toEqual(dueAtStart.map((l) => l.id).reverse());
+    expect(g().pending).toEqual(act2.slice(dueAtStart.length).map((l) => l.id));
   });
 
-  it('tick delivers one arrival per ARRIVAL_MS (and several for a long tick)', () => {
+  it('a letter arrives when the clock reaches its sent time, never earlier', () => {
     toAct2();
-    const n = g().pending.length;
-    if (n < 2) return; // act 2 data not written yet
-    const before = g().inbox.length;
-    g().tick(ARRIVAL_MS[2] - 1);
-    expect(g().inbox.length).toBe(before);
-    g().tick(1);
-    expect(g().inbox.length).toBe(before + 1);
-    expect(g().inbox[0]).toBe(ACT2_LETTERS[FIRST]!.id);
-    g().tick(ARRIVAL_MS[2] * 2);
-    // Count arrivals, not inbox size: at 25 s the bar ends and dead air airs the top letter.
-    expect(g().pending.length).toBe(n - Math.min(3, n));
+    const next = act2[dueAtStart.length];
+    if (!next) return; // act 2 data not written yet
+    const at = arrivalMs(next.sentAt, 2);
+    g().tick(Math.max(0, at - 50));
+    expect(g().inbox).not.toContain(next.id);
+    g().tick(100);
+    expect(g().inbox[0]).toBe(next.id);
+    expect(g().pending).not.toContain(next.id);
+  });
+
+  it('a long tick delivers every letter that is due', () => {
+    toAct2();
+    // Stay under 4 bar ends: an untouched slot means dead air each bar, and 5 would end the shift.
+    const dt = ACTS[2].barMs * 4 - 1;
+    g().tick(dt);
+    expect(g().phase).toBe('desk');
+    for (const l of act2.filter((x) => arrivalMs(x.sentAt, 2) <= dt)) {
+      expect(g().inbox.includes(l.id) || g().aired.includes(l.id), l.id).toBe(true);
+    }
+    for (const l of act2.filter((x) => arrivalMs(x.sentAt, 2) > dt)) expect(g().pending, l.id).toContain(l.id);
   });
 
   it('approve twice: second is refused and refusedAt changes', () => {

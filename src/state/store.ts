@@ -3,22 +3,33 @@
 import { create } from 'zustand';
 import type { LetterId, Persona, State } from './types';
 import * as R from './rules';
-import { ACT1_LETTERS, ACT2_LETTERS, ACT3_LETTERS, FINAL_LETTER, WRONG_IDS } from '../data/letters';
+import { ACT1_LETTERS, ACT2_LETTERS, ACT3_LETTERS, FINAL_LETTER } from '../data/letters';
+import { NOT_REAL } from '../data/lookup';
 import { DEFAULT_PERSONA } from '../data/persona';
-import { ACTS, ARRIVAL_MS, INBOX_START } from '../data/timings';
+import { ACTS } from '../data/timings';
+import { bySentTime, sentMin } from './schedule';
+import * as L from './ladder';
 
 const ids = (xs: { id: string }[]) => xs.map((x) => x.id);
-const QUEUE: Record<2 | 3, LetterId[]> = { 2: ids(ACT2_LETTERS), 3: ids(ACT3_LETTERS) };
+// Arrival order = sent-time order (schedule.ts).
+const QUEUE: Record<2 | 3, LetterId[]> = { 2: ids(bySentTime(ACT2_LETTERS)), 3: ids(bySentTime(ACT3_LETTERS)) };
+const SENT: Record<LetterId, number> = Object.fromEntries(
+  [...ACT2_LETTERS, ...ACT3_LETTERS].map((l) => [l.id, sentMin(l.sentAt)]),
+);
 
 export interface GameStore extends State {
   /** UI: letter open in the letter view. */
   selected: LetterId | null;
   /** UI: performance.now() of the last refused Approve (Slot shakes when it changes). */
   refusedAt: number;
-  /** Letters not yet arrived in the current act (arrival order). */
+  /** Letters not yet arrived in the current act (sent-time order). */
   pending: LetterId[];
-  /** ms until the next arrival. */
-  arrivalLeft: number;
+  /** Sent time ('HH:MM') stamped on arrival for letters without a fixed one (ladder, thanks). UI: stamps[id] ?? letter.sentAt. */
+  stamps: Record<LetterId, string>;
+  /** Ladder letters / X-thanks waiting to arrive (released right after the next scheduled arrival). */
+  queued: LetterId[];
+  /** Copy of `queued` taken when the current act started; retry restores it. */
+  queuedAtActStart: LetterId[];
   /** Act 4: the 4B letter was rejected, Sign out is now offered. */
   rejected4B: boolean;
 
@@ -34,6 +45,10 @@ export interface GameStore extends State {
   newShift(): void;
   /** Advance real time. Called by the desk's single rAF loop. */
   tick(dtMs: number): void;
+  /** The desk was loud (VU red > 1.5 s). Called by the noise hook once per loud spell. */
+  noise(): void;
+  /** The player sent a chat reply. Contains the persona name -> exposure (rule R6). */
+  answerChat(text: string): void;
   /** Jump for judges/tests (?act=N&exposure=N). Never shown in-world. */
   jumpTo(act: 1 | 2 | 3 | 4, exposure: number): void;
 }
@@ -46,23 +61,46 @@ function fresh(persona: Persona = defaultPersona()) {
     selected: null as LetterId | null,
     refusedAt: 0,
     pending: [] as LetterId[],
-    arrivalLeft: 0,
+    stamps: {} as Record<LetterId, string>,
+    queued: [] as LetterId[],
+    queuedAtActStart: [] as LetterId[],
     rejected4B: false,
   };
 }
 
+type Slice = { s: State; pending: LetterId[]; queued: LetterId[]; stamps: Record<LetterId, string> };
+
+/** Deliver L0 if due, then every pending letter whose sent time the clock has reached (newest ends on top).
+ *  After a scheduled arrival, every queued ladder/thanks letter follows it; with nothing scheduled left they arrive at once. */
+function deliverDue(x: Slice): Slice {
+  let { s, pending, queued, stamps } = x;
+  const take = (r: { s: State; ex: L.Extras }) => {
+    s = r.s;
+    queued = r.ex.queued;
+    stamps = r.ex.stamps;
+  };
+  const flush = () => {
+    if (queued.length > 0) take(L.release(s, { queued, stamps }, queued));
+  };
+  take(L.releaseL0(s, { queued, stamps }));
+  while (pending.length > 0 && SENT[pending[0]!]! <= s.clock) {
+    s = R.arrive(s, pending[0]!);
+    pending = pending.slice(1);
+    flush();
+  }
+  if (pending.length === 0) flush();
+  return { s, pending, queued, stamps };
+}
+
 /** When the act changes, load that act's letters. */
-function onActChange(prev: State, next: State) {
+function onActChange(prev: State, next: State, g: Pick<GameStore, 'queued' | 'stamps'>) {
   if (next.act === prev.act || next.phase !== 'desk') return {};
   if (next.act === 2 || next.act === 3) {
-    const q = QUEUE[next.act];
-    const start = q.slice(0, INBOX_START[next.act]).reverse(); // first letter ends on top
-    let s = next;
-    for (const id of start) s = R.arrive(s, id);
-    return { ...s, pending: q.slice(INBOX_START[next.act]), arrivalLeft: ARRIVAL_MS[next.act] };
+    const d = deliverDue({ s: next, pending: QUEUE[next.act], queued: g.queued, stamps: g.stamps });
+    return { ...d.s, pending: d.pending, queued: d.queued, stamps: d.stamps, queuedAtActStart: g.queued };
   }
   if (next.act === 4) {
-    return { ...next, inbox: [FINAL_LETTER.id], slot: null, selected: FINAL_LETTER.id, pending: [] };
+    return { ...next, inbox: [FINAL_LETTER.id], slot: null, selected: FINAL_LETTER.id, pending: [], queued: [], queuedAtActStart: [] };
   }
   return {};
 }
@@ -71,7 +109,10 @@ export const useGame = create<GameStore>()((set, get) => {
   /** Apply a rules result, then load the new act if it changed. */
   const apply = (next: State) => {
     const prev = get();
-    set({ ...next, ...onActChange(prev, next) });
+    const queued = L.queueRise(next, prev.exposure, prev.queued);
+    let stamps = prev.stamps;
+    if (next.exposure >= 5 && prev.exposure < 5) stamps = { ...stamps, L5: L.clockStamp(next.clock) };
+    set({ ...next, queued, stamps, ...onActChange(prev, next, { queued, stamps }) });
   };
 
   return {
@@ -107,6 +148,8 @@ export const useGame = create<GameStore>()((set, get) => {
     reject: (id) => {
       const g = get();
       apply(R.rejectLetter(g, id));
+      // R17: the first on-air reject of an inbox letter queues X-thanks (queueThanks makes it once per attempt).
+      if ((g.act === 2 || g.act === 3) && g.inbox.includes(id)) set((x) => ({ queued: L.queueThanks(x, x.queued) }));
       set({ selected: null, rejected4B: g.act === 4 && id === FINAL_LETTER.id ? true : get().rejected4B });
     },
 
@@ -125,8 +168,11 @@ export const useGame = create<GameStore>()((set, get) => {
     retry: () => {
       const g = get();
       const next = R.retry(g);
-      const reload = next.act >= 2 ? onActChange({ ...next, act: 0 } as State, next) : {};
-      set({ ...next, selected: null, rejected4B: false, ...reload });
+      // Retry: the waiting queue goes back to its act-start copy; arrived-ness is recomputed from the restored lists.
+      const queued = g.queuedAtActStart;
+      const stamps = L.pruneStamps(next, g.stamps);
+      const reload = next.act >= 2 ? onActChange({ ...next, act: 0 } as State, next, { queued, stamps }) : {};
+      set({ ...next, queued, stamps, selected: null, rejected4B: false, ...reload });
     },
 
     newShift: () => set(fresh()),
@@ -134,20 +180,21 @@ export const useGame = create<GameStore>()((set, get) => {
     tick: (dtMs) => {
       const g = get();
       if (g.phase !== 'desk') return;
-      apply(R.tick(g, dtMs, WRONG_IDS));
+      apply(R.tick(g, dtMs, NOT_REAL));
       const after = get();
-      if ((after.act === 2 || after.act === 3) && after.pending.length > 0 && after.act === g.act) {
-        // A long dt can span several arrivals; deliver each one.
-        let cur: State = after;
-        let pending = after.pending;
-        let left = after.arrivalLeft - dtMs;
-        while (left <= 0 && pending.length > 0) {
-          cur = R.arrive(cur, pending[0]!);
-          pending = pending.slice(1);
-          left += ARRIVAL_MS[after.act];
-        }
-        set({ ...cur, pending, arrivalLeft: left });
+      if ((after.act === 2 || after.act === 3) && after.act === g.act) {
+        // A long dt can span several arrivals; deliverDue handles all that are due.
+        const d = deliverDue({ s: after, pending: after.pending, queued: after.queued, stamps: after.stamps });
+        if (d.s !== after) set({ ...d.s, pending: d.pending, queued: d.queued, stamps: d.stamps });
       }
+    },
+
+    noise: () => apply(R.addExposure(get(), 'noise')),
+
+    answerChat: (text) => {
+      const g = get();
+      const name = g.persona.name.trim().toLowerCase();
+      if (name && text.toLowerCase().includes(name)) apply(R.addExposure(g, 'name'));
     },
 
     jumpTo: (act, exposure) => {
@@ -158,7 +205,7 @@ export const useGame = create<GameStore>()((set, get) => {
         s = { ...s, act, clock: a.startMin, barLeft: a.barMs, inbox: [] };
       }
       s = { ...s, exposure: Math.max(0, Math.min(4, Math.trunc(exposure) || 0)) };
-      s = { ...s, ...onActChange({ ...s, act: 0 } as State, s) };
+      s = { ...s, ...onActChange({ ...s, act: 0 } as State, s, { queued: [], stamps: {} }) };
       s = { ...s, checkpoint: R.snapshotOf(s) };
       set({ ...base, ...s });
     },

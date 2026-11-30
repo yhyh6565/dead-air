@@ -1,0 +1,228 @@
+// Web Audio engine. Everything is generated in code; no files. One AudioContext, created on the first setEnabled(true).
+import {
+  AUDIO_ACT4_BED,
+  AUDIO_CHIME_DECAY_S,
+  AUDIO_CHIME_GAIN,
+  AUDIO_CHIME_HZ,
+  AUDIO_DEAD_AIR_FADE_S,
+  AUDIO_DEAD_AIR_MS,
+  AUDIO_DRONE_BEAT_HZ,
+  AUDIO_DRONE_GAIN,
+  AUDIO_DRONE_HZ,
+  AUDIO_ENDING_FADE_S,
+  AUDIO_SPEECH_RATE,
+  AUDIO_SPEECH_VOLUME,
+  AUDIO_STATIC_LOWPASS_HZ,
+  AUDIO_STATIC_MAX,
+  AUDIO_STATIC_MIN,
+  AUDIO_WRONG_DETUNE_CENTS,
+  MASTER_MAX,
+} from '../data/timings';
+
+/** What the bed should be doing. 'ending' fades out; 'deadair' (the Dead Air ending) goes silent and stays silent. */
+export type AudioMode = 'off' | 'bed' | 'quiet' | 'ending' | 'deadair';
+
+/** Static loudness for a --noise value. Monotonic, clamped to [AUDIO_STATIC_MIN, AUDIO_STATIC_MAX]; NaN counts as 0. */
+export function noiseToGain(noise: number): number {
+  const n = Number.isFinite(noise) ? Math.min(1, Math.max(0, noise)) : 0;
+  return AUDIO_STATIC_MIN + (AUDIO_STATIC_MAX - AUDIO_STATIC_MIN) * n;
+}
+
+/** Bed level multiplier per mode. */
+export const bedLevel = (mode: AudioMode): number => (mode === 'bed' ? 1 : mode === 'quiet' ? AUDIO_ACT4_BED : 0);
+
+/** Any gain asked of the master is clamped to [0, MASTER_MAX]. */
+export const clampMaster = (g: number): number => (Number.isFinite(g) ? Math.min(MASTER_MAX, Math.max(0, g)) : 0);
+
+const readNoise = (): number => {
+  if (typeof document === 'undefined') return 0;
+  return parseFloat(document.documentElement.style.getPropertyValue('--noise')) || 0;
+};
+
+export function createEngine() {
+  let ctx: AudioContext | null = null;
+  let master: GainNode;
+  let bed: GainNode;
+  let staticGain: GainNode;
+  let analyser: AnalyserNode;
+  let enabled = false;
+  let mode: AudioMode = 'off';
+  let cutTimer: ReturnType<typeof setTimeout> | null = null;
+  let frame = 0;
+  const listeners = new Set<() => void>();
+
+  const now = () => ctx!.currentTime;
+  const ramp = (p: AudioParam, to: number, sec: number) => {
+    p.cancelScheduledValues(now());
+    p.setValueAtTime(p.value, now());
+    p.linearRampToValueAtTime(to, now() + sec);
+  };
+
+  /** Where the master should sit right now (ignoring a dead-air cut in progress). */
+  const masterTarget = () => (enabled && mode !== 'ending' && mode !== 'deadair' ? MASTER_MAX : 0);
+
+  const build = (c: AudioContext) => {
+    master = c.createGain();
+    master.gain.value = 0;
+    analyser = c.createAnalyser();
+    master.connect(analyser);
+    master.connect(c.destination);
+
+    bed = c.createGain();
+    bed.gain.value = 0;
+    bed.connect(master);
+
+    for (const hz of [AUDIO_DRONE_HZ, AUDIO_DRONE_HZ + AUDIO_DRONE_BEAT_HZ]) {
+      const o = c.createOscillator();
+      o.type = 'sine';
+      o.frequency.value = hz;
+      const g = c.createGain();
+      g.gain.value = AUDIO_DRONE_GAIN;
+      o.connect(g).connect(bed);
+      o.start();
+    }
+
+    // Two seconds of looping white noise.
+    const buf = c.createBuffer(1, Math.max(1, Math.floor(c.sampleRate * 2)), c.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const src = c.createBufferSource();
+    src.buffer = buf;
+    src.loop = true;
+    const lp = c.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = AUDIO_STATIC_LOWPASS_HZ;
+    staticGain = c.createGain();
+    staticGain.gain.value = AUDIO_STATIC_MIN;
+    src.connect(lp).connect(staticGain).connect(bed);
+    src.start();
+  };
+
+  const loop = () => {
+    frame = requestAnimationFrame(loop);
+    if (!ctx || bedLevel(mode) === 0) return;
+    staticGain.gain.setTargetAtTime(noiseToGain(readNoise()), now(), 0.08);
+  };
+
+  const applyMode = () => {
+    if (!ctx) return;
+    const fast = mode === 'deadair';
+    const sec = mode === 'ending' ? AUDIO_ENDING_FADE_S : fast ? AUDIO_DEAD_AIR_FADE_S : 0.4;
+    ramp(bed.gain, bedLevel(mode), mode === 'quiet' ? 2 : sec);
+    if (mode === 'ending' || mode === 'deadair') clearCut();
+    // Not while a dead-air cut is running: the cut's own timer restores the master.
+    if (!cutTimer) ramp(master.gain, clampMaster(masterTarget()), mode === 'ending' || fast ? sec : 0.1);
+  };
+
+  const clearCut = () => {
+    if (cutTimer) clearTimeout(cutTimer);
+    cutTimer = null;
+  };
+
+  const emit = () => listeners.forEach((f) => f());
+
+  return {
+    isEnabled: () => enabled,
+    /** True once an AudioContext exists (it never exists before the first toggle-on). */
+    hasContext: () => ctx !== null,
+    getAnalyser: () => analyser ?? null,
+    onEnabledChange(f: () => void) {
+      listeners.add(f);
+      return () => void listeners.delete(f);
+    },
+
+    /** Call from a user gesture. Creates the context on the first true. Does nothing if Web Audio is missing. */
+    setEnabled(on: boolean) {
+      if (on === enabled) return;
+      if (on) {
+        if (!ctx) {
+          const Ctor = typeof window !== 'undefined' ? window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext : undefined;
+          if (!Ctor) return;
+          ctx = new Ctor();
+          build(ctx);
+          frame = requestAnimationFrame(loop);
+        }
+        enabled = true;
+        void ctx.resume?.();
+        applyMode();
+      } else {
+        enabled = false;
+        clearCut();
+        if (ctx) {
+          ramp(master.gain, 0, 0.05);
+          if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel();
+        }
+      }
+      emit();
+    },
+
+    setMode(m: AudioMode) {
+      if (m === mode) return;
+      mode = m;
+      applyMode();
+    },
+
+    /** Short on-air chime. Wrong letters are detuned +40 cents. No-op while sound is off. */
+    chime(detuned: boolean) {
+      if (!ctx || !enabled) return;
+      const t = now();
+      const o = ctx.createOscillator();
+      o.type = 'sine';
+      o.frequency.value = AUDIO_CHIME_HZ;
+      if (detuned) o.detune.value = AUDIO_WRONG_DETUNE_CENTS;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(AUDIO_CHIME_GAIN, t + 0.005);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + AUDIO_CHIME_DECAY_S);
+      o.connect(g).connect(master);
+      o.start(t);
+      o.stop(t + AUDIO_CHIME_DECAY_S + 0.05);
+    },
+
+    /** Dead air: master to 0 in 50 ms, back after 2 s (unless an ending started meanwhile). */
+    deadAirCut() {
+      if (!ctx || !enabled || mode === 'ending' || mode === 'deadair') return;
+      clearCut();
+      ramp(master.gain, 0, AUDIO_DEAD_AIR_FADE_S);
+      cutTimer = setTimeout(() => {
+        cutTimer = null;
+        if (ctx && enabled) ramp(master.gain, clampMaster(masterTarget()), 0.2);
+      }, AUDIO_DEAD_AIR_MS);
+    },
+
+    /** Read one line slowly and quietly. Returns false (and does nothing) if sound is off or speechSynthesis is missing. */
+    speak(text: string): boolean {
+      if (!enabled || typeof speechSynthesis === 'undefined' || typeof SpeechSynthesisUtterance === 'undefined') return false;
+      try {
+        const u = new SpeechSynthesisUtterance(text);
+        u.rate = AUDIO_SPEECH_RATE;
+        u.volume = AUDIO_SPEECH_VOLUME;
+        speechSynthesis.cancel();
+        speechSynthesis.speak(u);
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    cancelSpeech() {
+      if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel();
+    },
+
+    /** Tests and teardown. */
+    dispose() {
+      clearCut();
+      cancelAnimationFrame(frame);
+      void ctx?.close?.();
+      ctx = null;
+      enabled = false;
+      mode = 'off';
+    },
+  };
+}
+
+export type AudioEngine = ReturnType<typeof createEngine>;
+
+/** The game's one engine. */
+export const audio: AudioEngine = createEngine();
+export const setEnabled = (on: boolean) => audio.setEnabled(on);
+export const isEnabled = () => audio.isEnabled();

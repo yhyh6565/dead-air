@@ -10,8 +10,8 @@ export const ACT1_MIN_PER_LETTER = ACT1_END_MIN / ACT1_LETTERS; // 12
 
 // Acts 2-4: clock range (minutes after 01:00), real duration, bar length (0 = no bar).
 export const ACTS = {
-  2: { startMin: 60, endMin: 120, realMs: 180_000, barMs: 25_000 },
-  3: { startMin: 120, endMin: 210, realMs: 150_000, barMs: 20_000 },
+  2: { startMin: 60, endMin: 120, realMs: 210_000, barMs: 25_000 },
+  3: { startMin: 120, endMin: 210, realMs: 180_000, barMs: 20_000 },
   4: { startMin: 210, endMin: CLOCK_END_MIN, realMs: 60_000, barMs: 0 },
 } as const;
 
@@ -21,7 +21,28 @@ export const NOISE_AMBER_LEAD_MS = 1_000; // amber warns this long before red
 export const POINTER_RED_PX_PER_S = 1_200;
 export const CLICKS_RED_PER_S = 5;
 
-// On air, one new letter enters the inbox every ARRIVAL_MS (game-design.md v5 Arc: ~18 in Act 2, ~22 in Act 3).
-export const ARRIVAL_MS = { 2: 10_000, 3: 7_000 } as const;
-// Letters already in the inbox when an act starts.
-export const INBOX_START = { 2: 3, 3: 3 } as const;
+// Arrivals: a letter enters the inbox when the clock reaches its sent time (src/state/schedule.ts).
+// Fairness: before every bar end a careful player must have had a real letter long enough to read it.
+export const READ_MS = 6_000; // game-design.md v5: a letter takes 4-6 s to read with hover
+
+// Audio (src/audio). Hard cap on master gain: nothing the engine does can exceed it (audio R12).
+export const MASTER_MAX = 0.25;
+export const AUDIO_DEAD_AIR_FADE_S = 0.05; // master to 0
+export const AUDIO_DEAD_AIR_MS = 2_000; // silence length before the bed resumes
+export const AUDIO_ENDING_FADE_S = 1.5;
+export const AUDIO_DRONE_HZ = 55; // two sines: 55 Hz and 55 + AUDIO_DRONE_BEAT_HZ
+export const AUDIO_DRONE_BEAT_HZ = 0.7;
+export const AUDIO_DRONE_GAIN = 0.05; // per oscillator, before master
+export const AUDIO_STATIC_MIN = 0.02; // static gain at --noise 0
+export const AUDIO_STATIC_MAX = 0.12; // static gain at --noise 1 (cap)
+export const AUDIO_STATIC_LOWPASS_HZ = 1_200;
+export const AUDIO_ACT4_BED = 0.08; // bed level multiplier in Act 4 ("near silence")
+export const AUDIO_CHIME_HZ = 880;
+export const AUDIO_CHIME_GAIN = 0.5;
+export const AUDIO_CHIME_DECAY_S = 0.4;
+export const AUDIO_WRONG_DETUNE_CENTS = 40;
+export const AUDIO_SPEECH_RATE = 0.7;
+export const AUDIO_SPEECH_VOLUME = 0.3;
+
+// Live listener count shown on air: base + slow drift + 1 per exposure.
+export const LISTENER_BASE = 1_284;

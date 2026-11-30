@@ -7,7 +7,7 @@ export interface ScheduleRow {
 
 export interface SiteCopy {
   station: string; // 'Night Signal FM'
-  tagline: string; // 'On air since 1974. Nobody has asked us to stop.'
+  tagline: string; // 'On air since 1974.'
   about: string[];
   schedule: ScheduleRow[];
   sendLetterIntro: string[];
@@ -38,10 +38,10 @@ export interface SiteCopy {
 
 export const SITE: SiteCopy = {
   station: 'Night Signal FM',
-  tagline: 'On air since 1974. Nobody has asked us to stop.',
+  tagline: 'On air since 1974.',
   about: [
     'Night Signal FM is a small local station. We play music, read the weather and read your letters.',
-    'The overnight show runs from 01:00 until 04:44. Most of our listeners are awake for a reason.',
+    'The overnight show runs from 01:00 until 04:44. Most of our listeners are up late.',
     'We read every letter, usually the same night.',
   ],
   schedule: [
@@ -61,7 +61,7 @@ export const SITE: SiteCopy = {
   hrTitle: 'Confirm your details for payroll',
   hrIntro: 'Please confirm each detail below so we can set up your first shift. It takes about a minute.',
   signInTitle: 'Desk sign-in',
-  signInHelp: 'Your desk code is on your offer letter. If it does not work, ask the person who held the desk before you.',
+  signInHelp: 'Your desk code is on your offer letter. If it does not work, contact the station.',
   narrowNote: 'This shift is best on a desktop.',
   scheduleTitle: 'Schedule',
   aboutTitle: 'About the station',

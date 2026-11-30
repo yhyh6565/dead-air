@@ -30,8 +30,8 @@ export const HANDOFF: HandoffDoc = {
       struck: true,
       comment: { by: 'R.', text: 'Vic reads whatever you give him. He likes the wrong ones better.', stamp: 'last-shift' },
     },
-    { id: 'R8', text: "If a letter comes from your address, it isn't from you. Don't approve it. Then sign out, even if it isn't 04:44." },
-    { id: 'R9', text: 'Sign out before 04:45. If the clock reaches 04:45, you will not be signing out.' },
+    { id: 'R8', text: "If a letter comes from your address, it isn't from you. Don't approve it." },
+    { id: 'R9', text: 'Sign out before 04:45.' },
   ],
   finalComment: { by: 'R.', text: "You're doing fine.", stamp: 'tonight-01:00' },
 };
