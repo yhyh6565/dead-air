@@ -4,7 +4,7 @@ import { create } from 'zustand';
 import type { LetterId, Persona, State } from './types';
 import * as R from './rules';
 import { ACT1_LETTERS, ACT2_LETTERS, ACT3_LETTERS, FINAL_LETTER } from '../data/letters';
-import { NOT_REAL } from '../data/lookup';
+import { NOT_REAL, getLetter } from '../data/lookup';
 import { DEFAULT_PERSONA } from '../data/persona';
 import { ACTS } from '../data/timings';
 import { bySentTime, sentMin } from './schedule';
@@ -89,7 +89,16 @@ function deliverDue(x: Slice): Slice {
     flush();
   }
   if (pending.length === 0) flush();
-  return { s, pending, queued, stamps };
+  const inbox = newestFirst(s.inbox, stamps);
+  // Keep the same object when nothing moved, so tick() does not set the store every frame.
+  return { s: inbox === s.inbox ? s : { ...s, inbox }, pending, queued, stamps };
+}
+
+/** Review 2: the inbox reads like a real feed -- newest sent time on top (stamped time for ladder/thanks). */
+function newestFirst(inbox: LetterId[], stamps: Record<LetterId, string>): LetterId[] {
+  const at = (id: LetterId) => sentMin(stamps[id] ?? getLetter(id)?.sentAt ?? '00:00');
+  const sorted = [...inbox].sort((a, b) => at(b) - at(a)); // stable: same minute keeps arrival order
+  return sorted.every((id, i) => id === inbox[i]) ? inbox : sorted;
 }
 
 /** When the act changes, load that act's letters. */

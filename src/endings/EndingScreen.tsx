@@ -121,7 +121,16 @@ function StaffList() {
             {STAFF.map((s) => (
               <tr key={s.code}><th scope="row">{s.code}</th><td>{s.name}</td><td>{status}</td></tr>
             ))}
-            <tr><th scope="row">ND-0{deskCode}</th><td>{initial ? `${initial}.` : ''}</td><td>{status}</td></tr>
+            <tr>
+              <th scope="row">ND-0{deskCode}</th>
+              <td>{initial ? `${initial}.` : ''}</td>
+              <td>
+                <span className="end-staff__flip">
+                  <span className="end-staff__flip-old" aria-hidden="true">{L.onShift}</span>
+                  <span className="end-staff__flip-new">{status}</span>
+                </span>
+              </td>
+            </tr>
           </tbody>
         </table>
         <button type="button" className="pub-btn" onClick={retry}>
