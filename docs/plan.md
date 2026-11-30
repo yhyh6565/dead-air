@@ -34,7 +34,7 @@ Rule: two agents never write the same folder at the same time.
 | T10 | On-air inbox (auto-scroll, handled edge, reduced motion) | ui-builder | T08, T09 | desk#5-6 |
 | T11 | Thin Acts 2-4 letters (about 12) + 4B letter | copywriter | T05 | lint passes |
 | T12 | Act 4 screen + 3 endings, plain | ui-builder | T10 | desk#14, endings#2-4 |
-| T13 | First deploy | state-engineer | T12, user decision D1 | URL opens in a private window |
+| T13 | Deploy the playable build (Pages is already set up) | state-engineer | T12 | URL opens in a private window |
 | M1 | qa-player: Act 0 -> each ending, sound off | qa-player | T13 | 3 endings reached, no stuck state |
 
 ## Day 3 -- Wed 12/2: depth
@@ -72,6 +72,6 @@ T01 -> T03 -> T08 -> T10 -> T12 -> T13 -> M1 -> T14/T18 -> T20 -> T22 -> T26 -> 
 ## Cut order if late (from game-design.md)
 1. Listener map  2. Vic DMs  3. Retry comment from ND-07  4. Chat name question  5. Slot pull-back  6. Extra former-staff letters  7. Speech
 
-## Decisions only the user can make
-- D1 (by Day 2): where to deploy. GitHub Pages needs the repo public (free plan); Vercel or Netlify needs your sign-in.
-- D2 (by Day 5): make the GitHub repo public (the contest requires it).
+## Decisions (user)
+- D1 (2026-11-30): deploy on GitHub Pages. Done: workflow on push to `main`.
+- D2 (2026-11-30): repo made public. Done. T27 is now only the final deploy check.
