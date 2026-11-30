@@ -10,8 +10,8 @@ export const ACT1_MIN_PER_LETTER = ACT1_END_MIN / ACT1_LETTERS; // 12
 
 // Acts 2-4: clock range (minutes after 01:00), real duration, bar length (0 = no bar).
 export const ACTS = {
-  2: { startMin: 60, endMin: 120, realMs: 210_000, barMs: 25_000 },
-  3: { startMin: 120, endMin: 210, realMs: 180_000, barMs: 20_000 },
+  2: { startMin: 60, endMin: 120, realMs: 230_000, barMs: 25_000 },
+  3: { startMin: 120, endMin: 210, realMs: 190_000, barMs: 20_000 },
   4: { startMin: 210, endMin: CLOCK_END_MIN, realMs: 60_000, barMs: 0 },
 } as const;
 
