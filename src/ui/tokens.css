@@ -58,6 +58,7 @@
   --color-surface: #faf9f6;
   --color-raised: #ffffff;
   --color-border: #d3cfc4;
+  --color-border-strong: #85817a; /* control outlines: 3:1 on every public surface */
   --color-text: #1f2328;
   --color-text-muted: #595e66;
   --color-accent-onair: #b42318;
@@ -75,6 +76,7 @@
   --color-surface: #1b1f24;
   --color-raised: #242930;
   --color-border: #38404a;
+  --color-border-strong: #707a88; /* control outlines: 3:1 on every desk surface */
   --color-text: #e2e5e9;
   --color-text-muted: #9ba3ae;
   --color-accent-onair: #c8372c;

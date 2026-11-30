@@ -9,14 +9,16 @@ const NAME_MAX = 20;
 const clean = (v: string) => v.trim();
 const valid = (v: string) => clean(v).length >= 1 && clean(v).length <= NAME_MAX;
 
-function Shell({ children }: { children: React.ReactNode }) {
+function Shell({ head, foot, children }: { head: React.ReactNode; foot?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <main data-surface="public">
+    <div data-surface="public">
       <div className="pub-wrap">
         <p className="pub-note" role="note">{SITE.narrowNote}</p>
-        {children}
+        {head}
+        <main className="pub-main">{children}</main>
+        {foot}
       </div>
-    </main>
+    </div>
   );
 }
 
@@ -67,11 +69,10 @@ function SendLetter() {
 function Home() {
   const goTo = useGame((g) => g.goTo);
   return (
-    <Shell>
-      <header className="pub-head">
-        <h1>{SITE.station}</h1>
-        <p className="pub-tag">{SITE.tagline}</p>
-      </header>
+    <Shell
+      head={<header className="pub-head"><h1>{SITE.station}</h1><p className="pub-tag">{SITE.tagline}</p></header>}
+      foot={<footer><button type="button" className="pub-link" onClick={() => goTo('hr')}>{SITE.staffLinkLabel}</button></footer>}
+    >
       <section aria-labelledby="sched-h">
         <h2 id="sched-h">{SITE.scheduleTitle}</h2>
         <table className="pub-sched">
@@ -88,9 +89,6 @@ function Home() {
       </section>
       <Archive />
       <SendLetter />
-      <footer>
-        <button type="button" className="pub-link" onClick={() => goTo('hr')}>{SITE.staffLinkLabel}</button>
-      </footer>
     </Shell>
   );
 }
@@ -149,7 +147,7 @@ function HrRow({ id, label, value, editable, confirmed, onConfirm, onEdit }: {
           }}
         >
           {confirmed ? SITE.hrConfirmedLabel : SITE.hrConfirmLabel}
-          <span style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>: {label}</span>
+          <span className="sr-only">: {label}</span>
         </button>
       </div>
       {id === 'address' && <CommuteMap />}
@@ -165,8 +163,7 @@ function HrPortal() {
   const confirmedAll = PERSONA_FIELDS.every((f) => f.id in values);
   const unconfirm = (id: string) => setValues((v) => { const { [id]: _, ...rest } = v; return rest; });
   return (
-    <Shell>
-      <header className="pub-head"><h1>{SITE.hrTitle}</h1></header>
+    <Shell head={<header className="pub-head"><h1>{SITE.hrTitle}</h1></header>}>
       {SITE.hrIntro && <p>{SITE.hrIntro}</p>}
       {PERSONA_FIELDS.map((f) => (
         <HrRow
@@ -196,8 +193,7 @@ function SignIn() {
   const signIn = useGame((g) => g.signIn);
   const desk = PERSONA_FIELDS.find((f) => f.id === 'desk')?.value ?? '';
   return (
-    <Shell>
-      <header className="pub-head"><h1>{SITE.signInTitle}</h1></header>
+    <Shell head={<header className="pub-head"><h1>{SITE.signInTitle}</h1></header>}>
       {SITE.signInHelp && <p>{SITE.signInHelp}</p>}
       <form
         onSubmit={(e) => { e.preventDefault(); signIn(); }}

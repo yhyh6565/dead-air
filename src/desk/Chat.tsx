@@ -92,7 +92,7 @@ export function Chat() {
   return (
     <aside className="desk-chat" aria-label={LABELS.chat}>
       <h2 className="desk-h">{LABELS.chat}</h2>
-      <div className="desk-chat__scroll" ref={scrollRef}>
+      <div className="desk-chat__scroll" ref={scrollRef} tabIndex={0} role="region" aria-label={LABELS.chatLog}>
         <ul className="desk-chat__list" aria-live="polite">{channel.map(line)}</ul>
         {direct.length > 0 && (
           <section aria-label={LABELS.direct}>
