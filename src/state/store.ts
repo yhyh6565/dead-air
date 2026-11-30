@@ -89,7 +89,9 @@ function deliverDue(x: Slice): Slice {
     flush();
   }
   if (pending.length === 0) flush();
-  return { s: { ...s, inbox: newestFirst(s.inbox, stamps) }, pending, queued, stamps };
+  const inbox = newestFirst(s.inbox, stamps);
+  // Keep the same object when nothing moved, so tick() does not set the store every frame.
+  return { s: inbox === s.inbox ? s : { ...s, inbox }, pending, queued, stamps };
 }
 
 /** Review 2: the inbox reads like a real feed -- newest sent time on top (stamped time for ladder/thanks). */
