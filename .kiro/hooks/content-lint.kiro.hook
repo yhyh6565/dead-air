@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "Content lint",
+  "description": "Checks data ids, letter content rules (desk spec R12-R16) and banned in-world words.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["src/data/**/*.ts", "src/desk/**/*.tsx", "src/public/**/*.tsx", "src/effects/**/*.tsx"]
+  },
+  "then": {
+    "type": "runCommand",
+    "command": "node scripts/lint-content.mjs"
+  }
+}

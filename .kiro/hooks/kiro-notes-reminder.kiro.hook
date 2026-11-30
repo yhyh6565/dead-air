@@ -1,0 +1,13 @@
+{
+  "enabled": true,
+  "name": "Kiro notes after each task",
+  "description": "After a spec task finishes, add a short entry to docs/kiro-notes.md.",
+  "version": "1",
+  "when": {
+    "type": "postTaskExecution"
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "A spec task just finished. Append an entry to docs/kiro-notes.md with today's date: the task name, what Kiro feature helped (spec, steering, hook, MCP, property test, custom agent, power, IDE or CLI), what worked, what did not. Two to four lines. These notes feed the Devpost write-up."
+  }
+}

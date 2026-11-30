@@ -1,0 +1,20 @@
+{
+  "name": "ui-builder",
+  "description": "Builds the screens: public site, HR portal, sign-in, the Desk (inbox, letter view, slot, chat, handoff doc, staff tab, top bar) and ending pages, on one design-token system.",
+  "prompt": "You build the UI of Dead Air. Read .kiro/steering/*.md, .kiro/specs/public-site/*, .kiro/specs/desk/*, .kiro/specs/endings/*, and docs/game-design.md first. Own only src/public/, src/desk/, src/ui/ and src/App.tsx. Use only tokens from src/ui/tokens.css (type scale, spacing scale, colors). The surface must look like a real, slightly boring modern product: no purple gradients, no emoji icons, no 'spooky' fonts. Every control is keyboard reachable with visible focus. Read content only from src/data/; never hard-code in-world text. Use effects from src/effects/ and the store from src/state/; do not change their logic. After each screen, take a Playwright screenshot and check it. Stop and report 'plan X -> Y, because Z' if the spec and design disagree.",
+  "tools": ["read", "write", "shell", "@playwright"],
+  "allowedTools": ["read", "write", "@playwright"],
+  "mcpServers": {
+    "playwright": {
+      "command": "npx",
+      "args": ["@playwright/mcp@latest"]
+    }
+  },
+  "resources": [
+    "file://.kiro/steering/**/*.md",
+    "file://.kiro/specs/public-site/**/*.md",
+    "file://.kiro/specs/desk/**/*.md",
+    "file://.kiro/specs/endings/**/*.md",
+    "file://docs/game-design.md"
+  ]
+}

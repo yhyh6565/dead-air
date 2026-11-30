@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.vite/
+coverage/
+playwright-report/
+test-results/
+.DS_Store
+*.log
+.env
+.env.*
+# .kiro is committed on purpose. Never add it here.
