@@ -3,22 +3,28 @@
 import { create } from 'zustand';
 import type { LetterId, Persona, State } from './types';
 import * as R from './rules';
-import { ACT1_LETTERS, ACT2_LETTERS, ACT3_LETTERS, FINAL_LETTER, WRONG_IDS } from '../data/letters';
+import { ACT1_LETTERS, ACT2_LETTERS, ACT3_LETTERS, FINAL_LETTER } from '../data/letters';
+import { NOT_REAL } from '../data/lookup';
 import { DEFAULT_PERSONA } from '../data/persona';
-import { ACTS, ARRIVAL_MS, INBOX_START } from '../data/timings';
+import { ACTS } from '../data/timings';
+import { bySentTime, sentMin } from './schedule';
 
 const ids = (xs: { id: string }[]) => xs.map((x) => x.id);
-const QUEUE: Record<2 | 3, LetterId[]> = { 2: ids(ACT2_LETTERS), 3: ids(ACT3_LETTERS) };
+// Arrival order = sent-time order (schedule.ts).
+const QUEUE: Record<2 | 3, LetterId[]> = { 2: ids(bySentTime(ACT2_LETTERS)), 3: ids(bySentTime(ACT3_LETTERS)) };
+const SENT: Record<LetterId, number> = Object.fromEntries(
+  [...ACT2_LETTERS, ...ACT3_LETTERS].map((l) => [l.id, sentMin(l.sentAt)]),
+);
 
 export interface GameStore extends State {
   /** UI: letter open in the letter view. */
   selected: LetterId | null;
   /** UI: performance.now() of the last refused Approve (Slot shakes when it changes). */
   refusedAt: number;
-  /** Letters not yet arrived in the current act (arrival order). */
+  /** Letters not yet arrived in the current act (sent-time order). */
   pending: LetterId[];
-  /** ms until the next arrival. */
-  arrivalLeft: number;
+  /** Sent time ('HH:MM') stamped on arrival for letters without a fixed one (ladder, thanks). UI: stamps[id] ?? letter.sentAt. */
+  stamps: Record<LetterId, string>;
   /** Act 4: the 4B letter was rejected, Sign out is now offered. */
   rejected4B: boolean;
 
@@ -34,6 +40,10 @@ export interface GameStore extends State {
   newShift(): void;
   /** Advance real time. Called by the desk's single rAF loop. */
   tick(dtMs: number): void;
+  /** The desk was loud (VU red > 1.5 s). Called by the noise hook once per loud spell. */
+  noise(): void;
+  /** The player sent a chat reply. Contains the persona name -> exposure (rule R6). */
+  answerChat(text: string): void;
   /** Jump for judges/tests (?act=N&exposure=N). Never shown in-world. */
   jumpTo(act: 1 | 2 | 3 | 4, exposure: number): void;
 }
@@ -46,20 +56,28 @@ function fresh(persona: Persona = defaultPersona()) {
     selected: null as LetterId | null,
     refusedAt: 0,
     pending: [] as LetterId[],
-    arrivalLeft: 0,
+    stamps: {} as Record<LetterId, string>,
     rejected4B: false,
   };
+}
+
+/** Deliver every pending letter whose sent time the clock has reached (newest ends on top). */
+function deliverDue(s: State, pending: LetterId[]): { s: State; pending: LetterId[] } {
+  let cur = s;
+  let rest = pending;
+  while (rest.length > 0 && SENT[rest[0]!]! <= cur.clock) {
+    cur = R.arrive(cur, rest[0]!);
+    rest = rest.slice(1);
+  }
+  return { s: cur, pending: rest };
 }
 
 /** When the act changes, load that act's letters. */
 function onActChange(prev: State, next: State) {
   if (next.act === prev.act || next.phase !== 'desk') return {};
   if (next.act === 2 || next.act === 3) {
-    const q = QUEUE[next.act];
-    const start = q.slice(0, INBOX_START[next.act]).reverse(); // first letter ends on top
-    let s = next;
-    for (const id of start) s = R.arrive(s, id);
-    return { ...s, pending: q.slice(INBOX_START[next.act]), arrivalLeft: ARRIVAL_MS[next.act] };
+    const d = deliverDue(next, QUEUE[next.act]);
+    return { ...d.s, pending: d.pending };
   }
   if (next.act === 4) {
     return { ...next, inbox: [FINAL_LETTER.id], slot: null, selected: FINAL_LETTER.id, pending: [] };
@@ -134,20 +152,21 @@ export const useGame = create<GameStore>()((set, get) => {
     tick: (dtMs) => {
       const g = get();
       if (g.phase !== 'desk') return;
-      apply(R.tick(g, dtMs, WRONG_IDS));
+      apply(R.tick(g, dtMs, NOT_REAL));
       const after = get();
       if ((after.act === 2 || after.act === 3) && after.pending.length > 0 && after.act === g.act) {
-        // A long dt can span several arrivals; deliver each one.
-        let cur: State = after;
-        let pending = after.pending;
-        let left = after.arrivalLeft - dtMs;
-        while (left <= 0 && pending.length > 0) {
-          cur = R.arrive(cur, pending[0]!);
-          pending = pending.slice(1);
-          left += ARRIVAL_MS[after.act];
-        }
-        set({ ...cur, pending, arrivalLeft: left });
+        // A long dt can span several arrivals; deliverDue handles all that are due.
+        const d = deliverDue(after, after.pending);
+        if (d.pending.length !== after.pending.length) set({ ...d.s, pending: d.pending });
       }
+    },
+
+    noise: () => apply(R.addExposure(get(), 'noise')),
+
+    answerChat: (text) => {
+      const g = get();
+      const name = g.persona.name.trim().toLowerCase();
+      if (name && text.toLowerCase().includes(name)) apply(R.addExposure(g, 'name'));
     },
 
     jumpTo: (act, exposure) => {

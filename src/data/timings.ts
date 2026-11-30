@@ -21,7 +21,6 @@ export const NOISE_AMBER_LEAD_MS = 1_000; // amber warns this long before red
 export const POINTER_RED_PX_PER_S = 1_200;
 export const CLICKS_RED_PER_S = 5;
 
-// On air, one new letter enters the inbox every ARRIVAL_MS (game-design.md v5 Arc: ~18 in Act 2, ~22 in Act 3).
-export const ARRIVAL_MS = { 2: 10_000, 3: 7_000 } as const;
-// Letters already in the inbox when an act starts.
-export const INBOX_START = { 2: 3, 3: 3 } as const;
+// Arrivals: a letter enters the inbox when the clock reaches its sent time (src/state/schedule.ts).
+// Fairness: before every bar end a careful player must have had a real letter long enough to read it.
+export const READ_MS = 6_000; // game-design.md v5: a letter takes 4-6 s to read with hover

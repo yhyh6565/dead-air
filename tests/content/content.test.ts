@@ -9,6 +9,8 @@ import { PERSONA_FIELDS } from '../../src/data/persona';
 import { SITE } from '../../src/data/site';
 import { ARCHIVE, ENDINGS } from '../../src/data/endings';
 import type { Letter } from '../../src/data/types';
+import { ACTS, READ_MS } from '../../src/data/timings';
+import { arrivalMs, barEnds, bySentTime, sentMin } from '../../src/state/schedule';
 
 // ALL_LETTERS is the single list every act must be added to.
 const LETTERS: Letter[] = ALL_LETTERS;
@@ -88,11 +90,36 @@ describe('letters: fairness rules (desk R12-R16)', () => {
     expect(LETTERS.filter((l) => l.kind === 'duplicate')).toHaveLength(1);
   });
 
-  it('R16: no three wrong letters in a row on air', () => {
-    let run = 0;
+  it('R16: no three wrong letters in a row on air (in arrival order)', () => {
+    for (const act of [2, 3] as const) {
+      let run = 0;
+      for (const l of bySentTime(onAir.filter((x) => x.act === act))) {
+        run = l.kind === 'real' ? 0 : run + 1;
+        expect(run, l.id).toBeLessThanOrEqual(2);
+      }
+    }
+  });
+
+  // M1 (Day 2 playtest): a careful run lost because the inbox ran out of real letters.
+  // Before every bar end, a careful player must have had at least one more real letter,
+  // arrived at least READ_MS earlier, than the bars so far. Otherwise dead air is forced.
+  it('fair supply: enough real letters arrive in time for every bar in Acts 2-3', () => {
+    for (const act of [2, 3] as const) {
+      const real = LETTERS.filter((l) => l.act === act && l.kind === 'real')
+        .map((l) => arrivalMs(l.sentAt, act))
+        .sort((a, b) => a - b);
+      barEnds(act).forEach((end, i) => {
+        const ready = real.filter((t) => t <= end - READ_MS).length;
+        expect(ready, `Act ${act}: bar ${i + 1} at ${end / 1000}s needs ${i + 1} real letters ready, has ${ready}`)
+          .toBeGreaterThanOrEqual(i + 1);
+      });
+    }
+  });
+
+  it('every on-air letter is sent within its act window (no letter from the future)', () => {
     for (const l of onAir) {
-      run = l.kind === 'real' ? 0 : run + 1;
-      expect(run, l.id).toBeLessThanOrEqual(2);
+      const a = ACTS[l.act as 2 | 3];
+      expect(sentMin(l.sentAt), `${l.id} sent ${l.sentAt}`).toBeLessThan(a.endMin);
     }
   });
 });
