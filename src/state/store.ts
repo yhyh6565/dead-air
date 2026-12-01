@@ -6,7 +6,9 @@ import * as R from './rules';
 import { ACT1_LETTERS, ACT2_LETTERS, ACT3_LETTERS, FINAL_LETTER } from '../data/letters';
 import { NOT_REAL, getLetter } from '../data/lookup';
 import { DEFAULT_PERSONA } from '../data/persona';
-import { ACTS } from '../data/timings';
+import { ACTS, ECHO_MAX_PER_SHIFT, FLOOD_MAX } from '../data/timings';
+import type { Colleague } from '../data/contamination';
+import { visibleScripted } from './chatFeed';
 import { bySentTime, sentMin } from './schedule';
 import * as L from './ladder';
 
@@ -32,12 +34,28 @@ export interface GameStore extends State {
   queuedAtActStart: LetterId[];
   /** Act 4: the 4B letter was rejected, Sign out is now offered. */
   rejected4B: boolean;
+  /** v6 M1: running or finished bursts, in the order they started. */
+  contam: { who: Colleague; elapsed: number }[];
+  /** v6 M1: deactivated colleagues -> ids of the scripted lines they had said by then. */
+  gone: Partial<Record<Colleague, string[]>>;
+  /** Copy of `gone` at the start of the current act; retry restores it. */
+  goneAtActStart: Partial<Record<Colleague, string[]>>;
+  /** v6 M2: hidden lines the player has seen (hover or focus). Nothing renders from it. */
+  revealed: Record<string, true>;
+  /** v6 M2: floods played this shift (max FLOOD_MAX). */
+  floodCount: number;
+  /** v6 M2: input locked and the shift clock paused. */
+  locked: boolean;
+  /** v6 M3: replayed spells this shift, and Theo lines posted for them. */
+  echoes: number;
+  echoLines: number;
 
   goTo(phase: 'public' | 'hr' | 'signin'): void;
   setPersona(p: Partial<Persona>): void;
   signIn(): void;
   select(id: LetterId | null): void;
-  approve(id: LetterId): void;
+  /** True when the letter was accepted (Act 1: finished; later acts: moved to the slot; 4B: shift ends). */
+  approve(id: LetterId): boolean;
   reject(id: LetterId): void;
   rejectSlot(): void;
   signOut(): void;
@@ -49,6 +67,13 @@ export interface GameStore extends State {
   noise(): void;
   /** The player sent a chat reply. Contains the persona name -> exposure (rule R6). */
   answerChat(text: string): void;
+  /** v6 M2: the player saw this hidden line. */
+  markRevealed(lineId: string): void;
+  /** v6 M2: a flood starts (lock + count) / ends (unlock). */
+  beginFlood(): void;
+  endFlood(): void;
+  /** v6 M3: a recorded spell is replayed on air. Theo posts one line if he is still here. */
+  echo(): void;
   /** Jump for judges/tests (?act=N&exposure=N). Never shown in-world. */
   jumpTo(act: 1 | 2 | 3 | 4, exposure: number): void;
 }
@@ -65,6 +90,14 @@ function fresh(persona: Persona = defaultPersona()) {
     queued: [] as LetterId[],
     queuedAtActStart: [] as LetterId[],
     rejected4B: false,
+    contam: [] as GameStore['contam'],
+    gone: {} as GameStore['gone'],
+    goneAtActStart: {} as GameStore['goneAtActStart'],
+    revealed: {} as Record<string, true>,
+    floodCount: 0,
+    locked: false,
+    echoes: 0,
+    echoLines: 0,
   };
 }
 
@@ -121,7 +154,13 @@ export const useGame = create<GameStore>()((set, get) => {
     const queued = L.queueRise(next, prev.exposure, prev.queued);
     let stamps = prev.stamps;
     if (next.exposure >= 5 && prev.exposure < 5) stamps = { ...stamps, L5: L.clockStamp(next.clock) };
-    set({ ...next, queued, stamps, ...onActChange(prev, next, { queued, stamps }) });
+    const v6: Partial<GameStore> = {};
+    if (next.act !== prev.act) v6.goneAtActStart = prev.gone;
+    if (R.wrongFromSlot(prev, next, NOT_REAL)) {
+      const who = R.nextContaminated(prev.contam.map((c) => c.who));
+      if (who) v6.contam = [...prev.contam, { who, elapsed: 0 }];
+    }
+    set({ ...next, queued, stamps, ...v6, ...onActChange(prev, next, { queued, stamps }) });
   };
 
   return {
@@ -135,23 +174,29 @@ export const useGame = create<GameStore>()((set, get) => {
     approve: (id) => {
       const g = get();
       if (g.act === 1) {
-        apply(R.approveAct1(g, id));
+        const r1 = R.approveAct1(g, id);
+        apply(r1);
         set({ selected: null });
-        return;
+        return r1 !== g;
       }
       if (g.act === 4 && id === FINAL_LETTER.id) {
         // Vic reads it: record it as aired so the Missing ending shows this letter.
-        return set({
+        set({
           phase: 'ending',
           ending: R.pickEnding(g, { approved4B: true }),
           aired: [...g.aired, id],
           log: { ...g.log, aired: [...g.log.aired, id] },
         });
+        return true;
       }
       const r = R.approve(g, id);
-      if (r.refused) return set({ refusedAt: performance.now() });
+      if (r.refused) {
+        set({ refusedAt: performance.now() });
+        return false;
+      }
       apply(r.s);
       set({ selected: null });
+      return true;
     },
 
     reject: (id) => {
@@ -181,15 +226,28 @@ export const useGame = create<GameStore>()((set, get) => {
       const queued = g.queuedAtActStart;
       const stamps = L.pruneStamps(next, g.stamps);
       const reload = next.act >= 2 ? onActChange({ ...next, act: 0 } as State, next, { queued, stamps }) : {};
-      set({ ...next, queued, stamps, selected: null, rejected4B: false, ...reload });
+      const gone = g.goneAtActStart;
+      const contam = g.contam.filter((c) => gone[c.who] !== undefined);
+      set({ ...next, queued, stamps, selected: null, rejected4B: false, ...reload, gone, contam, locked: false });
     },
 
     newShift: () => set(fresh()),
 
     tick: (dtMs) => {
       const g = get();
-      if (g.phase !== 'desk') return;
-      apply(R.tick(g, dtMs, NOT_REAL));
+      if (g.phase !== 'desk' || g.locked) return;
+      if (g.contam.some((c) => !g.gone[c.who])) {
+        // v6 M1: burst time runs on the shift's own ticks, so a flood lock pauses it too.
+        const contam = g.contam.map((c) => (g.gone[c.who] ? c : { ...c, elapsed: c.elapsed + dtMs }));
+        const gone = { ...g.gone };
+        for (const c of contam) {
+          if (!gone[c.who] && R.burstGone(c.elapsed)) {
+            gone[c.who] = visibleScripted({ ...g, gone }).filter((l) => l.from === c.who).map((l) => l.id);
+          }
+        }
+        set({ contam, gone });
+      }
+      apply(R.tick(get(), dtMs, NOT_REAL));
       const after = get();
       if ((after.act === 2 || after.act === 3) && after.act === g.act) {
         // A long dt can span several arrivals; deliverDue handles all that are due.
@@ -204,6 +262,17 @@ export const useGame = create<GameStore>()((set, get) => {
       const g = get();
       const name = g.persona.name.trim().toLowerCase();
       if (name && text.toLowerCase().includes(name)) apply(R.addExposure(g, 'name'));
+    },
+
+    markRevealed: (lineId) => {
+      if (!get().revealed[lineId]) set((g) => ({ revealed: { ...g.revealed, [lineId]: true } }));
+    },
+    beginFlood: () => set((g) => ({ locked: true, floodCount: Math.min(FLOOD_MAX, g.floodCount + 1) })),
+    endFlood: () => set({ locked: false }),
+    echo: () => {
+      const g = get();
+      if (g.echoes >= ECHO_MAX_PER_SHIFT) return;
+      set({ echoes: g.echoes + 1, echoLines: g.gone.Theo ? g.echoLines : g.echoLines + 1 });
     },
 
     jumpTo: (act, exposure) => {

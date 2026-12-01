@@ -8,6 +8,7 @@ import { STAFF } from '../../src/data/staff';
 import { PERSONA_FIELDS } from '../../src/data/persona';
 import { SITE } from '../../src/data/site';
 import { ARCHIVE, ENDINGS } from '../../src/data/endings';
+import { COLLEAGUE_STAFF, CONTAMINATION, ECHO_LINES } from '../../src/data/contamination';
 import type { Letter } from '../../src/data/types';
 import { ACTS, READ_MS } from '../../src/data/timings';
 import { arrivalMs, barEnds, bySentTime, sentMin } from '../../src/state/schedule';
@@ -151,11 +152,21 @@ describe('fourth wall (copy.md)', () => {
     ['site', SITE],
     ['archive', ARCHIVE],
     ['endings', ENDINGS],
+    ['contamination', CONTAMINATION],
+    ['colleague staff', COLLEAGUE_STAFF],
+    ['echo lines', ECHO_LINES],
   ];
 
   it('never uses banned in-world words', () => {
     for (const [name, v] of sources) {
       for (const s of stringsOf(v)) expect(s, `${name}: "${s}"`).not.toMatch(BANNED);
+    }
+  });
+
+  it('v6 chat text has no exclamation marks and no {name}', () => {
+    for (const s of stringsOf([CONTAMINATION, ECHO_LINES])) {
+      expect(s, s).not.toContain('!');
+      expect(s, s).not.toMatch(NAME_SLOT);
     }
   });
 

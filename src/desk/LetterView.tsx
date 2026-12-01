@@ -5,6 +5,8 @@ import { getLetter } from '../data/lookup';
 import { fill } from '../data/fill';
 import { RevealLine } from '../effects/RevealLine';
 import { BreakText, BREAK_MAX_LETTERS } from '../effects/BreakText';
+import { captureDesk, playFlood } from '../effects/flood';
+import { floodText } from '../state/rules';
 import { NightWindow } from '../ui/NightWindow';
 import { LABELS } from './labels';
 
@@ -37,7 +39,19 @@ export function LetterView() {
   const approve = useGame((g) => g.approve);
   const reject = useGame((g) => g.reject);
   const signOut = useGame((g) => g.signOut);
+  const markRevealed = useGame((g) => g.markRevealed);
   const showWindow = useAfter(WINDOW_DELAY_MS);
+
+  /** v6 M2: approving a letter whose hidden line was never read floods the desk with that line. */
+  const onApprove = (id: string) => {
+    const g = useGame.getState();
+    const raw = floodText(getLetter(id), g.revealed, g.floodCount);
+    const snap = raw === null ? null : captureDesk(); // before Approve changes the desk
+    const first = g.floodCount === 0;
+    if (!approve(id) || raw === null || !snap) return;
+    useGame.getState().beginFlood();
+    playFlood(snap, fill(raw, persona), { first, onDone: () => useGame.getState().endFlood() });
+  };
 
   if (act === 4 && rejected4B) {
     return <SignOutOnly onClick={signOut} />;
@@ -67,7 +81,7 @@ export function LetterView() {
           return (
           <p key={line.id}>
             {line.hidden ? (
-              <RevealLine id={line.id} surface={fill(line.text, persona)} hidden={fill(line.hidden, persona)} />
+              <RevealLine id={line.id} surface={fill(line.text, persona)} hidden={fill(line.hidden, persona)} onReveal={() => markRevealed(line.id)} />
             ) : (
               <BreakText text={text} limit={limit} />
             )}
@@ -77,7 +91,7 @@ export function LetterView() {
       </div>
       <div className="desk-letter__actions">
         <button type="button" className="desk-btn" onClick={() => reject(letter.id)}>{LABELS.reject}</button>
-        <button type="button" className="desk-btn desk-btn--primary" onClick={() => approve(letter.id)}>{LABELS.approve}</button>
+        <button type="button" className="desk-btn desk-btn--primary" onClick={() => onApprove(letter.id)}>{LABELS.approve}</button>
       </div>
     </section>
   );

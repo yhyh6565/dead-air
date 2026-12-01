@@ -168,3 +168,12 @@ html[data-vu='red'] .reveal-line__surface { animation: reveal-break 220ms steps(
   html[data-vu='red'] .reveal-line:hover .reveal-line__hidden,
   html[data-vu='red'] .reveal-line__surface { animation: none; }
 }
+
+/* v6 M2: the flood overlay is a clone of the desk. It covers the page and takes all pointer input. */
+.flood-overlay { position: fixed; inset: 0; z-index: 9999; overflow: hidden; background: var(--color-bg); cursor: wait; }
+.flood-overlay * { animation: none !important; }
+
+/* v6 M3: a replayed click pulses the whole VU and lights ON AIR for a moment. */
+html[data-echo='on'] .vu { --vu-on: var(--color-accent-onair, #b42318); }
+html[data-echo='on'] .vu__seg { background: var(--vu-on); }
+html[data-echo='on'] .desk-top__onair { background: var(--color-accent-onair); border-color: var(--color-accent-onair); color: var(--color-on-accent); }

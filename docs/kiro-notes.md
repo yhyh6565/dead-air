@@ -60,3 +60,7 @@ Takeaway for the write-up: specs + property tests + content lint caught 1 and 2 
 - Effects: the reveal now masks out the surface text inside the lens and shows the hidden line in muted red with a little jitter; a loud desk shakes, dims at the edges and flickers ON AIR.
 - Content: six wrong letters now look innocent; only the hidden line names the desk, so reading under the cursor finally decides letters. A content test enforces at least four of these.
 - Sound: a one-time in-world card at sign-in ("This shift is easier with headphones.") plus four synthesized stings. Steering updated: sound is off until the player chooses.
+
+## v6: three late mechanics (2026-12-01)
+The user lifted the feature freeze for three horror mechanics. Design doc first (`docs/design-v6-horror.md`), then code. Rules stayed pure functions in `rules.ts` with fast-check properties; the screen flood works on a cloned DOM overlay so React never loses sync; the hand-written contamination lines live in `src/data/contamination.ts` and pass the same content lint as everything else.
+

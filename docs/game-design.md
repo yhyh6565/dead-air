@@ -147,3 +147,11 @@ The inbox does not scroll by itself; new letters appear in place. The bar stays.
 ## Scope (4 days)
 - Must: public site, HR onboarding, desk (inbox, letter, slot, Approve/Reject, hover reveal), handoff doc, scripted chat, auto-scroll on air, exposure ladder, VU noise, Act 4 letter, 3 endings, ?press=1.
 - Cut first if late: listener map, Vic DMs, retry comment, name question, slot pull-back, extra former-staff letters.
+
+## v6 horror mechanics (added 2026-12-01; full detail in `docs/design-v6-horror.md`)
+| Mechanic | One line |
+|---|---|
+| Contamination | A wrong letter read from the slot garbles Dana, then Theo, in chat for about 6 s; each is then deactivated like R. and listed Missing. Vic never. |
+| Hidden-line flood | Approving a letter whose hidden line was never read floods every on-screen character with that line for a moment, then restores. Max 3 per shift, no exposure. |
+| Broadcast delay | Clicks and keys during a red VU replay 7 s later on the VU, ON AIR light (and sound if on). Theo notices. Max 3 per shift, no exposure. |
+
