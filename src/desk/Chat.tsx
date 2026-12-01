@@ -1,45 +1,47 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { CHAT, type ChatEvent, type ChatLine } from '../data/chat';
-import { ACT1_LETTERS } from '../data/letters';
+import { CHAT, type ChatLine } from '../data/chat';
+import { CONTAMINATION, type Colleague } from '../data/contamination';
 import { fill } from '../data/fill';
-import { NOT_REAL } from '../data/lookup';
-import { useGame, type GameStore } from '../state/store';
+import { useGame } from '../state/store';
+import { echoText, feedKey } from '../state/chatFeed';
 import { LABELS } from './labels';
 
-const ACT1_IDS = new Set(ACT1_LETTERS.map((l) => l.id));
-
-/** Events the desk can see in the store. firstReject: a rejected letter that is not an Act 1 letter, so it arrived on air. */
-function happened(g: GameStore, e: ChatEvent): boolean {
-  switch (e) {
-    case 'signin': return g.phase === 'desk';
-    case 'onair': return g.act >= 2;
-    case 'act3': return g.act >= 3;
-    case 'act4': return g.act === 4;
-    case 'firstDeadAir': return g.log.deadAirCount >= 1;
-    case 'firstWrongAired': return g.aired.some((id) => NOT_REAL.has(id));
-    case 'firstReject': return g.act >= 2 && g.rejected.some((id) => !ACT1_IDS.has(id));
-  }
-}
-
-const due = (g: GameStore, l: ChatLine) => (l.at !== undefined && l.at <= g.clock) || (l.on !== undefined && happened(g, l.on));
-
-/** Ids of lines due now, in script order. A string so the selector only re-renders when a line appears. */
-const dueKey = (g: GameStore) => CHAT.filter((l) => due(g, l)).map((l) => l.id).join('|');
+/** One row on screen: a scripted line, a v6 burst line or one of Theo's echo lines. */
+interface Entry { key: string; from: string; text: string; dm?: boolean; asksName?: boolean; deactivated?: boolean }
 
 export function Chat() {
-  const key = useGame(dueKey);
+  const key = useGame(feedKey);
+  const gone = useGame((g) => g.gone);
   const persona = useGame((g) => g.persona);
   const deskCode = useGame((g) => g.deskCode);
   const answerChat = useGame((g) => g.answerChat);
   const [replies, setReplies] = useState<Record<string, string>>({});
   const [draft, setDraft] = useState('');
 
-  const ids = new Set(key ? key.split('|') : []);
-  const lines = CHAT.filter((l) => ids.has(l.id));
-  const text = (l: ChatLine) => fill(l.text, persona).replaceAll('{desk}', `ND-0${deskCode}`);
-  const channel = lines.filter((l) => !l.dm);
-  const direct = lines.filter((l) => l.dm);
-  const asking = lines.find((l) => l.asksName && replies[l.id] === undefined);
+  // Lines keep the order they arrived in, so a burst sits between the lines before and after it.
+  const order = useRef<string[]>([]);
+  const keys = key ? key.split('|') : [];
+  const present = new Set(keys);
+  order.current = [...order.current.filter((k) => present.has(k)), ...keys.filter((k) => !order.current.includes(k))];
+
+  const text = (t: string) => fill(t, persona).replaceAll('{desk}', `ND-0${deskCode}`);
+  const entry = (k: string): Entry | undefined => {
+    const m = /^B-(Dana|Theo)-(\d+)$/.exec(k);
+    if (m) {
+      const who = m[1] as Colleague;
+      return { key: k, from: who, text: CONTAMINATION[who].burst[Number(m[2])]!, deactivated: !!gone[who] };
+    }
+    if (k.startsWith('E-Theo-')) return { key: k, from: 'Theo', text: echoText(Number(k.slice(7))), deactivated: !!gone.Theo };
+    const l: ChatLine | undefined = CHAT.find((x) => x.id === k);
+    if (!l) return undefined;
+    const off = (l.from === 'Dana' || l.from === 'Theo') && !!gone[l.from];
+    const swap = l.from === 'Dana' || l.from === 'Theo' ? CONTAMINATION[l.from].replaces : undefined;
+    return { key: k, from: l.from, text: off && swap?.lineId === k ? swap.text : l.text, dm: l.dm, asksName: l.asksName, deactivated: off || l.deactivated };
+  };
+  const entries = order.current.map(entry).filter((e): e is Entry => e !== undefined);
+  const channel = entries.filter((e) => !e.dm);
+  const direct = entries.filter((e) => e.dm);
+  const asking = entries.find((e) => e.asksName && replies[e.key] === undefined);
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const pinned = useRef(true);
@@ -51,7 +53,7 @@ export function Chat() {
     setUnseen(false);
   };
   // New line (or reply): stay on the newest unless the player scrolled up to read.
-  const count = lines.length + Object.keys(replies).length;
+  const count = entries.length + Object.keys(replies).length;
   useLayoutEffect(() => {
     if (pinned.current) toEnd();
     else if (count > 0) setUnseen(true);
@@ -73,17 +75,17 @@ export function Chat() {
     const t = draft.trim();
     if (!t || !asking) return;
     answerChat(t);
-    setReplies((r) => ({ ...r, [asking.id]: t }));
+    setReplies((r) => ({ ...r, [asking.key]: t }));
     setDraft('');
   };
 
-  const line = (l: ChatLine) => (
-    <li key={l.id} className="desk-chat__line" data-deactivated={l.deactivated ? 'true' : undefined}>
+  const line = (l: Entry) => (
+    <li key={l.key} className="desk-chat__line" data-deactivated={l.deactivated ? 'true' : undefined}>
       <span className="desk-chat__from">{l.from}</span>
-      {l.deactivated && <span className="desk-muted"> {LABELS.deactivated}</span>} {text(l)}
-      {replies[l.id] !== undefined && (
+      {l.deactivated && <span className="desk-muted"> {LABELS.deactivated}</span>} {text(l.text)}
+      {replies[l.key] !== undefined && (
         <div className="desk-chat__line desk-chat__you">
-          <span className="desk-chat__from">{LABELS.you}</span> {replies[l.id]}
+          <span className="desk-chat__from">{LABELS.you}</span> {replies[l.key]}
         </div>
       )}
     </li>

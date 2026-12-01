@@ -4,12 +4,21 @@ import {
   ACTS,
   CLICKS_RED_PER_S,
   CLOCK_END_MIN,
+  CONTAM_DELAY_MS,
+  CONTAM_GONE_MS,
+  CONTAM_SPAN_MS,
+  ECHO_DELAY_MS,
+  ECHO_MAX_EVENTS,
+  ECHO_MAX_SPAN_MS,
   EXPOSURE_MAX,
+  FLOOD_MAX,
   NOISE_EXPOSURE_MAX,
   NOISE_RED_MS,
   POINTER_RED_PX_PER_S,
   PULL_BACK_CUTOFF_MS,
 } from '../data/timings';
+import { COLLEAGUES, type Colleague } from '../data/contamination';
+import type { Letter } from '../data/types';
 import type {
   Act,
   Ending,
@@ -229,4 +238,53 @@ export function retry(s: State): State {
     checkpoint: c,
     log: { ...s.log, attempts: s.log.attempts + 1 },
   };
+}
+
+// ---- v6 horror (docs/design-v6-horror.md) ----
+
+/** M1: a wrong letter was read from the slot this step (dead air does not count, nor an ending). */
+export function wrongFromSlot(prev: State, next: State, wrong: WrongSet): boolean {
+  if (next.phase !== 'desk' || next.log.deadAirCount !== prev.log.deadAirCount) return false;
+  const before = new Set(prev.aired);
+  return next.aired.some((id) => !before.has(id) && wrong.has(id));
+}
+
+/** M1: the next human colleague in order (Dana, Theo) who is not already taken. Vic never. */
+export const nextContaminated = (taken: readonly Colleague[]): Colleague | null =>
+  COLLEAGUES.find((c) => !taken.includes(c)) ?? null;
+
+/** M1: how many of `n` burst lines are shown after `elapsedMs`. The first appears after the delay, the last at delay + span. */
+export function burstShown(elapsedMs: number, n: number): number {
+  if (n <= 0 || elapsedMs < CONTAM_DELAY_MS) return 0;
+  if (n === 1) return 1;
+  const k = Math.floor(((elapsedMs - CONTAM_DELAY_MS) / CONTAM_SPAN_MS) * (n - 1)) + 1;
+  return Math.min(n, k);
+}
+
+/** M1: the account is deactivated a moment after the last burst line. */
+export const burstGone = (elapsedMs: number): boolean => elapsedMs >= CONTAM_DELAY_MS + CONTAM_SPAN_MS + CONTAM_GONE_MS;
+
+/** M2: the hidden text to flood with, or null. Needs an unrevealed hidden line, fewer than FLOOD_MAX floods, and not the 4B letter. */
+export function floodText(letter: Letter | undefined, revealed: Readonly<Record<string, true>>, count: number): string | null {
+  if (!letter || letter.kind === 'final' || count >= FLOOD_MAX) return null;
+  const line = letter.lines.find((l) => l.hidden && !revealed[l.id]);
+  return line?.hidden ?? null;
+}
+
+/** M2: the next `count` characters of the cycle: the hidden line with whitespace removed, repeated. */
+export function cycleChars(hidden: string, from: number, count: number): string {
+  const src = hidden.replace(/\s+/g, '');
+  if (!src || count <= 0) return '';
+  let out = '';
+  for (let i = 0; i < count; i++) out += src[(from + i) % src.length];
+  return out;
+}
+
+/** M3: offsets (ms after the spell started) at which recorded events replay. Sorted, capped by count and span, then delayed. */
+export function echoPlan(offsetsMs: readonly number[]): number[] {
+  return offsetsMs
+    .filter((t) => Number.isFinite(t) && t >= 0 && t <= ECHO_MAX_SPAN_MS)
+    .sort((a, b) => a - b)
+    .slice(0, ECHO_MAX_EVENTS)
+    .map((t) => t + ECHO_DELAY_MS);
 }

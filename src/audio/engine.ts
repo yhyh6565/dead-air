@@ -16,6 +16,7 @@ import {
   AUDIO_STATIC_MAX,
   AUDIO_STATIC_MIN,
   AUDIO_WRONG_DETUNE_CENTS,
+  ECHO_CLICK,
   MASTER_MAX,
   STING_4B,
   STING_DEADAIR,
@@ -238,6 +239,30 @@ export function createEngine() {
         tone(master, s.hz, s.gain, t, 0.01, s.thumpS, s.endHz);
         tone(master, s.hz, s.secondGain, t + s.gapS, 0.01, s.thumpS, s.endHz);
       }
+    },
+
+    /** v6 M3: one replayed desk click, heard on air: a noise burst through a radio bandpass and a soft clip. No-op while sound is off. */
+    echo() {
+      if (!ctx || !enabled || mode === 'ending' || mode === 'deadair') return;
+      const e = ECHO_CLICK;
+      const t = now();
+      const n = ctx.createBuffer(1, Math.max(1, Math.floor(ctx.sampleRate * e.sec)), ctx.sampleRate);
+      const d = n.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+      const src = ctx.createBufferSource();
+      src.buffer = n;
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = e.hz;
+      bp.Q.value = e.q;
+      const shaper = ctx.createWaveShaper();
+      const curve = new Float32Array(256);
+      for (let i = 0; i < curve.length; i++) curve[i] = Math.tanh(((i / 255) * 2 - 1) * e.drive);
+      shaper.curve = curve;
+      const g = ctx.createGain();
+      g.gain.value = e.gain;
+      src.connect(bp).connect(shaper).connect(g).connect(master);
+      src.start(t);
     },
 
     /** Dead air: master to 0 in 50 ms, back after 2 s (unless an ending started meanwhile). */

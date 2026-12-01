@@ -51,3 +51,24 @@ export const AUDIO_SPEECH_VOLUME = 0.3;
 
 // Live listener count shown on air: base + slow drift + 1 per exposure.
 export const LISTENER_BASE = 1_284;
+
+// v6 horror (docs/design-v6-horror.md).
+// M1 colleague contamination: burst starts after a delay, runs over a span, then the account is deactivated.
+export const CONTAM_DELAY_MS = 3_000;
+export const CONTAM_SPAN_MS = 6_000;
+export const CONTAM_GONE_MS = 1_500; // after the last burst line
+// M2 hidden-line flood.
+export const FLOOD_FIRST_MS = 2_500;
+export const FLOOD_LATER_MS = 1_500;
+export const FLOOD_HOLD_MS = 1_000;
+export const FLOOD_REDUCED_HOLD_MS = 2_000;
+export const FLOOD_GUARD_MS = 1_000; // release this long after fill + hold even if frames stop
+export const FLOOD_MAX = 3;
+// M3 broadcast delay.
+export const ECHO_DELAY_MS = 7_000;
+export const ECHO_MAX_EVENTS = 12;
+export const ECHO_MAX_SPAN_MS = 4_000;
+export const ECHO_MAX_PER_SHIFT = 3;
+export const ECHO_PULSE_MS = 160;
+export const ECHO_REDUCED_HOLD_MS = 1_000; // reduced motion: the highlight stays on this long after each replayed event
+export const ECHO_CLICK = { hz: 1800, q: 1.2, gain: 0.3, sec: 0.05, drive: 4 }; // radio-filtered click, before master

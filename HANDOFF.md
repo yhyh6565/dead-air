@@ -20,6 +20,8 @@ Deadline: 2026-12-04 14:00 PT = 2026-12-05 07:00 KST. Target submit: 2026-12-04 
 4. **Feature freeze: DONE 2026-11-30** (after station wordmark + serif headings, PR #10). Only bug fixes from here. Day 5: demo video (< 3 min, 5 shots in game-design.md "Demo video"), Devpost write-up from `docs/kiro-notes.md` (cover specs vs vibe, steering, hooks, MCP, property tests, custom agents, powers, IDE vs CLI), submit.
 5. Optional, cut first: waveform display (engine already exposes an analyser), Vic DMs, ND-07 retry comment.
 
+**Feature freeze lifted 2026-12-01 by the user for exactly three mechanics (branch `feat/horror-v6`, design in `docs/design-v6-horror.md`):** colleague contamination and deactivation, hidden-line screen flood, broadcast delay (desk mic). Nothing else is unfrozen.
+
 ## Decisions to keep (do not reopen)
 - Senders write the letters; Vic only reads. Fourth wall closed (copy.md).
 - Failure is real (Missing); retry = next desk code, same act.

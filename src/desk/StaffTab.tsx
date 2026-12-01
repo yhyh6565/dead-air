@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { STAFF } from '../data/staff';
+import { COLLEAGUES, COLLEAGUE_STAFF } from '../data/contamination';
 import { useGame } from '../state/store';
 import { LABELS } from './labels';
 
 export function StaffTab() {
   const deskCode = useGame((g) => g.deskCode);
+  const gone = useGame((g) => g.gone);
   const [open, setOpen] = useState<string | null>(null);
   return (
     <>
@@ -19,7 +21,7 @@ export function StaffTab() {
           </tr>
         </thead>
         <tbody>
-          {STAFF.map((s) => {
+          {[...STAFF.map((s) => ({ ...s, status: s.status as string })), ...COLLEAGUES.filter((c) => gone[c]).map((c) => ({ ...COLLEAGUE_STAFF[c], status: 'Missing' }))].map((s) => {
             const expanded = open === s.code;
             return (
               <tr key={s.code}>

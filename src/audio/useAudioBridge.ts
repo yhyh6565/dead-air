@@ -51,12 +51,15 @@ export function useAudioBridge(engine: AudioEngine = audio): void {
 
     sync();
     const onLoud = () => engine.sting('loud');
+    const onEcho = () => engine.echo();
     window.addEventListener('deadair:loud', onLoud);
+    window.addEventListener('deadair:echo', onEcho);
     const unsub = useGame.subscribe(sync);
     const unsubSound = engine.onEnabledChange(sync);
     return () => {
       unsub();
       window.removeEventListener('deadair:loud', onLoud);
+      window.removeEventListener('deadair:echo', onEcho);
       unsubSound();
     };
   }, [engine]);

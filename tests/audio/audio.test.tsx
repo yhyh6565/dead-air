@@ -21,6 +21,8 @@ class FakeNode {
   gain = new FakeParam();
   frequency = new FakeParam();
   detune = new FakeParam();
+  Q = new FakeParam();
+  curve: unknown = null;
   type = '';
   buffer: unknown = null;
   loop = false;
@@ -39,6 +41,7 @@ class FakeCtx {
   createGain() { const n = new FakeNode(); this.masters.push(n); return n; }
   createOscillator() { const n = new FakeNode(); this.oscillators.push(n); return n; }
   createBiquadFilter() { return new FakeNode(); }
+  createWaveShaper() { return new FakeNode(); }
   createAnalyser() { return new FakeNode(); }
   createBuffer(_c: number, len: number) { return { getChannelData: () => new Float32Array(len) }; }
   createBufferSource() { return new FakeNode(); }
@@ -186,6 +189,19 @@ describe('engine', () => {
     e.deadAirCut();
     vi.advanceTimersByTime(3000);
     expect(master.value).toBe(0);
+    e.dispose();
+  });
+
+  it('echo (v6 M3) plays a capped click only while sound is on', () => {
+    const e = createEngine();
+    expect(() => e.echo()).not.toThrow();
+    expect(contexts.length).toBe(0);
+    e.setEnabled(true);
+    const before = contexts[0]!.masters.length;
+    e.echo();
+    const clickGain = contexts[0]!.masters.slice(before)[0]!.gain.value;
+    expect(clickGain).toBeGreaterThan(0);
+    expect(clickGain * MASTER_MAX).toBeLessThanOrEqual(MASTER_MAX);
     e.dispose();
   });
 
