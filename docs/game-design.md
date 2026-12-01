@@ -66,6 +66,15 @@ How it shows -- letters about the desk get more specific. Every ladder letter me
 | 4 | "The key was under the mat. I let myself in while you were at the desk. {cat} didn't mind. Nobody will notice for a few days." | 212 Hale St |
 | 5 | "Hi Vic. It's {name}, from 4B. I got home early tonight. {cat} was waiting by the door. I think I'll stay in. You can tell the desk they don't need to come back." Sent now, signed {name}. Vic reads it at once. -> Missing | 212 Hale St, Apt 4B |
 
+How it shows -- the desk falls back in time (era decay, user decision 2026-12-01). Each exposure moves the desk one era back. It never comes forward in a shift; retry (new desk code) starts at the act's exposure.
+| Exposure | Era | Look |
+|---|---|---|
+| 0 | 2026 relaunch | Cool white, rounded, soft shadows. Too clean. |
+| 1 | 1998 | Grey bevelled windows on a teal desktop, square corners. |
+| 2 | 1986 | Amber terminal text, scanlines, monospace. |
+| 3-4 | 1974 | Red tint, torn pixel bands, crushed headings. Letters and clock stay readable. |
+The fall plays a 650 ms break (red bands, shake, colour tear). Reduced motion: the era swaps with no break. Code: `src/state/era.ts`, `src/desk/era.css`.
+
 After the player's first rejection, one letter arrives: "Thank you for reading me." (Being read by the desk is the contact.)
 
 ## Handoff doc (the rulebook) -- "Night desk handoff, from R. (ND-06)"

@@ -1,0 +1,172 @@
+/* Era decay (design v7). The desk starts as a too-clean 2026 relaunch and falls one era back
+   per exposure: 1998 -> 1986 terminal -> 1974, red and broken. It never comes forward.
+   Only tokens and a few surface rules change, so every component follows. System fonts only. */
+
+.desk { position: relative; font-family: var(--font-ui); }
+
+/* ---------- Era 0: 2026 relaunch. Cool, bright, rounded, very smooth. ---------- */
+.desk[data-era="0"] {
+  --color-bg: #e9edf3;
+  --color-surface: #ffffff;
+  --color-raised: #f3f6fa;
+  --color-border: #d5dbe4;
+  --color-border-strong: #7b8596;
+  --color-text: #121823;
+  --color-text-muted: #525d6e;
+  --color-accent-onair: #c4271b;
+  --color-on-accent: #ffffff;
+  --color-accent-focus: #2459d6;
+  --color-danger-subtle: #fde9e7;
+  --color-ok-subtle: #5bb47a;
+  --shadow-1: 0 1px 2px rgb(18 24 35 / 0.06), 0 4px 16px rgb(18 24 35 / 0.06);
+  --shadow-2: 0 12px 40px rgb(18 24 35 / 0.16);
+  --radius-2: 8px;
+  --radius-3: 16px;
+  --font-display: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: -0.005em;
+}
+.desk[data-era="0"] .desk-top { background: rgb(255 255 255 / 0.8); backdrop-filter: blur(12px); }
+.desk[data-era="0"] :is(.desk-inbox, .desk-chat, .desk-slot) { border-color: transparent; box-shadow: var(--shadow-1); }
+.desk[data-era="0"] .desk-h { font-weight: 650; color: var(--color-text); }
+.desk[data-era="0"] .desk-btn { font-weight: 550; }
+
+/* ---------- Era 1: 1998. Grey windows, square bevels, a teal desktop, dither. ---------- */
+.desk[data-era="1"] {
+  --color-bg: #0f6f70;
+  --color-surface: #c3c3c3;
+  --color-raised: #d9d9d9;
+  --color-border: #808080;
+  --color-border-strong: #404040;
+  --color-text: #000000;
+  --color-text-muted: #353535;
+  --color-accent-onair: #9c0000;
+  --color-on-accent: #ffffff;
+  --color-accent-focus: #000080;
+  --color-danger-subtle: #e6b3b3;
+  --color-ok-subtle: #008000;
+  --shadow-1: none;
+  --shadow-2: 2px 2px 0 #000;
+  --radius-1: 0; --radius-2: 0; --radius-3: 0; --radius-pill: 0;
+  --font-ui: Tahoma, Verdana, "MS Sans Serif", Geneva, sans-serif;
+  --font-display: Tahoma, Verdana, Geneva, sans-serif;
+}
+.desk[data-era="1"] :is(.desk-inbox, .desk-chat, .desk-slot, .desk-letter, .desk-panel, .desk-top) {
+  border: 0;
+  box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #ffffff, inset -2px -2px #808080, inset 2px 2px #dfdfdf;
+}
+.desk[data-era="1"] .desk-btn,
+.desk[data-era="1"] .desk-tabs button {
+  border: 0;
+  box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #ffffff, inset -2px -2px #808080, inset 2px 2px #dfdfdf;
+}
+.desk[data-era="1"] .desk-btn:active:not(:disabled) { box-shadow: inset 1px 1px #0a0a0a, inset -1px -1px #ffffff, inset 2px 2px #808080; }
+.desk[data-era="1"] .desk-h { font-weight: 700; color: var(--color-text); }
+.desk[data-era="1"] .desk-top { background: var(--color-surface); }
+.desk[data-era="1"] .desk-tabs button { color: #000; }
+
+/* ---------- Era 2: 1986. Amber phosphor terminal, scanlines, glow. ---------- */
+.desk[data-era="2"] {
+  --color-bg: #0d0700;
+  --color-surface: #140b00;
+  --color-raised: #24160a;
+  --color-border: #6a4a12;
+  --color-border-strong: #a5771f;
+  --color-text: #ffb43a;
+  --color-text-muted: #c98d2a;
+  --color-accent-onair: #ff5a1f;
+  --color-on-accent: #0d0700;
+  --color-accent-focus: #ffe08a;
+  --color-danger-subtle: #3a1a05;
+  --color-ok-subtle: #ffb43a;
+  --shadow-1: none;
+  --shadow-2: none;
+  --radius-1: 0; --radius-2: 0; --radius-3: 0; --radius-pill: 0;
+  --font-ui: ui-monospace, "Courier New", Menlo, Consolas, monospace;
+  --font-display: ui-monospace, "Courier New", Menlo, monospace;
+  text-shadow: 0 0 4px color-mix(in srgb, var(--color-text) 55%, transparent);
+}
+.desk[data-era="2"] :is(.desk-inbox, .desk-chat, .desk-slot, .desk-letter, .desk-panel) { border-style: dashed; }
+.desk[data-era="2"] .desk-h { font-weight: 400; color: var(--color-text); }
+
+/* ---------- Era 3: 1974. Red, pixels broken, the letters shake loose. ---------- */
+.desk[data-era="3"] {
+  --color-bg: #140000;
+  --color-surface: #1e0303;
+  --color-raised: #320808;
+  --color-border: #6e1410;
+  --color-border-strong: #b1251c;
+  --color-text: #ffd0c8;
+  --color-text-muted: #e08a7e;
+  --color-accent-onair: #c8150a;
+  --color-on-accent: #ffffff;
+  --color-accent-focus: #ffffff;
+  --color-danger-subtle: #4a0b08;
+  --color-ok-subtle: #ff6a4a;
+  --shadow-1: none;
+  --shadow-2: none;
+  --radius-1: 0; --radius-2: 0; --radius-3: 0; --radius-pill: 0;
+  --font-ui: "Courier New", Courier, ui-monospace, monospace;
+  --font-display: "Courier New", Courier, monospace;
+  text-shadow: 1px 0 rgb(255 0 0 / 0.55), -1px 0 rgb(0 255 255 / 0.18);
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+}
+.desk[data-era="3"] .desk-h { font-weight: 700; color: var(--color-text); }
+
+/* Scanlines (era 2) and broken pixels + red tint (era 3) lie over the whole desk.
+   They never take input and never cover the focus ring enough to hide it. */
+.desk[data-era="2"]::after,
+.desk[data-era="3"]::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; z-index: var(--z-modal);
+}
+.desk[data-era="2"]::after {
+  background: repeating-linear-gradient(to bottom, rgb(0 0 0 / 0.28) 0 1px, transparent 1px 3px);
+}
+.desk[data-era="3"]::after {
+  background:
+    repeating-linear-gradient(90deg, rgb(0 0 0 / 0.22) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(0deg, rgb(0 0 0 / 0.22) 0 1px, transparent 1px 4px),
+    radial-gradient(ellipse at 50% 45%, rgb(255 30 10 / 0.06) 40%, rgb(120 0 0 / 0.35) 100%);
+  mix-blend-mode: multiply;
+}
+/* Dead pixels: torn bands that sit still, so the screen looks broken, not busy. */
+.desk[data-era="3"]::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none; z-index: var(--z-modal);
+  background:
+    linear-gradient(to bottom, transparent 18%, rgb(255 40 20 / 0.10) 18% 18.6%, transparent 18.6% 54%, rgb(255 255 255 / 0.05) 54% 54.4%, transparent 54.4% 81%, rgb(255 40 20 / 0.12) 81% 82%, transparent 82%),
+    repeating-linear-gradient(90deg, transparent 0 37px, rgb(255 60 40 / 0.10) 37px 41px, transparent 41px 113px),
+    repeating-linear-gradient(0deg, transparent 0 61px, rgb(0 0 0 / 0.35) 61px 65px, transparent 65px 149px);
+}
+/* Pixels crush only where nothing needs reading: panel headings. Letters and the clock stay legible. */
+.desk[data-era="3"] :is(.desk-h, .desk-slot__label) { filter: url('#era-crush'); }
+/* Era 1 desktop dither, very light. */
+.desk[data-era="1"] { background-image: conic-gradient(rgb(0 0 0 / 0.08) 25%, transparent 0 50%, rgb(0 0 0 / 0.08) 0 75%, transparent 0); background-size: 2px 2px; }
+
+/* ---------- The fall: 650 ms of breaking between two eras. ---------- */
+.desk[data-glitch="true"] { animation: era-fall 650ms steps(1, end) 1; }
+.desk[data-glitch="true"]::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none; z-index: calc(var(--z-modal) + 1);
+  background:
+    linear-gradient(to bottom, transparent 12%, rgb(255 0 0 / 0.55) 12% 15%, transparent 15% 41%, rgb(255 255 255 / 0.5) 41% 42%, transparent 42% 67%, rgb(255 0 0 / 0.4) 67% 73%, transparent 73%),
+    repeating-linear-gradient(90deg, rgb(255 0 0 / 0.25) 0 8px, transparent 8px 16px);
+  mix-blend-mode: screen;
+  animation: era-bands 650ms steps(5, end) 1;
+}
+@keyframes era-fall {
+  0%   { transform: translate(0, 0); filter: none; clip-path: inset(0); }
+  15%  { transform: translate(-8px, 2px); filter: saturate(3) hue-rotate(-30deg) contrast(1.8); clip-path: inset(8% 0 30% 0); }
+  30%  { transform: translate(6px, -3px); filter: invert(1) sepia(1) saturate(6) hue-rotate(-50deg); clip-path: inset(0 0 0 0); }
+  45%  { transform: translate(-3px, 0); filter: contrast(2.2) brightness(0.6) sepia(1) saturate(8) hue-rotate(-40deg); clip-path: inset(40% 0 5% 0); }
+  60%  { transform: translate(4px, 1px); filter: blur(1.5px) saturate(4); clip-path: inset(0); }
+  80%  { transform: translate(0, -2px); filter: sepia(1) saturate(5) hue-rotate(-35deg); }
+  100% { transform: none; filter: none; clip-path: inset(0); }
+}
+@keyframes era-bands {
+  0% { transform: translateY(0); opacity: 1; }
+  50% { transform: translateY(18%); opacity: 0.8; }
+  100% { transform: translateY(-12%); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .desk[data-glitch="true"], .desk[data-glitch="true"]::before { animation: none; }
+  .desk[data-glitch="true"]::before { display: none; }
+}
