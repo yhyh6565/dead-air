@@ -33,6 +33,7 @@ Only bug fixes from here. Nothing else is unfrozen.
 - Listener count kept. Acts 2/3 = 230 s / 190 s (balance sim). Duplicate letter at 03:50.
 - Vic asks the name in chat (rule 6 reveal). Contamination hits Dana and Theo only, never Vic.
 - Sound: one-time card at sign-in, not plain off-by-default.
+- Era decay (2026-12-01): each exposure moves the desk one era back (2026 -> 1998 -> 1986 -> 1974) and it stays. Exposure is now visible through the desk's look, on purpose. `docs/game-design.md` "Pressure 2".
 
 ## Known limits
 - Balance sim's careful player never gets exposure (it knows each letter's kind); a rule-following browser bot reached Home (exposure 2-4). Tension comes from reading time.

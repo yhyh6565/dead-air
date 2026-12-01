@@ -9,7 +9,9 @@ import { HandoffDoc } from './HandoffDoc';
 import { StaffTab } from './StaffTab';
 import { SoundPrompt } from './SoundPrompt';
 import { LABELS } from './labels';
+import { eraFor, ERA_GLITCH_MS } from '../state/era';
 import './desk.css';
+import './era.css';
 
 export function Desk() {
   const act = useGame((g) => g.act);
@@ -55,9 +57,31 @@ export function Desk() {
   }, [panel]);
   const toggle = (p: 'handoff' | 'staff') => setPanel((cur) => (cur === p ? null : p));
 
+  // Era decay: the desk falls one era back per exposure and breaks for a moment as it falls.
+  const era = useGame((g) => eraFor(g.exposure));
+  const prevEra = useRef(era);
+  const [glitch, setGlitch] = useState(false);
+  useEffect(() => {
+    if (era <= prevEra.current) { prevEra.current = era; return; }
+    prevEra.current = era;
+    setGlitch(true);
+    const id = window.setTimeout(() => setGlitch(false), ERA_GLITCH_MS);
+    return () => window.clearTimeout(id);
+  }, [era]);
+
   const final = act === 4;
   return (
-    <div data-surface="desk" className="desk">
+    <div data-surface="desk" className="desk" data-era={era} data-glitch={glitch ? 'true' : undefined}>
+      {/* Era 3 crushes panel headings into coarse pixels (era.css). */}
+      <svg width="0" height="0" aria-hidden="true" focusable="false" style={{ position: 'absolute' }}>
+        <filter id="era-crush" x="0" y="0">
+          <feFlood x="1" y="1" width="1" height="1" />
+          <feComposite width="3" height="3" />
+          <feTile result="grid" />
+          <feComposite in="SourceGraphic" in2="grid" operator="in" />
+          <feMorphology operator="dilate" radius="1" />
+        </filter>
+      </svg>
       <TopBar />
       <SoundPrompt />
       <main className="desk-grid" data-final={final ? 'true' : undefined}>
