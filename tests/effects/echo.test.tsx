@@ -51,7 +51,44 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+function mockReduced(matches: boolean) {
+  window.matchMedia = (() => ({ matches, addEventListener() {}, removeEventListener() {} })) as unknown as typeof window.matchMedia;
+}
+
 describe('broadcast delay (M3)', () => {
+  it('input while the flood lock is on is not noise and is never replayed', () => {
+    const echo = vi.fn();
+    window.addEventListener('deadair:echo', echo);
+    const noise = vi.spyOn(useGame.getState(), 'noise');
+    render(<Mount />);
+    useGame.getState().beginFlood();
+    loudClicks(3000);
+    for (let i = 0; i < 700; i++) frame();
+    expect(noise).not.toHaveBeenCalled();
+    expect(document.documentElement.dataset.vu).toBe('green');
+    expect(echo).not.toHaveBeenCalled();
+    expect(useGame.getState().echoes).toBe(0);
+    window.removeEventListener('deadair:echo', echo);
+  });
+
+  it('reduced motion: the highlight stays on between events, one steady spell', () => {
+    mockReduced(true);
+    const states: (string | undefined)[] = [];
+    render(<Mount />);
+    for (let i = 0; i < 160; i++) {
+      if (i % 6 === 0) down();
+      frame();
+    }
+    for (let i = 0; i < 1400; i++) {
+      frame();
+      states.push(document.documentElement.dataset.echo);
+    }
+    const on = states.map((v) => v === 'on');
+    const flips = on.filter((v, i) => i > 0 && v !== on[i - 1]).length;
+    expect(on.some(Boolean)).toBe(true);
+    expect(flips).toBeLessThanOrEqual(2); // up once, down once
+  });
+
   it('replays red-spell clicks 7 s later as pulses and an echo event, and Theo posts one line', () => {
     const times: number[] = [];
     const lit: string[] = [];

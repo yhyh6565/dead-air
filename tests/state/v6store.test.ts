@@ -106,3 +106,22 @@ describe('v6 M2 / M3 counters', () => {
     expect([g().floodCount, g().echoes, g().locked, g().contam.length, Object.keys(g().revealed).length]).toEqual([0, 0, false, 0, 0]);
   });
 });
+
+describe('v6 M2: the lock holds in the store', () => {
+  it('approve, reject, pull back, select, sign out, noise and chat replies do nothing while locked', () => {
+    useGame.setState({ inbox: [realId, wrongId], slot: null, selected: null });
+    g().beginFlood();
+    const before = { inbox: g().inbox, slot: g().slot, rejected: g().rejected, exposure: g().exposure };
+    expect(g().approve(realId)).toBe(false);
+    g().reject(wrongId);
+    g().select(realId);
+    g().rejectSlot();
+    g().signOut();
+    g().noise();
+    g().answerChat(g().persona.name);
+    expect({ inbox: g().inbox, slot: g().slot, rejected: g().rejected, exposure: g().exposure }).toEqual(before);
+    expect(g().selected).toBeNull();
+    g().endFlood();
+    expect(g().approve(realId)).toBe(true);
+  });
+});

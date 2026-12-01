@@ -70,4 +70,5 @@ export const ECHO_MAX_EVENTS = 12;
 export const ECHO_MAX_SPAN_MS = 4_000;
 export const ECHO_MAX_PER_SHIFT = 3;
 export const ECHO_PULSE_MS = 160;
+export const ECHO_REDUCED_HOLD_MS = 1_000; // reduced motion: the highlight stays on this long after each replayed event
 export const ECHO_CLICK = { hz: 1800, q: 1.2, gain: 0.3, sec: 0.05, drive: 4 }; // radio-filtered click, before master

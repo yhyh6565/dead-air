@@ -48,6 +48,14 @@ describe('flood overlay', () => {
     expect(html()).toBe(before);
   });
 
+  it('the overlay is not inert, so it catches pointer events instead of the desk', () => {
+    const cancel = playFlood(captureDesk()!, HIDDEN, { first: true, onDone: () => {} });
+    expect(overlay()!.hasAttribute('inert')).toBe(false);
+    expect(overlay()!.getAttribute('aria-hidden')).toBe('true');
+    expect(overlay()!.querySelector('[inert]')).toBeNull();
+    cancel();
+  });
+
   it('a later flood is faster; keys are swallowed while it runs; a live line carries the text', () => {
     const snap = captureDesk()!;
     playFlood(snap, HIDDEN, { first: false, onDone: () => {} });

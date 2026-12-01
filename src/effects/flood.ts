@@ -42,8 +42,8 @@ export function playFlood(snap: HTMLElement, hidden: string, opts: { first: bool
   const overlay = document.createElement('div');
   overlay.className = 'flood-overlay';
   overlay.setAttribute('aria-hidden', 'true');
-  overlay.setAttribute('inert', '');
   overlay.dataset.flood = 'true';
+  // No inert: an inert overlay is skipped by hit-testing and clicks would reach the real desk.
   snap.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id')); // no duplicate ids
   overlay.appendChild(snap);
   document.body.appendChild(overlay);

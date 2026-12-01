@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useGame } from '../state/store';
 import { echoPlan, isLoud } from '../state/rules';
 import type { VuSample } from '../state/types';
-import { CLICKS_RED_PER_S, ECHO_MAX_EVENTS, ECHO_MAX_PER_SHIFT, ECHO_PULSE_MS, NOISE_AMBER_LEAD_MS, NOISE_RED_MS, POINTER_RED_PX_PER_S } from '../data/timings';
+import { CLICKS_RED_PER_S, ECHO_MAX_EVENTS, ECHO_MAX_PER_SHIFT, ECHO_PULSE_MS, ECHO_REDUCED_HOLD_MS, NOISE_AMBER_LEAD_MS, NOISE_RED_MS, POINTER_RED_PX_PER_S } from '../data/timings';
 
 // shortcut: wheel and key limits are not in timings.ts or the design; tune after playtest.
 const WHEEL_RED_PX_PER_S = 4_000;
@@ -40,6 +40,7 @@ export function useNoise(): void {
       let rec: { start: number; count: number } | null = null;
       let pendingSpells = 0;
       const echoTimers: ReturnType<typeof setTimeout>[] = [];
+      let offTimer: ReturnType<typeof setTimeout> | null = null;
       const schedule = (t: number) => {
         if (!rec || rec.count >= ECHO_MAX_EVENTS) return;
         const at = echoPlan([t - rec.start])[0];
@@ -50,7 +51,12 @@ export function useNoise(): void {
         const delay = Math.max(0, rec.start + at - performance.now());
         echoTimers.push(setTimeout(() => {
           root.dataset.echo = 'on';
-          echoTimers.push(setTimeout(() => { delete root.dataset.echo; }, ECHO_PULSE_MS));
+          // Reduced motion: one steady highlight for the whole replay instead of a flicker per event.
+          if (reducedNow()) {
+            if (offTimer) clearTimeout(offTimer);
+            offTimer = setTimeout(() => { delete root.dataset.echo; }, ECHO_REDUCED_HOLD_MS);
+            echoTimers.push(offTimer);
+          } else echoTimers.push(setTimeout(() => { delete root.dataset.echo; }, ECHO_PULSE_MS));
           window.dispatchEvent(new CustomEvent('deadair:echo')); // the audio layer listens
           if (first) {
             pendingSpells--;
@@ -59,23 +65,26 @@ export function useNoise(): void {
         }, delay));
       };
 
+      const locked = () => useGame.getState().locked; // v6 M2: input during a flood is not the desk's noise
       const onMove = (e: MouseEvent) => {
+        if (locked()) return;
         if (!Number.isNaN(lastX) && !reducedNow()) moves.push({ t: performance.now(), d: Math.hypot(e.clientX - lastX, e.clientY - lastY) });
         lastX = e.clientX;
         lastY = e.clientY;
       };
       const onClick = () => {
+        if (locked()) return;
         const t = performance.now();
         clicks.push(t);
         schedule(t);
       };
       const onKey = (e: KeyboardEvent) => {
-        if (e.repeat) return;
+        if (e.repeat || locked()) return;
         const t = performance.now();
         keys.push(t);
         schedule(t);
       };
-      const onWheel = (e: WheelEvent) => void wheels.push({ t: performance.now(), d: Math.abs(e.deltaY) + Math.abs(e.deltaX) });
+      const onWheel = (e: WheelEvent) => !locked() && void wheels.push({ t: performance.now(), d: Math.abs(e.deltaY) + Math.abs(e.deltaX) });
 
       const prune = <T>(a: T[], now: number, ms: number, t: (x: T) => number) => {
         while (a.length && now - t(a[0]!) > ms) a.shift();

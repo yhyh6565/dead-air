@@ -169,10 +169,13 @@ export const useGame = create<GameStore>()((set, get) => {
     goTo: (phase) => set({ phase }),
     setPersona: (p) => set((g) => ({ persona: { ...g.persona, ...p } })),
     signIn: () => apply(R.startDesk(get())),
-    select: (id) => set({ selected: id }),
+    select: (id) => {
+      if (!get().locked) set({ selected: id });
+    },
 
     approve: (id) => {
       const g = get();
+      if (g.locked) return false; // v6 M2: the lock holds even if a click slips past the overlay
       if (g.act === 1) {
         const r1 = R.approveAct1(g, id);
         apply(r1);
@@ -201,6 +204,7 @@ export const useGame = create<GameStore>()((set, get) => {
 
     reject: (id) => {
       const g = get();
+      if (g.locked) return;
       apply(R.rejectLetter(g, id));
       // R17: the first on-air reject of an inbox letter queues X-thanks (queueThanks makes it once per attempt).
       if ((g.act === 2 || g.act === 3) && g.inbox.includes(id)) set((x) => ({ queued: L.queueThanks(x, x.queued) }));
@@ -208,6 +212,7 @@ export const useGame = create<GameStore>()((set, get) => {
     },
 
     rejectSlot: () => {
+      if (get().locked) return;
       const r = R.rejectSlot(get());
       if (r.refused) return set({ refusedAt: performance.now() });
       apply(r.s);
@@ -215,6 +220,7 @@ export const useGame = create<GameStore>()((set, get) => {
 
     signOut: () => {
       const g = get();
+      if (g.locked) return;
       if (g.act !== 4 || !g.rejected4B) return;
       set({ phase: 'ending', ending: R.pickEnding(g, {}) });
     },
@@ -256,10 +262,11 @@ export const useGame = create<GameStore>()((set, get) => {
       }
     },
 
-    noise: () => apply(R.addExposure(get(), 'noise')),
+    noise: () => get().locked || apply(R.addExposure(get(), 'noise')),
 
     answerChat: (text) => {
       const g = get();
+      if (g.locked) return;
       const name = g.persona.name.trim().toLowerCase();
       if (name && text.toLowerCase().includes(name)) apply(R.addExposure(g, 'name'));
     },
