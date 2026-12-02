@@ -15,7 +15,7 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'requestAnimationFrame', 'cancelAnimationFrame', 'performance', 'Date'] });
   mockReduced(false);
   document.body.innerHTML = `
-    <div data-surface="desk" id="root">
+    <div data-desktop id="root">
       <header>Night desk <span class="sr-only">screen only</span></header>
       <ul><li>Letter one</li><li>Letter two</li></ul>
       <aside><div id="chat">Dana Hello there</div></aside>
@@ -33,7 +33,7 @@ describe('flood overlay', () => {
     const done = vi.fn();
     playFlood(snap, HIDDEN, { first: true, onDone: done });
     expect(overlay()).not.toBeNull();
-    expect(document.getElementById('root')!.outerHTML).toBe(before.slice(before.indexOf('<div data-surface'))); // real desk untouched
+    expect(document.getElementById('root')!.outerHTML).toBe(before.slice(before.indexOf('<div data-desktop'))); // real desk untouched
     vi.advanceTimersByTime(FLOOD_FIRST_MS + 50);
     const text = overlay()!.textContent!.replace(/\s+/g, '');
     const visible = text.replace('screenonly', ''); // sr-only text is not flooded

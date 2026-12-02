@@ -128,7 +128,7 @@ export function useNoise(): void {
           }
           window.dispatchEvent(new CustomEvent('deadair:loud')); // the audio layer listens
         }
-        const lv = level.toFixed(3);
+        const lv = (Math.round(level * 10) / 10).toFixed(1); // steps of 0.1: fewer style writes for the whole page
         if (lv !== lastLevel) { // an unchanged write still dirties style for the whole page
           lastLevel = lv;
           root.style.setProperty('--noise', lv);

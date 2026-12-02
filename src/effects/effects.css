@@ -88,26 +88,27 @@ html[data-vu='red']::before { opacity: 0.75; }
   60% { transform: translate(-1px, 2px); filter: blur(1px); }
   80% { transform: translate(2px, 0); filter: none; }
 }
-html[data-vu='red'] .desk-grid { animation: desk-shake 120ms linear 8; } /* about 1 s of shaking, then still */
-html[data-vu='red'] .desk-top__onair[data-lit='true'] { animation: onair-flicker 700ms steps(1) infinite; }
+html[data-vu='red'] .window-layer { animation: desk-shake 120ms linear 8; } /* about 1 s of shaking, then still */
+html[data-vu='red'] .menubar__onair[data-lit='true'] { animation: onair-flicker 700ms steps(1) infinite; }
 html[data-vu='red'] .reveal-line__hidden,
 html[data-vu='red'] .reveal-line:hover .reveal-line__hidden { animation: reveal-break 160ms steps(1) infinite; }
 html[data-vu='red'] .reveal-line__surface { animation: reveal-break 220ms steps(1) infinite; }
 
 @media (prefers-reduced-motion: reduce) {
   html::before { transition: none; }
-  html[data-vu='red'] .desk-grid,
-  html[data-vu='red'] .desk-top__onair[data-lit='true'],
+  html[data-vu='red'] .window-layer,
+  html[data-vu='red'] .menubar__onair[data-lit='true'],
   html[data-vu='red'] .reveal-line__hidden,
   html[data-vu='red'] .reveal-line:hover .reveal-line__hidden,
   html[data-vu='red'] .reveal-line__surface { animation: none; }
 }
 
-/* v6 M2: the flood overlay is a clone of the desk. It covers the page and takes all pointer input. */
+/* v6 M2: the flood overlay is a clone of the whole desktop (menu bar, Dock, windows). It covers the page and takes all pointer input. */
 .flood-overlay { position: fixed; inset: 0; z-index: 9999; overflow: hidden; background: var(--color-bg); cursor: wait; }
 .flood-overlay * { animation: none !important; }
+.flood-overlay > [data-desktop] { height: 100%; }
 
 /* v6 M3: a replayed click pulses the whole VU and lights ON AIR for a moment. */
 html[data-echo='on'] .vu { --vu-on: var(--color-accent-onair, #b42318); }
 html[data-echo='on'] .vu__seg { background: var(--vu-on); }
-html[data-echo='on'] .desk-top__onair { background: var(--color-accent-onair); border-color: var(--color-accent-onair); color: var(--color-on-accent); }
+html[data-echo='on'] .menubar__onair { background: var(--color-accent-onair); border-color: var(--color-accent-onair); color: var(--color-on-accent); }

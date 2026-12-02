@@ -15,9 +15,20 @@ export function floodString(orig: string, hidden: string, start: number, limit =
   return out;
 }
 
-/** Clone the desk (with inner scroll positions) before the action that changes it runs. */
+/** Most text nodes the clone may hold. Over it, only the top three windows are cloned (design v7 section 16). */
+export const FLOOD_NODE_CAP = 2_500;
+const FLOOD_WINDOWS_KEPT = 3;
+
+const countText = (root: Element) => {
+  let n = 0;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  while (w.nextNode()) n++;
+  return n;
+};
+
+/** Clone the whole desktop (menu bar, Dock, every window, with inner scroll positions) before the action that changes it runs. */
 export function captureDesk(): HTMLElement | null {
-  const root = document.querySelector<HTMLElement>('[data-surface="desk"]');
+  const root = document.querySelector<HTMLElement>('[data-desktop]');
   if (!root) return null;
   const copy = root.cloneNode(true) as HTMLElement;
   const from = root.querySelectorAll<HTMLElement>('*');
@@ -25,6 +36,13 @@ export function captureDesk(): HTMLElement | null {
   from.forEach((el, i) => {
     if (el.scrollTop > 0 && to[i]) to[i]!.scrollTop = el.scrollTop;
   });
+  // Banners are not flooded, and nothing in the clone may be inert: the overlay must catch every press.
+  copy.querySelectorAll('[data-banner-layer]').forEach((el) => el.remove());
+  copy.querySelectorAll('[inert]').forEach((el) => el.removeAttribute('inert'));
+  if (countText(copy) > FLOOD_NODE_CAP) {
+    const frames = [...copy.querySelectorAll<HTMLElement>('[data-window]')].sort((a, b) => Number(b.style.zIndex) - Number(a.style.zIndex));
+    frames.slice(FLOOD_WINDOWS_KEPT).forEach((el) => el.remove());
+  }
   return copy;
 }
 

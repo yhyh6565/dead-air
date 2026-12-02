@@ -1,0 +1,239 @@
+/* Era decay of the whole desktop (design v7 section 6, game design 9.2).
+   The desktop starts as a too-clean 2026 relaunch and falls one era back per exposure: 1998 -> 1986 -> 1974.
+   It never comes forward. One attribute on the root (data-era) flips every token below, so each window follows.
+   Tokens are the shared --color-* set, plus a few --shell-* ones for the parts only the shell draws.
+   System fonts only. Blur is used only on the menu bar and the Dock in era 0. */
+
+/* ---------- Era 0: 2026 relaunch. Cool, bright, rounded, very smooth. ---------- */
+.desktop[data-era="0"] {
+  --color-bg: #e9edf3;
+  --color-surface: #ffffff;
+  --color-raised: #f3f6fa;
+  --color-border: #d5dbe4;
+  --color-border-strong: #7b8596;
+  --color-text: #121823;
+  --color-text-muted: #525d6e;
+  --color-accent-onair: #c4271b;
+  --color-on-accent: #ffffff;
+  --color-accent-focus: #2459d6;
+  --color-danger-subtle: #fde9e7;
+  --color-ok-subtle: #5bb47a;
+  --shadow-1: 0 1px 2px rgb(18 24 35 / 0.06), 0 4px 16px rgb(18 24 35 / 0.06);
+  --shadow-2: 0 12px 40px rgb(18 24 35 / 0.16);
+  --radius-2: 8px;
+  --radius-3: 16px;
+  --font-display: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: -0.005em;
+
+  --shell-menubar-bg: rgb(255 255 255 / 0.82);
+  --shell-title-bg: #f3f6fa;
+  --shell-title-fg: #121823;
+  --shell-title-off-bg: #e9edf3;
+  --shell-title-off-fg: #525d6e;
+  --shell-button: #b4bbc7;
+  --shell-dock-bg: rgb(255 255 255 / 0.6);
+  --shell-wall: linear-gradient(165deg, #7fa8e6 0%, #b9d0f1 48%, #dbe7f8 100%);
+}
+
+/* ---------- Era 1: 1998. Grey windows, square bevels, a teal desktop, dither. ---------- */
+.desktop[data-era="1"] {
+  --color-bg: #0f6f70;
+  --color-surface: #c3c3c3;
+  --color-raised: #d9d9d9;
+  --color-border: #808080;
+  --color-border-strong: #404040;
+  --color-text: #000000;
+  --color-text-muted: #353535;
+  --color-accent-onair: #9c0000;
+  --color-on-accent: #ffffff;
+  --color-accent-focus: #000080;
+  --color-danger-subtle: #e6b3b3;
+  --color-ok-subtle: #008000;
+  --shadow-1: none;
+  --shadow-2: 2px 2px 0 #000;
+  --radius-1: 0; --radius-2: 0; --radius-3: 0; --radius-pill: 0;
+  --font-ui: Tahoma, Verdana, "MS Sans Serif", Geneva, sans-serif;
+  --font-display: Tahoma, Verdana, Geneva, sans-serif;
+
+  --shell-menubar-bg: #c3c3c3;
+  --shell-title-bg: #000080;
+  --shell-title-fg: #ffffff;
+  --shell-title-off-bg: #404040;
+  --shell-title-off-fg: #ffffff;
+  --shell-button: #c3c3c3;
+  --shell-dock-bg: #c3c3c3;
+  --shell-wall: #0f6f70;
+}
+
+/* ---------- Era 2: 1986. Amber phosphor terminal, scanlines, glow. ---------- */
+.desktop[data-era="2"] {
+  --color-bg: #0d0700;
+  --color-surface: #140b00;
+  --color-raised: #24160a;
+  --color-border: #6a4a12;
+  --color-border-strong: #a5771f;
+  --color-text: #ffb43a;
+  --color-text-muted: #c98d2a;
+  --color-accent-onair: #ff5a1f;
+  --color-on-accent: #0d0700;
+  --color-accent-focus: #ffe08a;
+  --color-danger-subtle: #3a1a05;
+  --color-ok-subtle: #ffb43a;
+  --shadow-1: none;
+  --shadow-2: none;
+  --radius-1: 0; --radius-2: 0; --radius-3: 0; --radius-pill: 0;
+  --font-ui: ui-monospace, "Courier New", Menlo, Consolas, monospace;
+  --font-display: ui-monospace, "Courier New", Menlo, monospace;
+  text-shadow: 0 0 4px color-mix(in srgb, var(--color-text) 55%, transparent);
+
+  --shell-menubar-bg: #0d0700;
+  --shell-title-bg: #140b00;
+  --shell-title-fg: #ffb43a;
+  --shell-title-off-bg: #0d0700;
+  --shell-title-off-fg: #c98d2a;
+  --shell-button: transparent;
+  --shell-dock-bg: #0d0700;
+  --shell-wall: #0d0700;
+}
+
+/* ---------- Era 3: 1974. Red, pixels broken, the letters shake loose. ---------- */
+.desktop[data-era="3"] {
+  --color-bg: #140000;
+  --color-surface: #1e0303;
+  --color-raised: #320808;
+  --color-border: #6e1410;
+  --color-border-strong: #b1251c;
+  --color-text: #ffd0c8;
+  --color-text-muted: #e08a7e;
+  --color-accent-onair: #c8150a;
+  --color-on-accent: #ffffff;
+  --color-accent-focus: #ffffff;
+  --color-danger-subtle: #4a0b08;
+  --color-ok-subtle: #ff6a4a;
+  --shadow-1: none;
+  --shadow-2: none;
+  --radius-1: 0; --radius-2: 0; --radius-3: 0; --radius-pill: 0;
+  --font-ui: "Courier New", Courier, ui-monospace, monospace;
+  --font-display: "Courier New", Courier, monospace;
+  text-shadow: 1px 0 rgb(255 0 0 / 0.55), -1px 0 rgb(0 255 255 / 0.18);
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+
+  --shell-menubar-bg: #3a0603;
+  --shell-title-bg: #4a0b08;
+  --shell-title-fg: #ffd0c8;
+  --shell-title-off-bg: #1e0303;
+  --shell-title-off-fg: #e08a7e;
+  --shell-button: #b1251c;
+  --shell-dock-bg: #1e0303;
+  --shell-wall: radial-gradient(ellipse at 70% 40%, #4a0b08 0%, #2a0505 45%, #140000 100%);
+}
+
+/* ---------- Surfaces the shell draws ---------- */
+.desktop .wallpaper { background: var(--shell-wall); }
+.desktop .menubar { background: var(--shell-menubar-bg); color: var(--color-text); border-bottom: 1px solid var(--color-border); }
+.desktop .dock { background: var(--shell-dock-bg); color: var(--color-text); }
+.desktop .wframe { background: var(--color-surface); color: var(--color-text); border: 1px solid var(--color-border); border-radius: var(--radius-3); box-shadow: var(--shadow-2); }
+.desktop .wframe__bar { background: var(--shell-title-off-bg); color: var(--shell-title-off-fg); }
+.desktop .wframe[data-top="true"] .wframe__bar { background: var(--shell-title-bg); color: var(--shell-title-fg); }
+.desktop .wframe__btn { background: var(--shell-button); border-radius: var(--radius-pill); }
+.desktop .banner { background: var(--color-surface); color: var(--color-text); border: 1px solid var(--color-border-strong); border-radius: var(--radius-3); box-shadow: var(--shadow-2); }
+.desktop .sheet { background: var(--color-surface); color: var(--color-text); border: 1px solid var(--color-border-strong); border-radius: var(--radius-3); box-shadow: var(--shadow-2); }
+.desktop .sheet__btn, .desktop .menubar__sound { background: var(--color-raised); color: var(--color-text); border: 1px solid var(--color-border-strong); border-radius: var(--radius-2); }
+
+/* Era 0: frosted bar and floating, rounded Dock. The only places blur is used. */
+.desktop[data-era="0"] .menubar { backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.desktop[data-era="0"] .dock { border-radius: 20px; border: 1px solid rgb(255 255 255 / 0.7); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.desktop[data-era="0"] .wframe { border-color: transparent; }
+.desktop[data-era="0"] .wframe__bar { border-bottom: 1px solid var(--color-border); }
+.desktop[data-era="0"] .dock__item { border-radius: 14px; }
+.desktop[data-era="0"] .dock__item:hover:not([aria-disabled="true"]) { background: rgb(255 255 255 / 0.7); }
+
+/* Era 1: bevels, a sunken clock, a flat Dock strip, a blue title bar, square buttons. */
+.desktop[data-era="1"] { --shell-bevel: inset -1px -1px #0a0a0a, inset 1px 1px #ffffff, inset -2px -2px #808080, inset 2px 2px #dfdfdf; --shell-sunken: inset 1px 1px #808080, inset -1px -1px #ffffff; }
+.desktop[data-era="1"] .menubar { box-shadow: var(--shell-bevel); border-bottom: 0; }
+.desktop[data-era="1"] .menubar__clock { box-shadow: var(--shell-sunken); padding: 0 var(--space-2); }
+.desktop[data-era="1"] .dock { border-radius: 0; border-top: 2px solid #ffffff; box-shadow: inset 0 1px #dfdfdf; width: 100%; max-width: none; justify-content: flex-start; }
+.desktop[data-era="1"] .dock__item { border-radius: 0; box-shadow: var(--shell-bevel); }
+.desktop[data-era="1"] .dock__item[data-running="true"] { box-shadow: var(--shell-sunken); }
+.desktop[data-era="1"] .wframe { border: 0; box-shadow: var(--shell-bevel), var(--shadow-2); padding: 2px; }
+.desktop[data-era="1"] .wframe__btn { border-radius: 0; box-shadow: var(--shell-bevel); }
+.desktop[data-era="1"] .banner, .desktop[data-era="1"] .sheet { border: 0; box-shadow: var(--shell-bevel); }
+.desktop[data-era="1"] .sheet__btn, .desktop[data-era="1"] .menubar__sound { border: 0; box-shadow: var(--shell-bevel); }
+.desktop[data-era="1"] { background-image: conic-gradient(rgb(0 0 0 / 0.08) 25%, transparent 0 50%, rgb(0 0 0 / 0.08) 0 75%, transparent 0); background-size: 2px 2px; }
+
+/* Era 2: one amber text line, brackets, a text row for the Dock, dashed boxes, [x]. */
+.desktop[data-era="2"] .menubar { border-bottom: 1px dashed var(--color-border-strong); }
+.desktop[data-era="2"] .menubar__clock::before { content: '['; }
+.desktop[data-era="2"] .menubar__clock::after { content: ']'; }
+.desktop[data-era="2"] .dock { border-top: 1px dashed var(--color-border-strong); width: 100%; max-width: none; justify-content: flex-start; }
+.desktop[data-era="2"] .dock__icon, .desktop[data-era="2"] .dock__divider { display: none; }
+.desktop[data-era="2"] .dock__label { position: static; width: auto; height: auto; clip: auto; margin: 0; padding: 0; overflow: visible; background: none; border: 0; color: inherit; opacity: 1; transform: none; }
+.desktop[data-era="2"] .dock__item::before { content: attr(data-n) ' '; }
+.desktop[data-era="2"] .dock__item[data-running="true"] .dock__label { text-decoration: underline; }
+.desktop[data-era="2"] .wframe { border-style: dashed; border-color: var(--color-border-strong); }
+.desktop[data-era="2"] .wframe__bar { border-bottom: 1px dashed var(--color-border-strong); }
+.desktop[data-era="2"] .wframe__btn { border: 0; }
+.desktop[data-era="2"] .wframe__close { width: auto; }
+.desktop[data-era="2"] .wframe__close::before { content: '[x]'; color: var(--color-text); }
+.desktop[data-era="2"] .wframe__btn:not(.wframe__close) { display: none; }
+
+/* Era 3: letters drop out of menu labels, Mail and Browser vanish from the Dock (back under the cursor or on focus). */
+.desktop[data-era="3"] .menubar__labels { filter: url('#era-crush'); }
+.desktop[data-era="3"] .wframe { border-style: dashed; border-color: var(--color-border-strong); }
+.desktop[data-era="3"] .wframe__bar { clip-path: polygon(0 0, 100% 0, 98% 30%, 100% 62%, 97% 100%, 0 100%, 2% 55%); }
+.desktop[data-era="3"] .wframe:not([data-top="true"]) .wframe__title { filter: url('#era-crush'); }
+.desktop[data-era="3"] .dock__item:is([data-dock="mail"], [data-dock="browser"]) { opacity: 0; }
+.desktop[data-era="3"] .dock__item:is([data-dock="mail"], [data-dock="browser"]):is(:hover, :focus-visible) { opacity: 1; }
+.desktop[data-era="3"] .wallpaper__window { display: block; }
+
+/* Scanlines (era 2) and broken pixels + red tint (era 3) lie over the whole desktop. They never take input. */
+.desktop[data-era="2"]::after,
+.desktop[data-era="3"]::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; z-index: var(--z-modal);
+}
+.desktop[data-era="2"]::after { background: repeating-linear-gradient(to bottom, rgb(0 0 0 / 0.28) 0 1px, transparent 1px 3px); }
+.desktop[data-era="3"]::after {
+  background:
+    repeating-linear-gradient(90deg, rgb(0 0 0 / 0.22) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(0deg, rgb(0 0 0 / 0.22) 0 1px, transparent 1px 4px),
+    radial-gradient(ellipse at 50% 45%, rgb(255 30 10 / 0.06) 40%, rgb(120 0 0 / 0.35) 100%);
+  mix-blend-mode: multiply;
+}
+/* Dead pixels: torn bands that sit still, so the screen looks broken, not busy. */
+.desktop[data-era="3"]::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none; z-index: var(--z-modal);
+  background:
+    linear-gradient(to bottom, transparent 18%, rgb(255 40 20 / 0.10) 18% 18.6%, transparent 18.6% 54%, rgb(255 255 255 / 0.05) 54% 54.4%, transparent 54.4% 81%, rgb(255 40 20 / 0.12) 81% 82%, transparent 82%),
+    repeating-linear-gradient(90deg, transparent 0 37px, rgb(255 60 40 / 0.10) 37px 41px, transparent 41px 113px),
+    repeating-linear-gradient(0deg, transparent 0 61px, rgb(0 0 0 / 0.35) 61px 65px, transparent 65px 149px);
+}
+
+/* ---------- The fall: 650 ms of breaking between two eras (none under reduced motion). ---------- */
+.desktop[data-glitch="true"] { animation: desktop-fall 650ms steps(1, end) 1; }
+.desktop[data-glitch="true"]::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none; z-index: calc(var(--z-modal) + 1);
+  background:
+    linear-gradient(to bottom, transparent 12%, rgb(255 0 0 / 0.55) 12% 15%, transparent 15% 41%, rgb(255 255 255 / 0.5) 41% 42%, transparent 42% 67%, rgb(255 0 0 / 0.4) 67% 73%, transparent 73%),
+    repeating-linear-gradient(90deg, rgb(255 0 0 / 0.25) 0 8px, transparent 8px 16px);
+  mix-blend-mode: screen;
+  animation: desktop-bands 650ms steps(5, end) 1;
+}
+@keyframes desktop-fall {
+  0%   { transform: translate(0, 0); filter: none; clip-path: inset(0); }
+  15%  { transform: translate(-8px, 2px); filter: saturate(3) hue-rotate(-30deg) contrast(1.8); clip-path: inset(8% 0 30% 0); }
+  30%  { transform: translate(6px, -3px); filter: invert(1) sepia(1) saturate(6) hue-rotate(-50deg); clip-path: inset(0 0 0 0); }
+  45%  { transform: translate(-3px, 0); filter: contrast(2.2) brightness(0.6) sepia(1) saturate(8) hue-rotate(-40deg); clip-path: inset(40% 0 5% 0); }
+  60%  { transform: translate(4px, 1px); filter: blur(1.5px) saturate(4); clip-path: inset(0); }
+  80%  { transform: translate(0, -2px); filter: sepia(1) saturate(5) hue-rotate(-35deg); }
+  100% { transform: none; filter: none; clip-path: inset(0); }
+}
+@keyframes desktop-bands {
+  0% { transform: translateY(0); opacity: 1; }
+  50% { transform: translateY(18%); opacity: 0.8; }
+  100% { transform: translateY(-12%); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .desktop[data-glitch="true"], .desktop[data-glitch="true"]::before { animation: none; }
+  .desktop[data-glitch="true"]::before { display: none; }
+}
