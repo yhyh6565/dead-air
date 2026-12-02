@@ -1,103 +1,37 @@
 /* Effects. Colors use design tokens (src/ui/tokens.css) with fallbacks. */
 
 .reveal-line {
-  --reveal-radius: 7rem;
-  /* Muted broadcast red, mixed toward the text colour so it stays >= 4.5:1 on the desk bg. */
-  --reveal-ink: color-mix(in srgb, var(--color-accent-onair, #b42318) 60%, var(--color-text, #e2e5e9));
+  /* Spotlight: a small circle of light at the cursor. Only what it touches changes. */
+  --spot: 3.5rem;
   position: relative;
-  /* One grid cell holds all layers, so the box fits the longer text. */
+  /* One grid cell holds both layers, so the box fits the longer text. */
   display: inline-grid;
-  /* faint dotted underline: the only cue. Native cursor is never hidden. */
-  border-bottom: 1px dotted var(--color-text-muted, rgba(200, 200, 200, 0.35));
+  /* No underline or any other cue: the line looks like every other line. */
   outline-offset: 2px;
 }
-
-/* The lens: soft-edged circle at the pointer. Hidden layer shows inside it, surface layer outside it. */
-.reveal-line__surface {
-  grid-area: 1 / 1;
-}
+/* Same ink as the letter: the hidden words look ordinary when lit. */
 .reveal-line__hidden {
   grid-area: 1 / 1;
-  color: var(--reveal-ink);
-  opacity: 0;
   pointer-events: none;
-  transition: opacity 100ms linear; /* hide again well inside 150 ms */
-  -webkit-mask-image: radial-gradient(circle var(--reveal-radius) at var(--mx, -999px) var(--my, -999px), #000 88%, transparent 100%);
-  mask-image: radial-gradient(circle var(--reveal-radius) at var(--mx, -999px) var(--my, -999px), #000 88%, transparent 100%);
+  -webkit-mask-image: radial-gradient(circle var(--spot) at var(--mx, -999px) var(--my, -999px), #000 80%, transparent 100%);
+  mask-image: radial-gradient(circle var(--spot) at var(--mx, -999px) var(--my, -999px), #000 80%, transparent 100%);
 }
-/* Scanline / static texture, same lens. */
-.reveal-line::after {
-  content: '';
+/* The surface words fade out exactly where the light falls. */
+.reveal-line__surface {
   grid-area: 1 / 1;
-  pointer-events: none;
-  opacity: 0;
-  background:
-    repeating-linear-gradient(0deg, color-mix(in srgb, var(--reveal-ink) 22%, transparent) 0 1px, transparent 1px 3px),
-    repeating-linear-gradient(90deg, color-mix(in srgb, var(--reveal-ink) 10%, transparent) 0 1px, transparent 1px 5px);
-  -webkit-mask-image: radial-gradient(circle var(--reveal-radius) at var(--mx, -999px) var(--my, -999px), #000 88%, transparent 100%);
-  mask-image: radial-gradient(circle var(--reveal-radius) at var(--mx, -999px) var(--my, -999px), #000 88%, transparent 100%);
-  animation: reveal-static 180ms steps(2) infinite;
+  -webkit-mask-image: radial-gradient(circle var(--spot) at var(--mx, -999px) var(--my, -999px), transparent 80%, #000 100%);
+  mask-image: radial-gradient(circle var(--spot) at var(--mx, -999px) var(--my, -999px), transparent 80%, #000 100%);
 }
 
-.reveal-line:hover .reveal-line__hidden {
-  opacity: 1;
-  animation: reveal-jitter 140ms steps(1) infinite;
-}
-.reveal-line:hover::after {
-  opacity: 1;
-}
-/* Surface text is removed inside the lens (inverse mask), so nothing overlaps. */
-.reveal-line:hover .reveal-line__surface {
-  -webkit-mask-image: radial-gradient(circle var(--reveal-radius) at var(--mx, -999px) var(--my, -999px), transparent 88%, #000 100%);
-  mask-image: radial-gradient(circle var(--reveal-radius) at var(--mx, -999px) var(--my, -999px), transparent 88%, #000 100%);
-}
+/* Keyboard focus: the whole hidden line, surface gone, no mask. */
+.reveal-line:focus-visible .reveal-line__hidden { -webkit-mask-image: none; mask-image: none; }
+.reveal-line:focus-visible .reveal-line__surface { opacity: 0; -webkit-mask-image: none; mask-image: none; }
 
-@keyframes reveal-jitter {
-  0% { transform: translate(0, 0); }
-  25% { transform: translate(1px, -1px); }
-  50% { transform: translate(-1px, 1px); }
-  75% { transform: translate(-2px, 0); }
-}
-@keyframes reveal-static {
-  to { background-position: 0 3px, 5px 0; }
-}
-
-/* Keyboard focus: the whole hidden line in red, surface gone, no mask. */
-.reveal-line:focus .reveal-line__hidden,
-.reveal-line:focus-within .reveal-line__hidden {
-  opacity: 1;
-  -webkit-mask-image: none;
-  mask-image: none;
-}
-.reveal-line:focus .reveal-line__surface,
-.reveal-line:focus-within .reveal-line__surface {
-  opacity: 0;
-  -webkit-mask-image: none;
-  mask-image: none;
-}
-
-/* Reduced motion: instant swap of the whole line, no jitter, no static, no transition. */
-.reveal-line[data-reduced='true'] .reveal-line__hidden {
-  transition: none;
-  animation: none;
-}
-.reveal-line[data-reduced='true']::after {
-  display: none;
-}
-.reveal-line[data-reduced='true']:hover .reveal-line__hidden {
-  -webkit-mask-image: none;
-  mask-image: none;
-}
-.reveal-line[data-reduced='true']:hover .reveal-line__surface {
-  opacity: 0;
-  -webkit-mask-image: none;
-  mask-image: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .reveal-line__hidden { transition: none; animation: none !important; }
-  .reveal-line::after { display: none; }
-}
+/* Reduced motion: no moving light; the whole line swaps while the cursor is on it. */
+.reveal-line[data-reduced='true'] .reveal-line__surface { -webkit-mask-image: none; mask-image: none; }
+.reveal-line[data-reduced='true'] .reveal-line__hidden { opacity: 0; -webkit-mask-image: none; mask-image: none; }
+.reveal-line[data-reduced='true']:hover .reveal-line__hidden { opacity: 1; }
+.reveal-line[data-reduced='true']:hover .reveal-line__surface { opacity: 0; }
 
 /* BreakText: letters shake and blur only while the desk is loud (red). */
 .break-word { display: inline-block; white-space: nowrap; }

@@ -33,14 +33,14 @@ Later letters reuse exactly these details. Nothing in the world says "this is yo
 
 ## The Desk (one play screen for the whole game)
 - Inbox (left): live list of incoming letters. New letters enter at the top; while on air the list scrolls by itself. The top letter has a faint highlight (Vic's pick if the slot runs empty).
-- Letter (centre): sender, sent time (24 h, always shown), sent from, body. Lines with hidden text have a faint dotted underline. At most one hidden line per letter. Approve / Reject.
+- Letter (centre): sender, sent time (24 h, always shown), sent from, body. Lines with hidden text look like every other line (no cue); a small spotlight at the cursor shows the hidden words only where it falls. At most one hidden line per letter. Approve / Reject.
 - Next-on-air slot (above the letter): one slot and a draining bar.
 - Chat (right): #night-desk with Dana, Theo, Vic; DMs.
 - Top bar: shift clock, ON AIR light, desk-mic VU meter (green / amber / red), live listener count.
 - Side tabs: Handoff (R.'s doc with comments). Listener map (optional, cut first).
 
 ## Core loop
-Read a letter (hover the dotted line to see what it really says) -> check it against the handoff rules -> Approve (to the slot) or Reject (archived) -> next.
+Read a letter (move the cursor over the lines; where the light falls, a line may say something else) -> check it against the handoff rules -> Approve (to the slot) or Reject (archived) -> next.
 
 ## Pressure 1: the Next-on-air slot
 - While on air, a bar drains. When it runs out, Vic reads whatever is in the slot.
@@ -139,7 +139,7 @@ The inbox does not scroll by itself; new letters appear in place. The bar stays.
 ## Feature map (user's list)
 | Feature | In this game |
 |---|---|
-| Cursor-only text change | Reading a letter's dotted line; doc comments |
+| Cursor-only text change | Spotlight reading of a letter's lines; doc comments |
 | Irreversible scroll + auto-scroll | Live inbox on air; passed letters are handled |
 | Text breaks with fast scroll | Loud desk -> letter text breaks |
 | Login gate | Public site -> HR portal -> desk sign-in |

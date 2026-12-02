@@ -8,7 +8,7 @@ R2. The desk shall not show any count, quota, segment or exposure value.
 
 ## Letters
 R3. The letter view shall show sender, sent time (24 h), sent from, and body.
-R4. A line with hidden text shall have a faint dotted underline. A letter shall have at most one hidden line.
+R4. A line with hidden text shall look exactly like every other line (no underline or other cue). A letter shall have at most one hidden line.
 R5. When the player selects a letter, the system shall show Approve and Reject. Approve sends it to the slot (game-state R7). Reject archives it.
 R6. The top letter of the inbox shall have a faint highlight while on air.
 
