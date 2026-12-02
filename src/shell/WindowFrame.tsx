@@ -97,7 +97,7 @@ export function WindowFrame({ id, children }: { id: WindowId; children?: ReactNo
       onFocusCapture={raise}
       onKeyDown={onKeyDown}
     >
-      <header className="wframe__bar">
+      <div className="wframe__bar">
         <div className="wframe__buttons">
           <button type="button" className="wframe__btn wframe__close" aria-label={SHELL.close} aria-disabled={closeAnswersNo ? 'true' : undefined} onClick={close} />
           <span className="wframe__btn" aria-hidden="true" />
@@ -105,7 +105,7 @@ export function WindowFrame({ id, children }: { id: WindowId; children?: ReactNo
         </div>
         <span className="wframe__title">{title}</span>
         <span className="wframe__answer" role="status" aria-live="polite">{notNow ? SHELL.notNow : ''}</span>
-      </header>
+      </div>
       <div className="wframe__body">{children}</div>
     </section>
   );
