@@ -43,6 +43,7 @@ export interface SiteCopy {
   teamTitle: string;
   teamBack: string; // Team page: back to the HR portal (before the shift)
   addressLabel: string; // accessible name of the read-only address bar
+  confirmedStamp: string; // last line of the second Browser window (era 3)
 }
 
 export const SITE: SiteCopy = {
@@ -95,4 +96,5 @@ export const SITE: SiteCopy = {
   teamTitle: 'Team',
   teamBack: 'Back to the portal',
   addressLabel: 'Page address',
+  confirmedStamp: 'Last confirmed 04:45.',
 };

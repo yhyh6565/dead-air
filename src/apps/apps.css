@@ -52,3 +52,12 @@
 .notesapp .desk-h { font-family: var(--font-mono); font-size: var(--font-size-2); color: var(--color-text); }
 .notesapp .desk-doc__rules-h { font-family: var(--font-mono); font-size: var(--font-size-2); }
 .notesapp__changed { margin-top: var(--space-5); font-size: var(--font-size-1); }
+
+/* ---------- Second Browser window (era 3): the confirmed details, read only ---------- */
+.details { padding: var(--space-5); display: grid; align-content: start; gap: var(--space-4); }
+.details__title { font-size: var(--font-size-4); font-family: var(--font-display); }
+.details__list { margin: 0; display: grid; gap: var(--space-2); }
+.details__row { display: grid; grid-template-columns: minmax(8rem, 12rem) minmax(0, 1fr); gap: var(--space-3); padding-bottom: var(--space-2); border-bottom: 1px solid var(--color-border); }
+.details__row dt { color: var(--color-text-muted); font-size: var(--font-size-2); }
+.details__row dd { margin: 0; }
+.details__stamp { font-family: var(--font-mono); color: var(--color-text-muted); }

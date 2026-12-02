@@ -10,4 +10,6 @@
 - [x] 8. Flood clones the desktop root and skips the banner layer; node cap. Test: `tests/effects/flood.test.tsx`, `tests/effects/floodNodes.test.tsx`.
 - [x] 9. Bridge: sign-in opens Desk and Chat, delivers R.'s file once, page from phase, retry and new-shift resets, ending closes windows. Test: `tests/state/desktopBridge.test.ts`.
 - [x] 10. Judge paths `?press=1`, `?act=N&exposure=N`. Test: `tests/shell/judge.test.tsx`, `tests/state/url.test.ts`.
+- [x] 12. Motion that decays with the era: window open and close (closing state), focus, Dock press with the every-5th ignored press in era 3, Browser page change; reduced motion turns all of it off. Test: `tests/shell/motion.test.tsx`.
+- [x] 13. Scene B: a second Browser opens once per shift when exposure rises to 3 during play; read-only confirmed details ending "Last confirmed 04:45."; two Dock dots. Test: `tests/shell/sceneB.test.tsx`.
 - [x] 11. Directory banner when Dana or Theo is deactivated (R28): the bridge pushes it once per colleague when the burst has ended (`burstGone`). Test: `tests/shell/v7fixes.test.tsx`.

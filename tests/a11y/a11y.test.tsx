@@ -21,7 +21,7 @@ describe('a11y: the desktop shell', () => {
     expect(at('.menubar__sound')).toBeLessThan(at('.dock__item'));
     expect(at('.dock__item')).toBeLessThan(at('.wframe__close'));
     const bodies = [...container.querySelectorAll<HTMLElement>('[data-window]')].map((e) => e.dataset.window);
-    expect(bodies).toEqual(['desk', 'chat', 'notes', 'mail', 'files', 'browser']);
+    expect(bodies).toEqual(['desk', 'chat', 'notes', 'mail', 'files', 'browser', 'browser2']);
   });
 
   it('has a banner landmark, a named toolbar and a labelled region per window', () => {
