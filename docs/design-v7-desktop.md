@@ -352,7 +352,7 @@ The parent writes the contract first. After it, no agent edits a file it does no
 | `src/data/notes.ts` (types and metadata, `lines: []`) | `Note`, `NoteTrigger`, `NOTES`. C owns the file afterwards |
 | Empty compiling stubs | `src/shell/{Desktop,MenuBar,Dock,WindowFrame,WindowLayer,BannerHost,Wallpaper,icons,useEraBreak}.tsx` (A), `src/apps/{MailApp,BrowserApp,TeamPage,FilesApp,NotesApp}.tsx` (B), `src/state/desktopBridge.ts` with `startDesktopBridge` (C). Each stub exports its final name and returns null or a no-op |
 | Tests | `tests/state/{desktop,format,notes.property,ticker}.test.ts` |
-| `docs/v7-briefs/*` | The three agent briefs |
+| `docs/v7-briefs/*` | The three agent briefs (separate docs PR, after the contract) |
 
 ### 11.2 Ownership of every file
 
