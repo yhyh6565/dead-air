@@ -5,6 +5,9 @@ import { SHELL } from '../shell/labels';
 
 export const SOUND_CHOICE_KEY = 'deadair.sound';
 
+/** The judge path (?press=1) goes straight to a ready desk: no sheet. Sound stays one press away in the menu bar. */
+const judgePath = () => typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('press') === '1';
+
 const read = (): string | null => {
   try {
     return localStorage.getItem(SOUND_CHOICE_KEY);
@@ -16,7 +19,7 @@ const read = (): string | null => {
 /** A sheet under the menu bar, shown once the first time the desk opens (Act 1). The click is the gesture that lets audio start. */
 export function SoundPrompt() {
   const act = useGame((g) => g.act);
-  const [asked, setAsked] = useState(() => read() !== null);
+  const [asked, setAsked] = useState(() => judgePath() || read() !== null);
   if (asked || act !== 1) return null;
   const choose = (on: boolean) => {
     try {
