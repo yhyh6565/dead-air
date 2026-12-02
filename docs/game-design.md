@@ -78,6 +78,8 @@ The fall plays a 650 ms break (red bands, shake, colour tear). Reduced motion: t
 After the player's first rejection, one letter arrives: "Thank you for reading me." (Being read by the desk is the contact.)
 
 ## Handoff doc (the rulebook) -- "Night desk handoff, from R. (ND-06)"
+How it arrives: the first chat message, from "R. (deactivated)" at 04:44, is a file `handoff-notes.txt`. It downloads once and opens in a Notes window. Each reopen loses one rule (R7, then R4); after the third close the message is deleted. Read it well the first time.
+
 Normal part: shift 01:00-04:44. Approve sends a letter to the slot; Reject archives it. Vic needs a letter in the slot when the bar runs out. If it's empty, he picks one himself. He never picks a good one. Dana produces, Theo is engineering. The desk mic is always on (Theo can't fix it).
 
 "Stuff the manual doesn't cover":

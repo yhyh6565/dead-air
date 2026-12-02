@@ -25,10 +25,9 @@ describe('a11y: desk', () => {
     expect(screen.getByRole('heading', { level: 1 })).toBeTruthy();
   });
 
-  it('names the tab buttons and returns focus from Handoff on Escape', () => {
+  it('names the Staff tab and returns focus to it on Escape', () => {
     render(<Desk />);
-    const tab = screen.getByRole('button', { name: 'Handoff' });
-    expect(screen.getByRole('button', { name: 'Staff' })).toBeTruthy();
+    const tab = screen.getByRole('button', { name: 'Staff' });
     fireEvent.click(tab);
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(document.activeElement).toBe(tab);
@@ -36,7 +35,7 @@ describe('a11y: desk', () => {
 
   it('keeps what lies under an open panel out of the tab order', () => {
     const { container } = render(<Desk />);
-    fireEvent.click(screen.getByRole('button', { name: 'Handoff' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Staff' }));
     expect(container.querySelector('.desk-centre__main')?.hasAttribute('inert')).toBe(true);
   });
 
