@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useGame } from '../state/store';
 import { audio } from '../audio/engine';
-import { LABELS } from './labels';
+import { SHELL } from '../shell/labels';
 
 export const SOUND_CHOICE_KEY = 'deadair.sound';
 
@@ -13,7 +13,7 @@ const read = (): string | null => {
   }
 };
 
-/** Shown once, the first time the desk opens (Act 1). The click is the gesture that lets audio start. */
+/** A sheet under the menu bar, shown once the first time the desk opens (Act 1). The click is the gesture that lets audio start. */
 export function SoundPrompt() {
   const act = useGame((g) => g.act);
   const [asked, setAsked] = useState(() => read() !== null);
@@ -28,11 +28,11 @@ export function SoundPrompt() {
     setAsked(true);
   };
   return (
-    <section className="sound-prompt" role="group" aria-label={LABELS.soundPrompt}>
-      <p>{LABELS.soundPrompt}</p>
-      <div className="sound-prompt__buttons">
-        <button type="button" className="desk-btn" onClick={() => choose(true)}>{LABELS.soundOn}</button>
-        <button type="button" className="desk-btn" onClick={() => choose(false)}>{LABELS.soundQuiet}</button>
+    <section className="sheet" role="group" aria-label={SHELL.soundPrompt}>
+      <p>{SHELL.soundPrompt}</p>
+      <div className="sheet__buttons">
+        <button type="button" className="sheet__btn" onClick={() => choose(true)}>{SHELL.soundOn}</button>
+        <button type="button" className="sheet__btn" onClick={() => choose(false)}>{SHELL.soundQuiet}</button>
       </div>
     </section>
   );

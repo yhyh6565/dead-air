@@ -17,17 +17,15 @@ const style: React.CSSProperties = {
   cursor: 'pointer',
 };
 
-const inlineStyle: React.CSSProperties = { ...style, position: 'static', zIndex: 'auto' as unknown as number };
-
-/** Small fixed button on every screen. Off by default; the first press creates the AudioContext. */
+/** Small fixed button, or (inline) the speaker button in the menu bar. Off by default; the first press creates the AudioContext. */
 export function SoundToggle({ engine = audio, inline = false }: { engine?: AudioEngine; inline?: boolean }) {
   const [on, setOn] = useState(engine.isEnabled());
   useEffect(() => engine.onEnabledChange(() => setOn(engine.isEnabled())), [engine]);
   const onDesk = useGame((g) => g.phase === 'desk');
-  // On the desk the toggle lives in the top bar (inline); elsewhere it stays in the corner.
+  // On the desktop the toggle lives in the menu bar (inline); the corner button is for screens without one.
   if (onDesk && !inline) return null;
   return (
-    <button type="button" aria-pressed={on} style={inline ? inlineStyle : style} onClick={() => engine.setEnabled(!engine.isEnabled())}>
+    <button type="button" aria-pressed={on} className={inline ? 'menubar__sound' : undefined} style={inline ? undefined : style} onClick={() => engine.setEnabled(!engine.isEnabled())}>
       {on ? 'Sound: on' : 'Sound: off'}
     </button>
   );
