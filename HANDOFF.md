@@ -1,13 +1,13 @@
 # HANDOFF -- Dead Air
 
-Last session: 2026-12-01
+Last session: 2026-12-02
 Deadline: 2026-12-04 14:00 PT = 2026-12-05 07:00 KST. Target submit: 2026-12-04 20:00 KST.
 
 ## Where things are
-- Live: https://yhyh6565.github.io/dead-air/ (judge path `?press=1`; test jumps `?act=N&exposure=N`)
-- Repo: https://github.com/yhyh6565/dead-air (public, MIT, `.kiro/` committed). `main` is the default branch; every push to `main` deploys; every PR runs CI (Node 24).
-- Last merged: PR #12 (v6 horror). `npm test` 201/201, `tsc --noEmit` clean, build ok.
-- Design source of truth: `docs/game-design.md`, plus `docs/design-v6-horror.md` for the three v6 mechanics. Plan: `docs/plan.md`. Build notes for the write-up: `docs/kiro-notes.md`. Reviews: `docs/reviews/`.
+- Live: https://yhyh6565.github.io/dead-air/ (judge path `?press=1`; test jumps `?act=N&exposure=N`). The live build is the pre-desktop game until the v7 PR merges.
+- Repo: https://github.com/yhyh6565/dead-air (public, MIT, `.kiro/` committed). `main` is the default branch; every push to `main` deploys; every PR runs CI (Node 24). `npm test` 207 pass on main.
+- v7 design (docs only, PR from branch `docs/v7-desktop`): `docs/game-design.md` (the game), `docs/design-v7-desktop.md` (technical design, questions for the user, work split, `.kiro` files to rewrite), `docs/plan.md` (tasks T00 to S04). Build notes for the write-up: `docs/kiro-notes.md`. Mechanic details: `docs/design-v6-horror.md` (contamination, flood, echo). Reviews: `docs/reviews/`.
+- v7 in one line: the whole game runs on one fictional station workstation (menu bar, Dock, six app windows, banners), era decay ages the whole desktop, and the six former night-desk workers each left a note that arrives as the shift goes on.
 
 ## Done
 - Days 1-4 of `docs/plan.md` (T01-T26), review 1 and review 2 fixes.
@@ -17,26 +17,27 @@ Deadline: 2026-12-04 14:00 PT = 2026-12-05 07:00 KST. Target submit: 2026-12-04 
 - PR #12 review (`docs/reviews/pr12-review.md`): blocker B1 and should-fix 1-2 fixed in PR #12; should-fix 4 (burst lines that explained the horror) fixed in the docs/v6-handoff PR.
 
 ## Not done (in order)
-1. **Check by ear (user):** sound toggle in the desk top bar. Listen to the stings (dead air, wrong letter aired, 4B letter, loud spell), the M3 echo and the Act 4 voice. Tune `STING_*` in `src/data/timings.ts` if needed.
-2. **Demo video script** (< 3 min, no copyrighted audio) from the shot list in `docs/kiro-notes.md`; the user records it.
-3. **Devpost write-up** from `docs/kiro-notes.md`: specs vs vibe coding, steering, hooks, MCP, property tests, custom agents, powers (little use), IDE vs CLI.
-4. **Final check** of the live URL and `?press=1` in a private window, then the user submits.
-5. Optional, cut first: first-flood hint line (review S3), waveform display, Vic DMs, ND-07 retry comment, `docs/design-v6-horror.md` function signatures (review nit).
+1. **User answers the five questions** at the top of `docs/design-v7-desktop.md` (name of the system, scope, bar pause, 04:45 clock, ND-07 note). Recommended: A, A, A, A, A.
+2. **Parent writes the contract commit (T00)**, then three agents build in separate worktrees (A shell, B apps, C state and content). Merge order C, A, B. Go or no-go at 12:00 on 12/3. Freeze 18:00 on 12/3.
+3. **Rewrite `.kiro/steering/*` and `.kiro/specs/*`** during implementation (list in `docs/design-v7-desktop.md` section 13).
+4. **Check by ear (user):** sound toggle in the menu bar; stings, the echo and the Act 4 voice. Tune `STING_*` in `src/data/timings.ts` if needed.
+5. **Demo video** under 3 minutes from `docs/game-design.md` section 17; the user records it.
+6. **Devpost text** from `docs/kiro-notes.md`.
+7. **Final check** of the live URL and `?press=1` in a private window (Desk and Chat open, nothing else), then the user submits by 20:00 KST on 12/4.
 
-Only bug fixes from here. Nothing else is unfrozen.
+If the go or no-go says no-go, the live build already submits as it is (offer email first).
 
 ## Decisions to keep (do not reopen)
-- Senders write the letters; Vic only reads. Fourth wall closed (copy.md). Burst lines state wrong facts, never who did it or why.
-- Failure is real (Missing); retry = next desk code, same act.
-- Persona from HR portal; name default "Jamie", cat "Miso".
-- R8 "Don't approve it." R9 "Sign out before 04:45." Tagline "On air since 1974."
-- Listener count kept. Acts 2/3 = 230 s / 190 s (balance sim). Duplicate letter at 03:50.
-- Vic asks the name in chat (rule 6 reveal). Contamination hits Dana and Theo only, never Vic.
-- Sound: one-time card at sign-in, not plain off-by-default.
-- First screen is the offer email (2026-12-02, `src/data/offer.ts`): it says who you are tonight and sends you to the staff portal. The station site stays one link away.
-- Hidden lines have no cue; a small spotlight at the cursor shows them (2026-12-02).
-- R.'s handoff notes come as a chat file from "R. (deactivated)" (2026-12-02). Download once, opens in Notes; each reopen loses a rule (R7, then R4); deleted after the third close. No Handoff tab.
-- Era decay (2026-12-01): each exposure moves the desk one era back (2026 -> 1998 -> 1986 -> 1974) and it stays. Exposure is now visible through the desk's look, on purpose. `docs/game-design.md` "Pressure 2".
+- One fictional desktop runs the whole game. Own name ("Night Signal Workstation" unless the user picks another), own icons (CSS and SVG), system fonts, no Apple assets or the name macOS, no red, yellow and green window buttons.
+- Apps are windows, one each: Mail, Browser (with address bar), Desk, Chat, Notes, Files (Downloads and Trash). Fixed layouts, no dragging.
+- All six desktop items stay: menu bar (ON AIR, mic meter, listener count, clock), Dock with badges, window frames, era decay of the whole desktop (2026, 1998, 1986, 1974; never forward in a shift; 650 ms break; none under reduced motion), notifications, and a menu clock that disagrees with the shift clock.
+- R.'s handoff notes: chat file from "R. (deactivated)" at 04:44; 0.9 s download; each reopen loses one rule (R7, then R4); after the third close "This message was deleted." and the file sits in the Trash, empty and not recoverable. R8 and R9 are never lost.
+- No Staff tab. The roster (ND-01 to ND-06, all Missing, logs of actions and times only) is the Team page in the Browser. Each former worker left a note for the next desk; notes arrive by trigger in Chat, Mail, Downloads and Trash. No former worker writes an inbox letter.
+- Senders write the letters; Vic only reads. Fourth wall closed (`.kiro/steering/copy.md`): in-world text never says player, level, game, retry, click, save, exposure, quota, segment, act. No exclamation marks. Never explain the horror.
+- Failure is real (Missing); retry = next desk code, same act, same desktop. Persona Jamie, 212 Hale St Apt 4B, cat Miso. R8 "If a letter comes from your address, it isn't from you. Don't approve it." R9 "Sign out before 04:45." Tagline "On air since 1974."
+- Acts 2 and 3 are 230 s and 190 s. Duplicate letter at 03:50. Vic asks the name in chat. Contamination hits Dana and Theo only, never Vic.
+- Hidden lines have no cue; a small spotlight at the cursor shows them. Sound: one-time card at sign-in.
+- First screen is the offer email, now in the Mail app. `?press=1` opens a ready desk with Desk and Chat only.
 
 ## Known limits
 - Balance sim's careful player never gets exposure (it knows each letter's kind); a rule-following browser bot reached Home (exposure 2-4). Tension comes from reading time.
