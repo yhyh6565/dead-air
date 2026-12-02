@@ -70,10 +70,7 @@ export function TeamPage({ ending = false, children }: { ending?: boolean; child
             <td>{ending && initial ? `${initial}.` : ''}</td>
             <td>
               {ending ? (
-                <span className="end-staff__flip">
-                  <span className="end-staff__flip-old" aria-hidden="true">{LABELS.onShift}</span>
-                  <span className="end-staff__flip-new">{status}</span>
-                </span>
+                <span className="end-staff__flip-new">{status}</span>
               ) : (
                 LABELS.onShift
               )}

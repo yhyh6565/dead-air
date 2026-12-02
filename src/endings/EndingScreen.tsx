@@ -82,10 +82,14 @@ function NextDesk() {
   const deskCode = useGame((g) => g.deskCode);
   const persona = useGame((g) => g.persona);
   const retry = useGame((g) => g.retry);
+  const ref = useRef<HTMLButtonElement>(null);
+  useEffect(() => { ref.current?.focus(); }, []); // it appears after the letter and the pause: focus lands on it
   return (
-    <button type="button" className="pub-btn" onClick={retry}>
-      {fill(ENDINGS.missing.continueLabel.replaceAll('{desk}', `ND-0${deskCode + 1}`), persona)}
-    </button>
+    <div className="end-footer">
+      <button ref={ref} type="button" className="pub-btn" onClick={retry}>
+        {fill(ENDINGS.missing.continueLabel.replaceAll('{desk}', `ND-0${deskCode + 1}`), persona)}
+      </button>
+    </div>
   );
 }
 

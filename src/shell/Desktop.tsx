@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { useGame } from '../state/store';
 import { useDesktop } from '../state/desktop';
 import { startTicker } from '../state/ticker';
@@ -42,6 +42,20 @@ function useSceneBFocus() {
   }, [there]);
 }
 
+/** On entering the desk the Desk window takes keyboard focus once, if nothing else has it. Later focus is never taken. */
+function useFocusDeskOnce() {
+  const onDesk = useGame((g) => g.phase === 'desk');
+  const there = useDesktop((d) => d.open.includes('desk'));
+  const done = useRef(false);
+  useEffect(() => {
+    if (!onDesk) { done.current = false; return; }
+    if (!there || done.current) return;
+    done.current = true;
+    const a = document.activeElement;
+    if (!a || a === document.body) document.querySelector<HTMLElement>('[data-window="desk"]')?.focus();
+  }, [onDesk, there]);
+}
+
 /** The root: era tokens, the one clock loop, the mic, and the fixed layers. Windows come in as children. */
 export function Desktop({ children }: { children?: ReactNode }) {
   const era = useGame((g) => eraFor(g.exposure));
@@ -51,6 +65,7 @@ export function Desktop({ children }: { children?: ReactNode }) {
   useNoise();
   useOpenForPhase();
   useSceneBFocus();
+  useFocusDeskOnce();
 
   const skip = (e: React.MouseEvent) => {
     e.preventDefault();

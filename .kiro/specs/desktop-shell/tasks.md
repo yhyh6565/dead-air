@@ -13,3 +13,4 @@
 - [x] 12. Motion that decays with the era: window open and close (closing state), focus, Dock press with the every-5th ignored press in era 3, Browser page change; reduced motion turns all of it off. Test: `tests/shell/motion.test.tsx`.
 - [x] 13. Scene B: a second Browser opens once per shift when exposure rises to 3 during play; read-only confirmed details ending "Last confirmed 04:45."; two Dock dots. Test: `tests/shell/sceneB.test.tsx`.
 - [x] 11. Directory banner when Dana or Theo is deactivated (R28): the bridge pushes it once per colleague when the burst has ended (`burstGone`). Test: `tests/shell/v7fixes.test.tsx`.
+- [x] 14. QA fixes: scene B out of the letter's way; Missing ending button pinned and focused; focus after Approve and Reject; Desk focus on `?press=1`; menu bar quiet at an ending; one Team status. Test: `tests/shell/qafixes.test.tsx`.

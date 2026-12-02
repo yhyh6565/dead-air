@@ -19,6 +19,19 @@ function useAfter(ms: number): boolean {
 
 const WINDOW_DELAY_MS = 3000;
 
+/**
+ * Approve and Reject remove the card that had focus. Once React has drawn the result, if focus fell to the page,
+ * move it to the next inbox row, or to the letter view when the inbox is empty. A refused action leaves focus alone.
+ */
+function settleFocus(from: HTMLElement | null) {
+  const win = from?.closest<HTMLElement>('[data-window]') ?? document;
+  window.setTimeout(() => {
+    const a = document.activeElement;
+    if (a && a !== document.body && a.isConnected) return;
+    (win.querySelector<HTMLElement>('.desk-row') ?? win.querySelector<HTMLElement>('.desk-letter'))?.focus();
+  }, 0);
+}
+
 /** Rejecting the 4B letter removes the button that had focus: put focus on Sign out. */
 function SignOutOnly({ onClick }: { onClick: () => void }) {
   const ref = useRef<HTMLButtonElement>(null);
@@ -43,12 +56,14 @@ export function LetterView() {
   const showWindow = useAfter(WINDOW_DELAY_MS);
 
   /** v6 M2: approving a letter whose hidden line was never read floods the desk with that line. */
-  const onApprove = (id: string) => {
+  const onApprove = (id: string, from: HTMLElement | null) => {
     const g = useGame.getState();
     const raw = floodText(getLetter(id), g.revealed, g.floodCount);
     const snap = raw === null ? null : captureDesk(); // before Approve changes the desk
     const first = g.floodCount === 0;
-    if (!approve(id) || raw === null || !snap) return;
+    const ok = approve(id);
+    settleFocus(from);
+    if (!ok || raw === null || !snap) return;
     useGame.getState().beginFlood();
     playFlood(snap, fill(raw, persona), { first, onDone: () => useGame.getState().endFlood() });
   };
@@ -59,7 +74,7 @@ export function LetterView() {
   const letter = act === 4 ? FINAL_LETTER : selected ? getLetter(selected) : undefined;
   if (!letter) {
     return (
-      <section className="desk-letter" data-empty="true">
+      <section className="desk-letter" data-empty="true" tabIndex={-1}>
         <p className="desk-muted">{LABELS.noLetter}</p>
       </section>
     );
@@ -90,8 +105,8 @@ export function LetterView() {
         })}
       </div>
       <div className="desk-letter__actions">
-        <button type="button" className="desk-btn" onClick={() => reject(letter.id)}>{LABELS.reject}</button>
-        <button type="button" className="desk-btn desk-btn--primary" onClick={() => onApprove(letter.id)}>{LABELS.approve}</button>
+        <button type="button" className="desk-btn" onClick={(e) => { const from = e.currentTarget; reject(letter.id); settleFocus(from); }}>{LABELS.reject}</button>
+        <button type="button" className="desk-btn desk-btn--primary" onClick={(e) => onApprove(letter.id, e.currentTarget)}>{LABELS.approve}</button>
       </div>
     </section>
   );

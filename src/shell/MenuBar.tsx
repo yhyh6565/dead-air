@@ -20,7 +20,8 @@ function Logo() {
 /** Workstation clock. Before sign-in it is the prelude clock; after, it follows menuClockMin. */
 function MenuClock() {
   const onDesk = useGame((g) => g.phase === 'desk' || g.phase === 'ending');
-  const shifted = useGame((g) => formatClock(menuClockMin(g.clock, g.exposure)));
+  // After the last choice the clock reads the time the shift ended, 04:45, in every ending.
+  const shifted = useGame((g) => formatClock(g.phase === 'ending' ? 225 : menuClockMin(g.clock, g.exposure)));
   const start = useRef(performance.now());
   const [prelude, setPrelude] = useState(() => preludeClock(0));
   useEffect(() => {
@@ -40,9 +41,11 @@ function MenuClock() {
 export function MenuBar() {
   const phase = useGame((g) => g.phase);
   const onDesk = phase === 'desk' || phase === 'ending';
-  const onAir = useGame((g) => g.act >= 2);
+  const ended = phase === 'ending';
+  // The desk is off air at an ending: ON AIR unlit, no listener count, no mic meter.
+  const onAir = useGame((g) => g.phase === 'desk' && g.act >= 2);
   const deskCode = useGame((g) => g.deskCode);
-  const count = useGame((g) => (g.act >= 2 ? listeners(g.clock, g.exposure) : null));
+  const count = useGame((g) => (g.phase === 'desk' && g.act >= 2 ? listeners(g.clock, g.exposure) : null));
   const app = useDesktop((d) => {
     const top = [...d.z].reverse().find((id) => d.open.includes(id));
     return top ? APP_NAME[top] : SHELL.desktop;
@@ -58,12 +61,12 @@ export function MenuBar() {
       <span className="menubar__spacer" />
       {onDesk && (
         <>
-          <span className="vu" data-testid="vu">
+          {!ended && <span className="vu" data-testid="vu">
             <span className="vu-label">{SHELL.mic}</span>
             <span className="vu__segs" aria-hidden="true">
               {VU_SEGMENTS.map((i) => <span key={i} className="vu__seg" style={{ '--i': i } as React.CSSProperties} />)}
             </span>
-          </span>
+          </span>}
           <span className="menubar__onair" data-lit={onAir ? 'true' : 'false'}>
             {SHELL.onAir}<span className="sr-only">: {onAir ? SHELL.live : SHELL.off}</span>
           </span>

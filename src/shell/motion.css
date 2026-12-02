@@ -58,7 +58,6 @@
 /* ---------- Browser page change ---------- */
 /* Era 0: a thin loading bar under the address bar. Era 1: a wait cursor, the page is there at once.
    Era 2: the page prints line by line. Era 3: the page is half broken for a moment. */
-.browser { position: relative; }
 .desktop[data-era="0"] .browser[data-changing="true"] .browser__bar::after {
   content: ''; position: absolute; left: 0; right: 0; top: calc(var(--space-2) * 2 + 1.6rem); height: 2px;
   background: var(--color-accent-focus); transform-origin: left; animation: mo-load 400ms var(--ease) 1 both;
