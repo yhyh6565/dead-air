@@ -11,20 +11,20 @@ export const WINDOW_IDS: readonly WindowId[] = ['desk', 'chat', 'notes', 'mail',
 
 export const LAYOUT: Record<'pre' | 'shift', Record<WindowId, Rect>> = {
   pre: {
-    mail: { x: 22, y: 8, w: 56, h: 64 },
-    browser: { x: 10, y: 6, w: 80, h: 74 },
-    desk: { x: 5, y: 6, w: 58, h: 66 },
-    chat: { x: 66, y: 6, w: 28, h: 30 },
-    notes: { x: 64, y: 38, w: 30, h: 44 },
-    files: { x: 60, y: 44, w: 34, h: 36 },
+    mail: { x: 20, y: 5, w: 60, h: 84 },
+    browser: { x: 8, y: 4, w: 84, h: 88 },
+    desk: { x: 3, y: 4, w: 61, h: 88 },
+    chat: { x: 66, y: 4, w: 31, h: 44 },
+    notes: { x: 64, y: 50, w: 33, h: 42 },
+    files: { x: 58, y: 46, w: 38, h: 44 },
   },
   shift: {
-    desk: { x: 5, y: 6, w: 58, h: 66 },
-    chat: { x: 66, y: 6, w: 28, h: 30 },
-    notes: { x: 64, y: 38, w: 30, h: 44 },
-    mail: { x: 60, y: 48, w: 34, h: 34 },
-    files: { x: 60, y: 44, w: 34, h: 36 },
-    browser: { x: 10, y: 6, w: 80, h: 74 },
+    desk: { x: 3, y: 4, w: 61, h: 88 },
+    chat: { x: 66, y: 4, w: 31, h: 44 },
+    notes: { x: 64, y: 50, w: 33, h: 42 },
+    mail: { x: 58, y: 40, w: 38, h: 50 },
+    files: { x: 58, y: 46, w: 38, h: 44 },
+    browser: { x: 8, y: 4, w: 84, h: 88 },
   },
 };
 

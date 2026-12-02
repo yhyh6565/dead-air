@@ -64,7 +64,9 @@ export function Chat() {
 
   // Lines keep the order they arrived in, so a burst sits between the lines before and after it.
   const order = useRef<string[]>([]);
-  const keys = key ? key.split('|') : [];
+  // File cards are not in the scripted feed (chatFeed): they join when their note is delivered.
+  const fileKeys = CHAT.filter((l) => l.file && delivered[l.file]).map((l) => l.id);
+  const keys = [...(key ? key.split('|') : []), ...fileKeys];
   const present = new Set(keys);
   order.current = [...order.current.filter((k) => present.has(k)), ...keys.filter((k) => !order.current.includes(k))];
 

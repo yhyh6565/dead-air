@@ -8,9 +8,8 @@ import { useReducedMotion } from '../effects/useReducedMotion';
 /** Drift speed of the on-air feed, px per second. */
 const DRIFT_PX_PER_S = 8;
 const FALLBACK_ROW_PX = 64;
-/** useGame.noteScrollBack() arrives with agent C's store change; until then the call is skipped.
- * shortcut: structural cast, remove it when C's `noteScrollBack` is on GameStore. */
-const noteScrollBack = () => (useGame.getState() as { noteScrollBack?: () => void }).noteScrollBack?.();
+/** Each try to scroll back up the inbox counts toward D.'s note (two tries unlock it). */
+const noteScrollBack = () => useGame.getState().noteScrollBack();
 const UP_KEYS = new Set(['ArrowUp', 'PageUp', 'Home']);
 
 export function Inbox() {
