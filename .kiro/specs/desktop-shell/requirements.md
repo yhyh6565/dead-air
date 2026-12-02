@@ -56,7 +56,7 @@ R32. Blur (`backdrop-filter`) shall be used only on the menu bar and Dock in the
 R33. Text and clocks shall keep at least 4.5:1 contrast in every era, in every window.
 
 ## Sound sheet
-R34. The first time the desk opens in Act 1, a sheet under the menu bar shall offer "Turn sound on" and "Keep it quiet" and shall not be asked again (localStorage `deadair.sound`).
+R34. The first time the desk opens in Act 1, a sheet under the menu bar shall offer "Turn sound on" and "Keep it quiet" and shall not be asked again (localStorage `deadair.sound`). On `?press=1` the sheet shall not show and nothing shall be stored; sound stays in the menu bar.
 
 ## Judge paths
 R35. `?press=1` shall land on Desk and Chat only, Desk in front, the Dock fully lit, with the R. banner after 1.2 s. `?act=N&exposure=N` shall do the same with the era from the exposure; notes already due shall be present with badges and no banner.

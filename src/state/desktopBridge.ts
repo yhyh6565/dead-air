@@ -1,5 +1,7 @@
 // The one file that watches useGame and useDesktop. It reacts to phase, desk code and the shift signals,
 // at most once per animation frame and never while the desk is locked. useGame never imports useDesktop.
+import { burstGone } from './rules';
+import { COLLEAGUE_STAFF } from '../data/contamination';
 import { useGame } from './store';
 import { useDesktop } from './desktop';
 import { notesDue, type NoteSignals } from './notes';
@@ -41,6 +43,8 @@ export function startDesktopBridge(): () => void {
   let prevPhase: Phase = 'public';
   let prevCode = useGame.getState().deskCode;
   let prevEnding = useGame.getState().ending;
+  // Directory banners already shown this shift (a colleague deactivated). Kept across retry.
+  const announced = new Set<string>();
   let frame: unknown = null;
   let nd06Timer: ReturnType<typeof setTimeout> | null = null;
   let endTimer: ReturnType<typeof setTimeout> | null = null;
@@ -98,7 +102,15 @@ export function startDesktopBridge(): () => void {
     }
     if (phase === 'ending' && g.ending !== prevEnding) useDesktop.getState().setPage(pageFor(phase, g.ending));
     prevEnding = g.ending;
-    if (phase === 'desk') deliverDue(false);
+    if (phase === 'desk') {
+      deliverDue(false);
+      if (g.contam.length === 0) announced.clear();
+      for (const c of g.contam) {
+        if (announced.has(c.who) || !burstGone(c.elapsed)) continue;
+        announced.add(c.who);
+        useDesktop.getState().pushBanner({ app: 'Directory', text: `${COLLEAGUE_STAFF[c.who].code} is no longer active.`, target: 'browser', page: 'team' });
+      }
+    }
   };
 
   const schedule = () => {

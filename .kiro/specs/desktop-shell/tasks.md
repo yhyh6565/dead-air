@@ -5,9 +5,9 @@
 - [x] 3. Dock: seven items, dimmed before sign-in, roving tabindex, badges, dots, Trash opens the Trash folder. Test: `tests/shell/dock.test.tsx`.
 - [x] 4. Window frame and layer: fixed layouts, round buttons (Close real, two decoration), raise on press and focus, covered windows inert, Escape, F6, "Not now.", small-screen rule. Test: `tests/shell/windows.test.tsx`, `tests/state/desktop.test.ts`.
 - [x] 5. Banner host: one at a time, 6 s and 10 s, no focus, waits while locked, press behaviour. Test: `tests/shell/banner.test.tsx`.
-- [x] 6. Sound sheet at the first desk sign-in. Test: `tests/audio/audio.test.tsx`.
+- [x] 6. Sound sheet at the first desk sign-in; never on `?press=1` (nothing stored). Test: `tests/audio/audio.test.tsx`, `tests/shell/v7fixes.test.tsx`.
 - [x] 7. Era surfaces for menu bar, Dock (strip, text row, hidden items), wallpaper, frames. Test: `tests/desk/era.test.tsx`, `tests/a11y/a11y.test.tsx` (contrast in every era, axe).
 - [x] 8. Flood clones the desktop root and skips the banner layer; node cap. Test: `tests/effects/flood.test.tsx`, `tests/effects/floodNodes.test.tsx`.
 - [x] 9. Bridge: sign-in opens Desk and Chat, delivers R.'s file once, page from phase, retry and new-shift resets, ending closes windows. Test: `tests/state/desktopBridge.test.ts`.
 - [x] 10. Judge paths `?press=1`, `?act=N&exposure=N`. Test: `tests/shell/judge.test.tsx`, `tests/state/url.test.ts`.
-- [ ] 11. Directory banner when Dana or Theo is deactivated (R28). Not built: `store.ts` and the bridge never push a Directory banner. Test: deactivate Dana, one banner "PR-02 is no longer active." that opens the Team page.
+- [x] 11. Directory banner when Dana or Theo is deactivated (R28): the bridge pushes it once per colleague when the burst has ended (`burstGone`). Test: `tests/shell/v7fixes.test.tsx`.
