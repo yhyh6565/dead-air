@@ -1,7 +1,7 @@
 # Dead Air -- game design (v7)
 
 Source of truth for what the game is. Technical design: `docs/design-v7-desktop.md`. Build plan: `docs/plan.md`.
-Kiroween 2026, Devpost Costume Contest. English UI. Browser only. About 11 minutes.
+Kiroween 2026, Devpost Costume Contest. English UI. Browser only. About 12 minutes (11 to 14 depending on how long you read).
 
 ## 1. Premise
 
@@ -28,7 +28,7 @@ Nothing in the world knows it is a game. See section 14 for the word rules.
 
 ## 3. The desktop
 
-The whole game happens on one computer: the night-desk workstation of Night Signal FM. Its system is called Night Signal Workstation (menu title "Workstation"). It has its own logo (a ring with a red dot), its own icons (drawn in CSS and inline SVG) and system fonts only. It borrows general desktop habits: a menu bar with a clock, a Dock of apps along the bottom, windows with a title bar and three round buttons, notification banners. Nothing is copied from any real operating system.
+The whole game happens on one computer: the night-desk workstation of Night Signal FM. Its system is called Night Signal Workstation (menu title "Night Signal"). It has its own logo (a ring with a red dot), its own icons (drawn in CSS and inline SVG) and system fonts only. It borrows general desktop habits: a menu bar with a clock, a Dock of apps along the bottom, windows with a title bar and three round buttons, notification banners. Nothing is copied from any real operating system.
 
 ### 3.1 Screen layout (reference 1440 x 900)
 
@@ -48,75 +48,83 @@ The whole game happens on one computer: the night-desk workstation of Night Sign
 ```
 
 - Windows are fixed. They do not drag or resize. Clicking a window, or its Dock icon, brings it forward.
-- During the shift the Desk window sits on the left. Chat, Notes, Mail and Files open stacked in the right column, so reading a note never covers the Desk. Only the Browser is large and covers the Desk. Reading costs attention, not space.
-- Below 900 px wide the Desk window fills the screen, the Dock is hidden, and a "best on desktop" note shows. Nothing breaks.
+- During the shift the Desk window sits on the left (58 by 66 percent of the stage). Chat (30 percent high) and Notes (44 percent high) stack in the right column, so reading a note never covers the Desk. Mail and Files open over the lower right and may overlap Notes. Only the Browser is large and covers the Desk. Reading costs attention, not space.
+- A window that has keyboard focus comes to the front. A window completely covered by another cannot take focus.
+- Below 1100 px wide the Desk window fills the screen, the Dock is hidden, and a "best on desktop" note shows. Nothing breaks.
 
 ### 3.2 Menu bar
 
 | Item | Shows |
 |---|---|
-| Left | Ring logo, name of the focused app (bold), then File, View, Help as plain labels (not interactive) |
+| Left | Ring logo, the name "Night Signal" and the focused app (bold), then File, View, Help as plain labels (not interactive) |
 | Mic | The desk-mic meter (12 segments, green, amber, red). It is the "microphone in use" mark of this computer. Always visible from sign-in |
 | ON AIR | A light and the words ON AIR. Off until 02:00. Lit during Acts 2 and 3 |
 | Listening | The live listener count. Shown from 02:00 |
 | Sound | The sound toggle (a small speaker button) |
 | Desk code | ND-07 (next code after each Missing) |
-| Clock | Weekday and time, for example "Thu 02:00". This is the workstation clock. It is not the shift clock (section 9) |
+| Clock | Weekday and time, for example "Thu 02:00". This is the workstation clock. It is not the shift clock (section 9.3). The shift clock is always shown in the Desk window header as "Shift 02:14" |
 
 ### 3.3 Dock
 
 Seven items, always in this order: Mail, Browser, Desk, Chat, Notes, a divider, Files (opens Downloads), Trash. Open apps have a dot. Badges show unread: Mail (unread mail), Chat (unread messages), Files (files that arrived and have not been opened). Trash shows full or empty. Mouse and keyboard order never change, in any era.
 
+Before sign-in (Mail, Browser only): Desk, Chat, Notes, Files and Trash are shown dimmed, with no dot or badge, and do not open (`aria-disabled`). After sign-in they all open. Files and Trash stay visible in every era.
+
 ### 3.4 Windows
 
-Title bar with the app name and file or page name. Three round buttons at the left, all plain grey in the first era. Only Close works. The other two are decoration.
+Title bar with the app name and file or page name. Three round buttons at the left, all plain grey in the first era. Only Close is a button. The other two are decoration (`span aria-hidden`, not focusable).
 
 | Window | Closes | Notes |
 |---|---|---|
 | Desk | Never. Close answers "Not now." | The shift software. It is the only window that must stay |
-| Chat | Yes, until the desktop reaches its third era. After that, "Not now." | Closing hides it. New messages light the Dock badge |
-| Mail, Browser, Files | Yes | The Browser remembers its last page |
-| Notes | Yes | Closing R.'s file counts toward its deletion (section 7) |
+| Chat | Yes, until the desktop falls to 1986. From 1986 on, "Not now." | Closing hides it. New messages light the Dock badge |
+| Mail, Browser, Files | Yes | During the shift the Browser opens on the station site home page and the Mail window shows the offer email with "Open the staff portal" as plain text (not a link) |
+| Notes | Yes | Shows one file or "No file." Closing the window while R.'s file is on screen counts toward its deletion (section 7). Nothing else does |
 
 ### 3.5 Notifications
 
 A banner in the top-right corner: app name, sender, one line. It shows for 6 seconds, or until pressed. Pressing it brings that app forward. It never takes keyboard focus. At most one banner at a time; the next waits. During a screen flood banners wait until the flood ends. Banners are announced to screen readers politely.
 
+Chat messages do not produce banners; they only light the Chat badge. The one exception is R.'s file at sign-in. Banners for notes and for file moves are shown only in Acts 1 and 2. From 03:00 on the same arrivals give a badge only. The Directory banner (a colleague deactivated) is always shown.
+
 ### 3.6 Apps
 
 | App | Window | What it is for | Content |
 |---|---|---|---|
-| Mail | Mail | The offer email on the first screen. Later, one note from M. (section 8) | Offer email; one mail from M. (deactivated) |
+| Mail | Mail | The offer email on the first screen. Later, one note from M. (section 8) | Offer email; one mail from M. (deactivated). During the shift the "Open the staff portal" line is plain text |
 | Browser | Browser, with an address bar (read-only text) | Station site, staff portal, desk sign-in, the Team page | `nightsignal.fm` (Home, Archive, Send a letter), `staff.nightsignal.fm` (HR portal, Team), `desk.nightsignal.fm/sign-in` |
 | Desk | Desk | The job: inbox, letter, Next-on-air slot, shift clock | Section 5 |
 | Chat | Chat, #night-desk | Dana, Theo, Vic, and messages from deactivated users | Section 6 |
-| Notes | Notes | Reads a text file. One file at a time | R.'s handoff notes, predecessor notes |
+| Notes | Notes | Reads one text file. Opened only from Chat, Files or a banner; there is no list inside it. With nothing open it reads "No file." | R.'s handoff notes, predecessor notes |
 | Files | Files, with Downloads and Trash | Files that arrived and files that were deleted | Section 8 |
 
-The Team page (HR portal) is the roster: ND-01 to ND-06, status Missing, each with a last-shift log of times and actions only. Dana (PR-02) and Theo (EN-01) are added once they are deactivated. ND-07 shows "On shift", and "Missing" at the end. The Team link appears in the HR portal once your details are confirmed, and the Browser keeps it open to reach later in the shift. There is no Staff tab on the Desk.
+The Team page (HR portal) is the roster: ND-01 to ND-06, status Missing, each with a last-shift log of times and actions only. Dana (PR-02) and Theo (EN-01) are added once they are deactivated. ND-07 shows "On shift", and "Missing" at the end. The Team link appears in the HR portal once your details are confirmed. During the shift the Browser opens on the station home page; the HR portal and Team page are reached from the site menu. There is no Staff tab on the Desk.
 
 ## 4. Flow, minute by minute
 
-Real time. Acts 2 and 3 are fixed at 230 s and 190 s. Act 0 and Act 1 run at the reader's pace; the times below are what a first-time reader takes. A fast reader finishes in about 10 minutes, a slow one in 12.
+Real time, computed from `ACTS` in `src/data/timings.ts`: Act 2 runs 230 s for 60 shift minutes (3.83 s per minute), Act 3 runs 190 s for 90 shift minutes (2.11 s per minute), Act 4 runs 60 s. Act 0 and Act 1 run at the reader's pace; the times below are what a first-time reader takes. Fast readers finish in about 11 minutes, slow ones in 14.
 
 | Time | Shift clock | Screen | What happens |
 |---|---|---|---|
-| 0:00 | none (workstation clock 00:52) | Desktop, wallpaper, Dock with Mail badge 1. One window open: Mail with the offer email | First frame. Menu bar: logo, clock, nothing else. The email says who you are tonight, your desk code, "Open the staff portal" and, smaller, "Visit the station site first" |
+| 0:00 | none (workstation clock 00:52) | Desktop, wallpaper, Dock with Mail badge 1, Desk, Chat, Notes, Files and Trash dimmed. One window open: Mail with the offer email | First frame. Menu bar: logo, "Night Signal", clock, nothing else. The email says who you are tonight, your desk code, "Open the staff portal" and, smaller, "Visit the station site first" |
 | 0:15 | none | Browser opens (Mail stays behind) | The station site: Home, Archive transcripts that end oddly, Send a letter. Optional |
 | 0:30 | none | Browser: staff portal | Confirm your details, one press per field: name (typed), address, commute, cat (name typed), coat, spare key, emergency contact, start. The Team link appears |
 | 1:15 | none | Browser: desk sign-in | Type the desk code. A sound card appears: "This shift is easier with headphones." Turn sound on, or Keep it quiet (asked once) |
-| 1:20 | 01:00 | Browser closes. Desk and Chat open | Menu clock changes to the shift time. Dock dots under Desk and Chat. Dana says hello |
+| 1:20 | 01:00 | Browser and Mail close. Desk and Chat open | Menu clock changes to the shift time. The dimmed Dock items light up. Dock dots under Desk and Chat. Dana says hello |
 | 1:22 | 01:00 | Banner: Chat, R. (deactivated), handoff-notes.txt, 1 file | The first message in Chat, time 04:44. Dock badge on Chat |
 | 1:30 to 4:00 | 01:00 to 02:00 | Act 1, off air | Press the file: a 0.9 s download, then it opens in Notes. Read it. Five letters at your own pace; the clock moves one step per finished letter. The slot is shown grey with no bar. Dana: "Keep that filled when we go live." Theo and Vic say hello. Teaches hover reading and rule R2. No exposure is possible |
 | 4:00 | 02:00 | Act 2, on air | The ON AIR light lights in the menu bar. Chime. The inbox scrolls by itself. The slot bar (25 s) drains. The listener count appears. The mic meter matters now |
-| 4:00 to 7:50 | 02:00 to 03:00 | Act 2 | About 18 letters, about 35% wrong. Ladder letters begin when exposure rises. Notes arrive (section 8): M. at the first dead air or 02:15, K. at the first loud spell or 02:35, J. at the first screen flood, the first wrong letter on air, or 02:50 |
-| 7:50 | 03:00 | Act 3 | Slot bar 20 s. About 22 letters, about 50% wrong. Letters sent 03:00 to 03:33 are not from listeners |
-| 8:30 | 03:10 | Act 3 | S.'s note arrives in Files (or earlier if exposure has risen) |
-| 9:10 | 03:30 | Act 3 | Vic in chat: "Sorry, I never caught it properly. What's your name?" A reply box appears. Not answering costs nothing |
-| 9:20 | 03:50 | Act 3 | The duplicate letter arrives. Its second copy has a different "sent from" |
-| 9:30 | 03:52 | Act 3 | D.'s note appears in the Trash, after a scroll-up attempt or by 03:52 |
-| 10:45 | 04:30 | Act 4 | The inbox, slot and bar stop. One letter, from 4B. Vic: "This one's for you." Dana: "Need one more." R. (deactivated): "If it's read, there are two of you." Two choices: Reject, then Sign out, or Approve |
-| 11:00 to 11:45 | 04:44 | Ending | Section 11 |
+| 4:57 | 02:15 | Act 2 | M.'s mail arrives if it has not already (banner) |
+| 6:14 | 02:35 | Act 2 | K.'s file arrives in Chat if it has not already (banner) |
+| 7:12 | 02:50 | Act 2 | J.'s file arrives in Downloads if it has not already (banner) |
+| 7:42 | 02:58 | Act 2 | S.'s file arrives in Downloads if it has not already (banner) |
+| 7:50 | 03:00 | Act 3 | Slot bar 20 s. About 22 letters, about 50% wrong. Letters sent 03:00 to 03:33 are not from listeners. From here notes and file moves give a badge only |
+| 8:28 | 03:18 | Act 3 | Theo: the broadcast delay is four minutes longer than it was |
+| 8:53 | 03:30 | Act 3 | Vic in chat: "Sorry, I never caught it properly. What's your name?" A reply box appears. Not answering costs nothing |
+| 9:14 | 03:40 | Act 3 | D.'s file reaches the Trash if it has not already (badge only: the Trash icon turns full) |
+| 9:35 | 03:50 | Act 3 | The duplicate letter arrives. Its second copy has a different "sent from" |
+| 11:00 | 04:30 | Act 4 | The inbox, slot and bar stop. One letter, from 4B. Vic: "This one's for you." Dana: "Need one more." R. (deactivated): "If it's read, there are two of you." Two choices: Reject, then Sign out, or Approve |
+| 12:00 to 12:45 | 04:44 | Ending | Section 11 |
 
 If the shift ends in Missing, the next desk code signs in at the start of the same act (section 12).
 
@@ -144,7 +152,7 @@ When the bar runs out Vic reads whatever is in the slot. An empty slot is dead a
 - Between 03:00 and 03:33, at least 1 in 3 letters is a real listener sent outside that window.
 - Exactly one duplicate, at 03:50, outside the window, so R4 alone decides it. No other duplicates.
 - At most 2 wrong letters in a row at the top of the inbox in Acts 2 and 3.
-- No letter in the inbox comes from a former night-desk worker. They speak only in their notes (section 8). The 02:27 letter from Canal Row is an anonymous listener who describes the lamp and ends "I only wanted someone to know it is lit."
+- No letter in the inbox comes from a former night-desk worker. They speak only in their notes (section 8). The 02:27 letter from Canal Row is from "Anonymous". It says "It is the same at the desk, I think. The lamp, the chair, the mic." (this line mentions the desk, so R2 applies), has the hidden line behind "Keep your hands slow.", and ends "I only wanted someone to know it is lit."
 - After your first rejection on air, one letter arrives: "Thank you for reading me."
 
 | Act | Clock | Real | Bar | Letters | Wrong |
@@ -186,8 +194,8 @@ K.'s note also arrives in Chat (section 8). Vic never goes quiet and is never de
 The first message in Chat, from "R. (deactivated)", time 04:44, is `handoff-notes.txt`. A banner announces it at 01:00.
 
 1. First press: the card shows "Downloading..." for 0.9 s. The file lands in Files, Downloads, and opens in Notes.
-2. Every reopen loses one rule from the page. The second open loses R7. The third open loses R4. Opening from the chat card, from Downloads or from the Notes window all count. Opening another file in Notes while R.'s is on screen counts as closing it.
-3. When the window with the third open is closed, the chat message is replaced by "This message was deleted." The file leaves Downloads and lands in Trash. A banner (Trash / "handoff-notes.txt moved to Trash.") shows, and the Dock Trash icon turns full.
+2. Every reopen loses one rule from the page. The second open loses R7. The third open loses R4. Opening from the chat card, from Downloads or from a banner all count, but only when R.'s page is not already on screen (a second press on the card while it is open does nothing). A close is counted only when the Notes window is closed while R.'s page is on screen. While R.'s page is on screen, no other file can open in Notes: the press answers "Not now.", and a banner for another note points to Files instead of Notes.
+3. When the Notes window is closed after the third open, the chat message is replaced by "This message was deleted." The file leaves Downloads and lands in Trash. In Acts 1 and 2 a banner (Trash / "handoff-notes.txt moved to Trash.") shows; later only the Dock Trash icon turns full.
 4. The Trash copy is 0 KB. It opens as an empty page. It cannot be put back. Emptying the Trash does nothing the reader can see. The rules are never recoverable, so R4 and R7 are lost for good.
 5. R8 and R9 are never lost.
 
@@ -216,33 +224,36 @@ Last comment, stamped tonight 01:00: R.: "You're doing fine."
 
 ## 8. Predecessor notes
 
-Every former night-desk worker left a note for the next desk: ND-01 for ND-02, ND-02 for ND-03, and so on. ND-06 is R., and R.'s note is the handoff above. The other five arrive as the shift goes on. They are the only place the former workers speak.
+Every former night-desk worker left a note for the next desk: ND-01 for ND-02, ND-02 for ND-03, and so on. ND-06 is R., and R.'s note is the handoff above. The other five arrive as the shift goes on. They are the only place the former workers speak. After a Missing ending, ND-07 leaves a sixth note for whoever sits down next.
 
 ### One system
 - The Team page (roster) holds the system's side: times and actions, no explanation.
 - The notes hold the person's side: short, plain, written to one person.
 - Each note repeats one fact from its author's log (the time or the number), so the two can be checked against each other.
-- Every log for ND-01 to ND-05 ends with `04:45 File changed.` Every note file reads "Last changed 04:45", the minute that does not exist. R.'s file reads 04:44.
+- Every log for ND-01 to ND-05 ends with `04:45 File changed.` Every note file from ND-01 to ND-05 reads "Last changed 04:45", the minute that does not exist. R.'s file reads 04:44.
 - No letter in the inbox comes from former staff. Warning letters are gone; their job is done here.
+- No note states a rule that R.'s page does not already state, and none tells you what to do at the 4B letter.
 
 ### How a note arrives
-Every arrival has a banner and a badge, so none is silent. Four places are used, so the reader learns to look in each: Chat (file from a deactivated user), Mail, Files (Downloads), Trash. A note needs no action to arrive. It is always readable once it has arrived. A note arrives when its first trigger is met. Every note also has a fixed shift time, so a careful reader who never makes a mistake still gets all of them. A note that arrives stays after a Missing ending.
+A note arrives when any one of its triggers is met. Every note except R.'s and ND-07's also has a fixed shift time, so a careful reader who never makes a mistake still gets all of them. Notes are never required to finish the shift. Reading one while on air costs real time: the bar keeps draining. A note that arrives stays after a Missing ending.
 
-Notes are never required to finish the shift. Reading one while on air costs real time: the bar keeps draining.
+Where each note appears: Chat (file from a deactivated user), Mail, Files (Downloads), Trash. In Acts 1 and 2 an arrival has a banner and a badge. From 03:00 on it has a badge only (Dock badge, and the Trash icon turns full). With `?press=1` or `?act=N` due notes are present with badges and no banner. Because Files and Trash are always in the Dock, every note can be found in every era.
 
-| Author | For | Trigger (any of) | Where it appears | Text (final copy; the line after "hidden:" shows only under the cursor) |
+| Author | For | Trigger (any one) | Where it appears | Text (final copy; the line after "hidden:" shows only under the cursor) |
 |---|---|---|---|---|
 | ND-06 R. | ND-07 (you) | Sign-in | Chat, file `handoff-notes.txt`, time 04:44 | Section 7 |
-| ND-01 M. | ND-02 J. | First dead air, or 02:15 | Mail. From "M. (deactivated)". To ND-02. Subject "For J." Sent 04:45 | "J.," / "The chair is lower than it looks. Sit anyway." / "I did the night the way I was told. At 04:43 the queue was empty and I took that to mean it was over." / "It was only quiet. When it is quiet, sign out." / "Do not wait to be told." (hidden: "I waited. The quiet part is very long.") / "The clock in the corner and the clock on the desk will not always agree. I went by the corner." / "M." |
-| ND-05 K. | ND-06 R. | First loud spell (mic red) or first echo, or 02:35 | Chat, file `handoff-ND-05.txt`, from "K. (deactivated)", time 04:45 | "R.," / "The desk mic is always open. Theo calls it a hum. It is not a hum." / "I was loud at 02:14 and nothing happened, so I was loud again." / "After that I started answering people before they had finished. I never heard the end of a sentence again." / "Let the others finish their sentences." (hidden: "They finish yours.") / "Keep your hands slow." / "K." |
-| ND-02 J. | ND-03 S. | First screen flood, or first wrong letter on air, or 02:50 | Files, Downloads, `handoff-ND-02.txt`, source "This computer" | "S.," / "Some lines in a letter say one thing on the page and another when you stay on them." / "I read one aloud to be sure. I have not stopped reading since." / "Read the whole letter before you let it go. Do not say any of it, not even to check." (hidden: "It was in my mouth before I heard it.") / "If the page fills with one sentence, wait. It puts everything back." / "J." |
-| ND-03 S. | ND-04 D. | First rise in exposure, or 03:10 | Files, Downloads, `handoff-ND-03.txt` | "D.," / "I signed in with my own name. Everyone does the first time. The desk was polite about it." / "Later someone in the chat asked me what I was called. I took it for a kindness." / "Use your code. They only say the names they have been given." / "If you are asked, leave the box empty. It will wait." (hidden: "It said good morning, Sara. I was not on air.") / "S." |
-| ND-04 D. | ND-05 K. | First scroll-up attempt, or 03:52 | Trash, `handoff-ND-04.txt`, "Deleted 04:45". Banner: Trash / "handoff-ND-04.txt moved to Trash." | "K.," / "Do not go back up the list." / "I went up to look at one I had passed. It was open when I got there. It was not the one I had read." / "Mine was number 12." / "When the same letter comes twice, the second is still waiting for someone to finish the first." (hidden: "I finished it for it.") / "D." |
-| ND-07 (you) | ND-08 | Desk code 08 or later (after a Missing ending), at sign-in | Files, Downloads, `handoff-ND-07.txt` | "ND-08," / "I did not get to the end of it." / "Read each letter to the end. Read the one from 4B last, and do not approve it." / "The notes in this folder are right. They were not enough." / "ND-07" |
+| ND-01 M. | ND-02 J. | Exposure 2, or 02:15 | Mail. From "M. (deactivated)". To ND-02. Subject "For J." Sent 04:45 | "J.," / "The chair is lower than it looks. Sit anyway." / "I did the night the way I was told. At 04:43 the queue was empty and I took that to mean it was over." / "It was only quiet. Do not wait to be told." (hidden: "I waited. The quiet part is very long.") / "The clock in the corner and the clock on the desk will not always agree. I went by the corner, and I am not there." / "M." |
+| ND-05 K. | ND-06 R. | First loud spell (mic red), first echo, or 02:35 | Chat, file `handoff-ND-05.txt`, from "K. (deactivated)", time 04:45 | "R.," / "The desk mic is always open. Theo calls it a hum. It is not a hum." / "I was loud at 02:14 and nothing happened, so I was loud again." / "After that I started answering people before they had finished. I never heard the end of a sentence again." / "Let the others finish their sentences." (hidden: "They finish yours.") / "Keep your hands slow." / "K." |
+| ND-02 J. | ND-03 S. | First screen flood, first wrong letter on air, or 02:50 | Files, Downloads, `handoff-ND-02.txt`, source "This computer" | "S.," / "Some lines in a letter say one thing on the page and another when you stay on them." / "I read one aloud to be sure. I have not stopped reading since." / "Read the whole letter before you let it go. Do not say any of it, not even to check." (hidden: "It was in my mouth before I heard it.") / "If the page fills with one sentence, wait. It puts everything back." / "J." |
+| ND-03 S. | ND-04 D. | First rise in exposure, or 02:58 | Files, Downloads, `handoff-ND-03.txt` | "D.," / "I signed in with my own name. Everyone does the first time. The desk was polite about it." / "Later someone in the chat asked me what I was called. I took it for a kindness." / "Use your code. They only say the names they have been given." / "If you are asked, leave the box empty. It will wait." (hidden: "It said good morning, Sara. I was not on air.") / "S." |
+| ND-04 D. | ND-05 K. | Two scroll-up attempts, or 03:40 | Trash, `handoff-ND-04.txt`, "Deleted 04:45". Badge only if it arrives after 03:00 | "K.," / "Do not go back up the list." / "I went up to look at one I had passed. It was open when I got there. It was not the one I had read." / "Mine was number 12." / "When the same letter comes twice, the second is still waiting for someone to finish the first." (hidden: "I finished it for it.") / "D." |
+| ND-07 (you) | The next desk | Desk code 08 or later, at sign-in | Files, Downloads, `handoff-ND-07.txt`. Banner: Files / "handoff-ND-07.txt added." | "To the next desk," / "The lamp is warm when you sit down. It was warm for me too." / "I kept feeling someone behind the chair. I did not turn round, so I cannot say who." (hidden: "I turned round. It was me, reading.") / "The lamp stays on all night. That much is true." / "ND-07" |
 
 Why D.'s note is in the Trash: someone deleted it before it was read. Nothing says who.
 
-Banner copy. A banner has two lines: the app name with the sender, then one line of text. Chat, R. (deactivated): "handoff-notes.txt, 1 file". Chat, K. (deactivated): "handoff-ND-05.txt, 1 file". Mail, M. (deactivated): "For J." Files: "handoff-ND-02.txt added." Files: "handoff-ND-03.txt added." Trash: "handoff-ND-04.txt moved to Trash." Trash: "handoff-notes.txt moved to Trash." (third close). Directory: "PR-02 is no longer active." (Dana) and "EN-01 is no longer active." (Theo). Handoff-ND-07: no banner; the file is simply in Downloads with a Files badge.
+ND-07's note says nothing about rules or the 4B letter. It states one wrong thing and one feeling, like the others. It is addressed to "the next desk" so it reads the same for ND-08, ND-09 and later.
+
+Banner copy. A banner has two lines: the app name with the sender, then one line of text. Chat, R. (deactivated): "handoff-notes.txt, 1 file". Chat, K. (deactivated): "handoff-ND-05.txt, 1 file". Mail, M. (deactivated): "For J." Files: "handoff-ND-02.txt added." Files: "handoff-ND-03.txt added." Files: "handoff-ND-07.txt added." Trash: "handoff-ND-04.txt moved to Trash." Trash: "handoff-notes.txt moved to Trash." (third close). Directory: "PR-02 is no longer active." (Dana) and "EN-01 is no longer active." (Theo).
 
 Files window columns. Downloads: Name, Where from, Added. Trash: Name, Deleted. Empty states: "No files." and "Empty."
 
@@ -270,9 +281,9 @@ Each exposure moves the whole desktop one era back: menu bar, Dock, wallpaper an
 | 0 | 2026 | Frosted white, rounded, weekday in the clock | Floating, rounded, soft icons | Cool blue gradient | Rounded, soft shadow, three grey round buttons |
 | 1 | 1998 | Grey bevelled bar, clock in a sunken box | A flat strip along the bottom, 16-colour glyphs | Flat teal | Square bevels, blue title bar, square buttons |
 | 2 | 1986 | One amber text line, clock in brackets | A text row: `1 Mail  2 Browser  3 Desk ...` | Black, scanlines | Dashed boxes, amber glow, `[x]` |
-| 3-4 | 1974 | Red, letters drop out of labels | Mail, Browser and Files vanish from the Dock: gaps that appear again under the cursor spotlight or keyboard focus | Dark red, the lit window of 4B | Torn bands, crushed headings. Letters and clocks stay readable |
+| 3-4 | 1974 | Red, letters drop out of labels | Mail and Browser vanish from the Dock: gaps that appear again under the cursor spotlight or keyboard focus. Desk, Chat, Notes, Files and Trash stay | Dark red, the lit window of 4B | Torn bands, crushed headings. Letters and clocks stay readable |
 
-From the 1986 era, Close on Chat answers "Not now." as the Desk always does.
+From 1986 on, Close on Chat answers "Not now." as the Desk always does.
 
 ### 9.3 The two clocks
 The menu-bar clock is the workstation clock. The shift clock is in the Desk window header, and it is the only one that decides the ending.
@@ -283,7 +294,7 @@ The menu-bar clock is the workstation clock. The shift clock is in the Desk wind
 | 2 | 7 minutes ahead, never past 04:45 |
 | 3, 4 | Reads 04:45 and stays there |
 
-The shift clock keeps running, and nothing happens at 04:45 on the menu bar. M.'s note says which clock he trusted.
+The shift clock keeps running, and nothing happens at 04:45 on the menu bar. M.'s note arrives when exposure first reaches 2, the moment the two clocks first differ, and says which clock he trusted.
 
 Also: the listener count rises by 1 per exposure.
 
@@ -316,8 +327,8 @@ The shift log ends. The next desk code signs in at the start of the same act, on
 | Path | Result |
 |---|---|
 | none | Offer email in Mail, the full flow |
-| `?press=1` | Skips Act 0. A ready desk: Desk and Chat windows open, Desk focused, Act 1, default persona (Jamie, Miso), menu clock on shift time, the R. banner appears after 1.2 s. No other window is open. No sound card |
-| `?act=N&exposure=N` | Jump for testing, same windows as `?press=1`, era from the exposure. Notes whose time or condition is already met are present silently, with no banner. Badges still show |
+| `?press=1` | Skips Act 0. A ready desk: Desk and Chat windows open, Desk focused, Act 1, default persona (Jamie, Miso), menu clock on shift time, the R. banner appears after 1.2 s. No other window is open. No sound card. The Dock is fully lit. The Browser, if opened, shows the station home page; the Mail window, if opened, shows the offer email with no link |
+| `?act=N&exposure=N` | Jump for testing, same windows as `?press=1`, era from the exposure. Notes whose time or condition is already met are present with badges and no banner |
 
 ## 14. Words and voice
 
@@ -329,12 +340,13 @@ Not used anywhere: Apple logos, icons, fonts or the name macOS. No red, yellow a
 
 ## 15. Accessibility
 
-- **Keyboard.** A "Skip to Desk" link is first. Tab order: menu bar controls, then the Dock, then the windows in a fixed order (Desk, Chat, Notes, Mail, Files, Browser), never the visual stacking order. The Dock is a toolbar: arrow keys move, Enter or Space opens or brings the app forward and moves focus into its window. F6 and Shift+F6 cycle open windows. Escape closes the focused window (not the Desk) and returns focus to its Dock icon. Banners never take focus; their app is reached from the Dock badge.
-- **Windows** are labelled regions. The three round buttons are decoration except Close, which is a real button. Where Close answers "Not now.", it stays a button with `aria-disabled` and the answer is announced.
-- **Era decay** never changes order or labels. Hidden Dock items in the last era show on focus and under the cursor. Text and clocks stay at least 4.5:1 against their background in every era.
+- **Keyboard.** A "Skip to Desk" link is first. Tab order: menu bar controls, then the Dock, then the windows in a fixed order (Desk, Chat, Notes, Mail, Files, Browser), never the visual stacking order. The Dock is a toolbar: arrow keys move, Enter or Space opens or brings the app forward and moves focus into its window. F6 and Shift+F6 cycle open windows. Escape closes the focused window (not the Desk) and returns focus to its Dock icon. Banners never take focus; their app is reached from the Dock badge (Files and Trash are always in the Dock).
+- **Focus and covering.** A window that gets keyboard focus comes to the front. A window fully covered by another is `inert`, so Tab never lands in something you cannot see.
+- **Windows** are labelled regions. Two of the round buttons are decoration (`span aria-hidden`); Close is a real button. Where Close answers "Not now.", it stays a button with `aria-disabled` and the answer is announced.
+- **Era decay** never changes order or labels. The Mail and Browser Dock items that vanish in 1974 show on focus and under the cursor. Text and clocks stay at least 4.5:1 against their background in every era.
 - **Reduced motion.** No window open animation, no banner slide, no era break, no inbox auto-scroll (new letters appear in place; the bar still runs), instant hover reveal, instant download. Banners stay 10 s.
 - **Screen readers.** Banners and the "Not now." answer use a polite live region. Hidden lines are read from a visually hidden label as they are today. The flood announces its text once.
-- **Mobile** shows the best-on-desktop note and the Desk window only.
+- **Small screens** (under 1100 px) show the best-on-desktop note and the Desk window only.
 
 ## 16. Performance limits
 
@@ -342,8 +354,8 @@ Not used anywhere: Apple logos, icons, fonts or the name macOS. No red, yellow a
 - Windows never move or resize: no layout work per frame. The cursor spotlight and mic meter write CSS variables; nothing re-renders per mouse move.
 - Blur (backdrop-filter) is used only on the menu bar and the Dock in the first era. Not on windows. Off in every later era.
 - Wallpapers are static CSS gradients and one inline SVG. No images, audio or font files.
-- Era change flips one attribute on the desktop root.
-- Menu clock re-renders once a minute. The flood clone covers the whole desktop: at most 2,500 text nodes, checked by a test.
+- Era change flips one attribute on the desktop root. `--noise` is written in steps of 0.1, not on every change. Check long frames with the Browser open as well.
+- Menu clock re-renders once a minute. The flood clone covers the whole desktop: at most 2,500 text nodes with Desk, Chat, Notes and the Browser (Archive page) open, checked by a test. If it is over, only the three focused windows are cloned.
 - One banner in the DOM at a time.
 
 ## 17. Demo video (under 3 minutes, 5 shots plus a close)
@@ -356,10 +368,9 @@ No copyrighted audio. Hold shots 1 and 4 for 3 seconds. Check every frame for an
 | 2 | 0:20 to 0:45 | Browser: confirm address, bus, cat, coat. Sign in, press "Keep it quiet" |
 | 3 | 0:45 to 1:15 | Desk and Chat open. Banner from R. Press the file, 0.9 s download, Notes opens. Hover shows a comment. In a letter, the spotlight shows a hidden line |
 | 4 | 1:15 to 1:50 | On air: ON AIR lights in the menu bar, inbox scrolls, the mic meter goes red, text breaks. The desktop falls to 1998 with the 650 ms break. Hold |
-| 5 | 1:50 to 2:25 | 1986, then 1974. The menu clock reads 04:45 while the shift clock reads 03:10. A banner: a note in the Trash. Open it |
+| 5 | 1:50 to 2:25 | 1986, then 1974. The menu clock reads 04:45 while the Desk header reads "Shift 03:10". The Trash icon turns full: a note arrived there. Open it |
 | 6 | 2:25 to 2:50 | The 4B letter, Vic reads it, the Browser opens the Team page, ND-07 changes to Missing |
 
 ## 18. Scope
 
-Must: the desktop shell (menu bar, Dock, windows, banners), the six apps, the offer email in Mail, Browser pages, Files with Downloads and Trash, R.'s file flow, the five predecessor notes with triggers, era decay on the whole desktop, the two clocks, `?press=1` and `?act=N&exposure=N`, three endings, contamination, flood, echo, sound card.
-Cut first if late: the ND-07 note, Directory banners, Dock text row and gaps (keep colour tokens only), Close "Not now.", the two-clock offset at exposure 2 (keep 04:45 at 3 and 4), the Notes empty-state list, back button in the Browser.
+Everything in this document is built. Nothing is cut in advance. If the 12/3 00:00 check fails (Desk and Chat running inside window frames on the agents' branches), the fallback is to submit the live v6 build, which already has the offer email first.
