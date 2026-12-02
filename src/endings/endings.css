@@ -14,17 +14,12 @@
 
 [data-surface="public"] h1:focus, [data-surface="public"] h2:focus { outline: none; }
 
-/* Review 2 polish: the current desk row reads "On shift" for a beat, then turns to the same word as the six above it. */
-.end-staff__flip { display: inline-grid; }
-.end-staff__flip > span { grid-area: 1 / 1; }
-.end-staff__flip-old { animation: flip-out 0.6s var(--ease) 1.6s forwards; }
-.end-staff__flip-new { opacity: 0; animation: flip-in 0.6s var(--ease) 2.2s forwards; }
-@keyframes flip-out { to { opacity: 0; transform: translateY(-0.4em); } }
-@keyframes flip-in { from { transform: translateY(0.4em); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) {
-  .end-staff__flip-old { animation: none; opacity: 0; }
-  .end-staff__flip-new { animation: none; opacity: 1; }
-}
+/* The current desk row holds one status only: On shift during the shift, Missing at the Missing ending (it fades in). */
+.end-staff__flip-new { animation: end-in var(--motion-slow, 600ms) var(--ease) both; }
+@media (prefers-reduced-motion: reduce) { .end-staff__flip-new { animation: none; } }
+
+/* The one action of the Missing ending stays in view: it sticks to the bottom of the Browser's scroll area. */
+.end-footer { position: sticky; bottom: 0; z-index: 1; padding: var(--space-3) 0; background: var(--color-bg); border-top: 1px solid var(--color-border); }
 
 /* Review 3: the lamp and the cat, above the Home ending's thanks. */
 .end-window { display: block; width: 8rem; margin: var(--space-4) 0; color: var(--color-text); animation: end-in var(--motion-slow) var(--ease) both; }

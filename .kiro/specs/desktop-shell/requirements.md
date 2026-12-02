@@ -10,10 +10,10 @@ R4. The system shall run one clock loop (`startTicker`) for the shift. A second 
 
 ## Menu bar
 R5. The menu bar shall show the logo, "Night Signal", the name of the window on top (or "Desktop"), the labels File, View and Help (not interactive), the sound toggle and the clock.
-R6. From sign-in on, the menu bar shall also show the desk-mic meter (12 segments), the ON AIR light, and the desk code. The ON AIR light shall be lit from Act 2 on.
-R7. From Act 2 on, the menu bar shall show the live listener count: a slow drift around 1,284 plus one per exposure.
+R6. From sign-in on, the menu bar shall also show the desk-mic meter (12 segments), the ON AIR light, and the desk code. The ON AIR light shall be lit from Act 2 on. At an ending the meter shall go and the light shall be unlit.
+R7. From Act 2 until an ending, the menu bar shall show the live listener count: a slow drift around 1,284 plus one per exposure.
 R8. Before sign-in the clock shall show the workstation time, 00:52 at load, one minute per 20 s, never past 00:59.
-R9. After sign-in the menu clock shall equal the shift clock at exposure 0 and 1, run 7 minutes ahead at exposure 2 (never past 04:45), and read 04:45 from exposure 3. The shift clock shall always be shown in the Desk window header.
+R9. After sign-in the menu clock shall equal the shift clock at exposure 0 and 1, run 7 minutes ahead at exposure 2 (never past 04:45), and read 04:45 from exposure 3. The shift clock shall always be shown in the Desk window header. At an ending the menu clock shall read 04:45.
 
 ## Dock
 R10. The Dock shall hold, in this order and in every era: Mail, Browser, Desk, Chat, Notes, a divider, Files, Trash. It shall be a toolbar: arrow keys, Home and End move between items, one item is in the tab order, Enter or Space opens the window and moves focus into it.
@@ -65,7 +65,7 @@ R40. The Desk and its input shall never be delayed by motion.
 
 ## Scene B
 R41. When exposure rises to 3 during play after sign-in, the system shall open a second Browser window once per shift, with no banner. It shall not open on a `?act` or `?press` jump, or before sign-in, and shall not come back in that shift after it is closed.
-R42. The second Browser shall be titled "Browser - Staff portal", show `staff.nightsignal.fm`, and show the person's confirmed details read only, ending with "Last confirmed 04:45." It shall not cover the Desk's Reject and Approve buttons.
+R42. The second Browser shall be titled "Browser - Staff portal", show `staff.nightsignal.fm`, and show the person's confirmed details read only, ending with "Last confirmed 04:45." It shall sit right of the Desk window and never cover the open letter or the Reject and Approve buttons; its last line shall show without scrolling at 1366x768 and 1440x900.
 R43. The second Browser shall take keyboard focus once when it opens, unless a text field has focus. F6 shall reach it and Escape shall close it. It shall open at once under reduced motion.
 R44. While both Browser windows are open, the Browser Dock item shall show two running dots.
 
@@ -73,5 +73,9 @@ R44. While both Browser windows are open, the Browser Dock item shall show two r
 R34. The first time the desk opens in Act 1, a sheet under the menu bar shall offer "Turn sound on" and "Keep it quiet" and shall not be asked again (localStorage `deadair.sound`). On `?press=1` the sheet shall not show and nothing shall be stored; sound stays in the menu bar.
 
 ## Judge paths
-R35. `?press=1` shall land on Desk and Chat only, Desk in front, the Dock fully lit, with the R. banner after 1.2 s. `?act=N&exposure=N` shall do the same with the era from the exposure; notes already due shall be present with badges and no banner.
+R35. `?press=1` shall land on Desk and Chat only, Desk in front and holding keyboard focus (taken once, never again), the Dock fully lit, with the R. banner after 1.2 s. `?act=N&exposure=N` shall do the same with the era from the exposure; notes already due shall be present with badges and no banner.
 R36. During the shift the Browser shall open on the station home page and the offer email's portal line shall be plain text.
+
+## Endings and keyboard
+R45. After Approve or Reject drops the open letter, keyboard focus shall move to the next inbox row, or to the letter view if the inbox is empty. A refused action shall leave focus where it is.
+R46. At the Missing ending, "ND-08 sign in" shall be pinned to the bottom of the Browser window, in view without scrolling, and shall take keyboard focus when the Team page appears. The Team row of this desk shall hold one status only: On shift during the shift, Missing at the Missing ending.

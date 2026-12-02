@@ -10,8 +10,8 @@ export const SMALL_SCREEN_PX = 1100;
 
 export const WINDOW_IDS: readonly WindowId[] = ['desk', 'chat', 'notes', 'mail', 'files', 'browser', 'browser2'];
 
-/** Scene B window. Its left edge stays right of the Desk's Reject and Approve buttons (measured at 1366x768 and 1440x900: they end at 37% of the width). */
-const BROWSER2: Rect = { x: 42, y: 12, w: 54, h: 70 };
+/** Scene B window: over the Chat and Notes column, right of the Desk window (which ends at 64%), so the open letter is never covered. A test keeps it clear of the Desk rect. */
+const BROWSER2: Rect = { x: 66, y: 6, w: 31, h: 86 };
 
 export const LAYOUT: Record<'pre' | 'shift', Record<WindowId, Rect>> = {
   pre: {

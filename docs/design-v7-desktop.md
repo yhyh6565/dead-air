@@ -206,7 +206,7 @@ Player-facing table: `docs/game-design.md` 9.2a and 9.2b. How it is built:
 | Scene B trigger | `desktopBridge.ts` | `prevExposure` is set on every run and on every phase change, so a sign-in or `?act` jump is never a rise. When `phase === 'desk'`, `sceneBDone` is false and exposure goes from 1 or 2 to 3 or more, it calls `openWindow('browser2')` and sets `sceneBDone`. A new desk code and a new shift reset `sceneBDone`. `browser2` is allowed only while `phase === 'desk'` |
 | Scene B focus | `Desktop.tsx` (`useSceneBFocus`) | When `browser2` joins `open`, focus its frame once unless an input, textarea, select or editable element has focus |
 | Scene B page | `src/apps/DetailsPage.tsx`, `SITE.confirmedStamp`, `PERSONA_FIELDS` | Read only. Name and cat come from `useGame.persona`; the other rows are the persona field values |
-| Layout | `src/shell/layout.ts` | `browser2` in both `LAYOUT` sets: x 42, y 12, w 54, h 70. Reject and Approve end at 37% of the width at 1366x768 and 1440x900, so the window never covers them |
+| Layout | `src/shell/layout.ts` | `browser2` in both `LAYOUT` sets: x 66, y 6, w 31, h 86, over the Chat and Notes column. The Desk window ends at 64%, so the letter is never covered (a test compares the two rects). `DetailsPage` rows are compact so the stamp shows without scrolling at 1366x768 and 1440x900 |
 | Dock | `Dock.tsx` | `dockIdFor('browser2')` is `browser`. The Browser item has `data-count="2"` and a second dot while both are open |
 
 ## 7. Predecessor notes: data and rules
@@ -282,7 +282,7 @@ Content tests (C, `tests/content/content.test.ts`): no note contains `!`, a bann
 | Path | Windows | Notes |
 |---|---|---|
 | none | `mail` only (offer email) | Dock Mail badge 1; Desk, Chat, Notes, Files, Trash dimmed and not openable; prelude clock |
-| `?press=1` | `desk`, `chat`; Desk focused; nothing else | `setPersona(default)` then `signIn()`; the bridge opens the windows and delivers nd06 after 1.2 s. No sound card. Dock fully lit. If the Browser is opened it shows `home`. If Mail is opened the offer email has "Open the staff portal" as plain text |
+| `?press=1` | `desk`, `chat`; the Desk frame takes focus once when it opens (`useFocusDeskOnce` in `Desktop.tsx`, only if focus is on the page body); nothing else | `setPersona(default)` then `signIn()`; the bridge opens the windows and delivers nd06 after 1.2 s. No sound card. Dock fully lit. If the Browser is opened it shows `home`. If Mail is opened the offer email has "Open the staff portal" as plain text |
 | `?act=N&exposure=N` | Same as `?press=1` | `jumpTo`; due notes delivered silently (badges); era from exposure; scene B does not open (a jump is not a rise) |
 
 `initFromUrl` stays in `src/state/url.ts` (C) and only sets game state; the bridge reacts to the phase change, so URL code does not import `useDesktop`. `tests/shell/judge.test.tsx` (A) checks all three rows, the Dock dimming before sign-in, the Browser home page, and the plain-text Mail line.

@@ -57,12 +57,12 @@ The whole game happens on one computer: the night-desk workstation of Night Sign
 | Item | Shows |
 |---|---|
 | Left | Ring logo, the name "Night Signal" and the focused app (bold), then File, View, Help as plain labels (not interactive) |
-| Mic | The desk-mic meter (12 segments, green, amber, red). It is the "microphone in use" mark of this computer. Always visible from sign-in |
-| ON AIR | A light and the words ON AIR. Off until 02:00. Lit during Acts 2 and 3 |
-| Listening | The live listener count. Shown from 02:00 |
+| Mic | The desk-mic meter (12 segments, green, amber, red). It is the "microphone in use" mark of this computer. Visible from sign-in until an ending |
+| ON AIR | A light and the words ON AIR. Off until 02:00. Lit during Acts 2 and 3. Off again at every ending |
+| Listening | The live listener count. Shown from 02:00 until an ending |
 | Sound | The sound toggle (a small speaker button) |
 | Desk code | ND-07 (next code after each Missing) |
-| Clock | Weekday and time, for example "Thu 02:00". This is the workstation clock. It is not the shift clock (section 9.3). The shift clock is always shown in the Desk window header as "Shift 02:14" |
+| Clock | Weekday and time, for example "Thu 02:00". This is the workstation clock. It is not the shift clock (section 9.3). The shift clock is always shown in the Desk window header as "Shift 02:14". At an ending it reads 04:45, the time the shift ended, in all three endings |
 
 ### 3.3 Dock
 
@@ -98,7 +98,7 @@ Chat messages do not produce banners; they only light the Chat badge. The one ex
 | Notes | Notes | Reads one text file. Opened only from Chat, Files or a banner; there is no list inside it. With nothing open it reads "No file." | R.'s handoff notes, predecessor notes |
 | Files | Files, with Downloads and Trash | Files that arrived and files that were deleted | Section 8 |
 
-The Team page (HR portal) is the roster: ND-01 to ND-06, status Missing, each with a last-shift log of times and actions only. Dana (PR-02) and Theo (EN-01) are added once they are deactivated. ND-07 shows "On shift", and "Missing" at the end. The Team link appears in the HR portal once your details are confirmed. During the shift the Browser opens on the station home page; the HR portal and Team page are reached from the site menu. There is no Staff tab on the Desk.
+The Team page (HR portal) is the roster: ND-01 to ND-06, status Missing, each with a last-shift log of times and actions only. Dana (PR-02) and Theo (EN-01) are added once they are deactivated. ND-07 shows one status: "On shift" during the shift, "Missing" after the Missing ending (never both in the page). The Team link appears in the HR portal once your details are confirmed. During the shift the Browser opens on the station home page; the HR portal and Team page are reached from the site menu. There is no Staff tab on the Desk.
 
 ## 4. Flow, minute by minute
 
@@ -298,7 +298,7 @@ One idea: the machine's motion wears out with the desktop. Windows, the Dock and
 A closing window stays on screen (inert, hidden from screen readers) until its close motion ends, then goes. Focus moves to its Dock icon at once, as before. The Desk, input and Escape are never delayed by motion.
 
 ### 9.2b Scene B: a second Browser window
-When exposure rises to 3 during play, once per shift, a second Browser window opens by itself, with no banner. It never opens before sign-in or on a `?act` jump. It sits to the right of the Desk's Reject and Approve buttons (it never covers them) and is titled "Browser - Staff portal". Its address bar reads `staff.nightsignal.fm`. It shows the person's own confirmed details, read only: name, 212 Hale Street Apt 4B, the Line 2 bus to Hale & 9th, the cat, the yellow raincoat, the key under the mat, emergency contact "None on file." Its last line is "Last confirmed 04:45." It opens with the era 3 motion (instantly under reduced motion) and takes keyboard focus once, unless a text field has it. F6 reaches it and Escape closes it. It does not come back in that shift. While both Browser windows are open the Browser Dock item shows two running dots.
+When exposure rises to 3 during play, once per shift, a second Browser window opens by itself, with no banner. It never opens before sign-in or on a `?act` jump. It sits over the Chat and Notes column, to the right of the Desk window (x 66 to 97 percent of the stage), so it never covers the open letter or the Reject and Approve buttons. Its details are compact enough that the last line shows without scrolling at 1366x768 and 1440x900 and is titled "Browser - Staff portal". Its address bar reads `staff.nightsignal.fm`. It shows the person's own confirmed details, read only: name, 212 Hale Street Apt 4B, the Line 2 bus to Hale & 9th, the cat, the yellow raincoat, the key under the mat, emergency contact "None on file." Its last line is "Last confirmed 04:45." It opens with the era 3 motion (instantly under reduced motion) and takes keyboard focus once, unless a text field has it. F6 reaches it and Escape closes it. It does not come back in that shift. While both Browser windows are open the Browser Dock item shows two running dots.
 
 ### 9.3 The two clocks
 The menu-bar clock is the workstation clock. The shift clock is in the Desk window header, and it is the only one that decides the ending.
@@ -329,7 +329,7 @@ Checked in this order. After the last choice every window closes, the Dock dots 
 
 | Ending | Condition | What you see |
 |---|---|---|
-| Missing | Exposure reached 5, or you approved the 4B letter, or the shift clock reached 04:45 | Vic reads the letter. After the silence, the Browser opens the Team page. ND-07 changes to Missing. A button: "ND-08 sign in" |
+| Missing | Exposure reached 5, or you approved the 4B letter, or the shift clock reached 04:45 | Vic reads the letter. After the silence, the Browser opens the Team page. ND-07 reads Missing. A button "ND-08 sign in" is pinned to the bottom of the Browser window, always in view, and takes keyboard focus when the page appears |
 | Home | Rejected the 4B letter, signed out, exposure 2 to 4 | Silence. Browser on Send a letter: "Thanks for your letter, {name}. We'll read it tomorrow night. Tell {cat} goodnight." Button: "Start a new shift" |
 | Dead Air | Rejected the 4B letter, signed out, exposure 0 or 1 | Silence. Browser on the Archive: "04:44 [dead air]" then "04:45 [listener count: 1]". Button: "Start a new shift" |
 
@@ -342,7 +342,7 @@ The shift log ends. The next desk code signs in at the start of the same act, on
 | Path | Result |
 |---|---|
 | none | Offer email in Mail, the full flow |
-| `?press=1` | Skips Act 0. A ready desk: Desk and Chat windows open, Desk focused, Act 1, default persona (Jamie, Miso), menu clock on shift time, the R. banner appears after 1.2 s. No other window is open. No sound card. The Dock is fully lit. The Browser, if opened, shows the station home page; the Mail window, if opened, shows the offer email with no link |
+| `?press=1` | Skips Act 0. A ready desk: Desk and Chat windows open, Desk window has keyboard focus once it opens (and never again later), Act 1, default persona (Jamie, Miso), menu clock on shift time, the R. banner appears after 1.2 s. No other window is open. No sound card. The Dock is fully lit. The Browser, if opened, shows the station home page; the Mail window, if opened, shows the offer email with no link |
 | `?act=N&exposure=N` | Jump for testing, same windows as `?press=1`, era from the exposure. Scene B (9.2b) does not open on a jump. Notes whose time or condition is already met are present with badges and no banner |
 
 ## 14. Words and voice

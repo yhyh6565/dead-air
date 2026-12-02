@@ -39,10 +39,11 @@ Tokens (`--color-*`, `--shell-*`) change on `.desktop[data-era]`; classes read t
 - `Dock.tsx`: `data-press` for eras 0 to 2; era 3 drops every 5th eligible press; `data-count` on the Browser item when `browser` and `browser2` are both open.
 - `BrowserApp.tsx`: `data-changing` after a page change. `DetailsPage.tsx`: the read-only page of the second Browser.
 - `desktopBridge.ts`: opens `browser2` once per shift on a rise of exposure to 3 in the desk phase. `Desktop.tsx` focuses it once unless a text field has focus.
-- `layout.ts`: `browser2` rect x 42, y 12, w 54, h 70 in both layouts.
+- `layout.ts`: `browser2` rect x 66, y 6, w 31, h 86 in both layouts, right of the Desk window.
+- Endings and focus: `MenuBar` shows ON AIR unlit, no listener count and no mic meter at an ending, and the clock reads 04:45. `Desktop.tsx` (`useFocusDeskOnce`) focuses the Desk frame once on entering the desk. `LetterView.settleFocus` moves focus to the next inbox row (else the letter view) after Approve or Reject drops it to the page. `EndingScreen` pins "ND-08 sign in" in `.end-footer` (sticky) and focuses it. `TeamPage` renders one status for this desk. `.browser` fills the window body (`position: absolute; inset: 0`) so the page scrolls inside the Browser, not the window.
 
 ## Flood and noise
 The flood clones `[data-desktop]`, drops the banner layer, and fills text nodes up to `FLOOD_NODE_CAP` (2,500). `useNoise` writes `--noise` in steps of 0.1; the loud shake targets `.window-layer`; echo lights `.menubar__onair`.
 
 ## Tests
-`tests/shell/{dock,windows,banner,menubar,judge,motion,sceneB}.test.tsx`, `tests/shell/eraCss.ts` and `helpers.tsx`, `tests/desk/era.test.tsx`, `tests/a11y/a11y.test.tsx` (axe in every era), `tests/effects/floodNodes.test.tsx`, `tests/state/{desktop,desktopBridge,format,ticker}.test.ts`.
+`tests/shell/{dock,windows,banner,menubar,judge,motion,sceneB,qafixes}.test.tsx`, `tests/shell/eraCss.ts` and `helpers.tsx`, `tests/desk/era.test.tsx`, `tests/a11y/a11y.test.tsx` (axe in every era), `tests/effects/floodNodes.test.tsx`, `tests/state/{desktop,desktopBridge,format,ticker}.test.ts`.
