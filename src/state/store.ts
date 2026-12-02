@@ -49,6 +49,8 @@ export interface GameStore extends State {
   /** v6 M3: replayed spells this shift, and Theo lines posted for them. */
   echoes: number;
   echoLines: number;
+  /** v7: attempts to scroll back up the inbox this shift (note nd04). Kept by retry, cleared by newShift. */
+  scrollUps: number;
 
   goTo(phase: 'public' | 'hr' | 'signin'): void;
   setPersona(p: Partial<Persona>): void;
@@ -74,6 +76,8 @@ export interface GameStore extends State {
   endFlood(): void;
   /** v6 M3: a recorded spell is replayed on air. Theo posts one line if he is still here. */
   echo(): void;
+  /** v7: the reader tried to scroll back up the inbox. */
+  noteScrollBack(): void;
   /** Jump for judges/tests (?act=N&exposure=N). Never shown in-world. */
   jumpTo(act: 1 | 2 | 3 | 4, exposure: number): void;
 }
@@ -98,6 +102,7 @@ function fresh(persona: Persona = defaultPersona()) {
     locked: false,
     echoes: 0,
     echoLines: 0,
+    scrollUps: 0,
   };
 }
 
@@ -281,6 +286,8 @@ export const useGame = create<GameStore>()((set, get) => {
       if (g.echoes >= ECHO_MAX_PER_SHIFT) return;
       set({ echoes: g.echoes + 1, echoLines: g.gone.Theo ? g.echoLines : g.echoLines + 1 });
     },
+
+    noteScrollBack: () => set((g) => ({ scrollUps: g.scrollUps + 1 })),
 
     jumpTo: (act, exposure) => {
       const base = fresh(get().persona);

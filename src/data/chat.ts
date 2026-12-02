@@ -48,6 +48,8 @@ export const CHAT: ChatLine[] = [
   { id: 'C3-name', from: 'Vic', at: 150, asksName: true, text: "Sorry, I never caught it properly. What's your name?" },
   { id: 'C3-theo-quiet', from: 'Theo', at: 185, text: 'Nothing to report.' },
   { id: 'C4-vic', from: 'Vic', on: 'act4', text: "This one's for you." },
-  { id: 'C4-dana', from: 'Dana', on: 'act4', text: 'Need one more!' },
+  { id: 'C4-dana', from: 'Dana', on: 'act4', text: 'Need one more.' },
+  { id: 'C1-r-file', from: 'R.', on: 'signin', deactivated: true, file: 'nd06', time: '04:44', text: 'handoff-notes.txt' },
+  { id: 'C2-k-file', from: 'K.', deactivated: true, file: 'nd05', time: '04:45', text: 'handoff-ND-05.txt' },
   { id: 'C4-r', from: 'R.', on: 'act4', deactivated: true, text: 'If it\'s read, there are two of you.' },
 ];

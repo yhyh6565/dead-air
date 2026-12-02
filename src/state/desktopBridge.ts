@@ -1,5 +1,116 @@
-// Stub from the v7 contract. Agent C (state) fills this in: the one file that watches useGame and useDesktop
-// (sign-in opens Desk and Chat, nd06 delivered once, page from phase, retry and newShift resets, notes delivery).
+// The one file that watches useGame and useDesktop. It reacts to phase, desk code and the shift signals,
+// at most once per animation frame and never while the desk is locked. useGame never imports useDesktop.
+import { useGame } from './store';
+import { useDesktop } from './desktop';
+import { notesDue, type NoteSignals } from './notes';
+import type { BrowserPage, NoteId } from './desktopTypes';
+import type { Phase } from './types';
+
+export const NOTE_ND06_DELAY_MS = 1200;
+/** After an ending shows, the desktop is left with the Browser alone. */
+export const ENDING_SILENCE_MS = 2500;
+
+const raf: (cb: () => void) => unknown = typeof requestAnimationFrame === 'function' ? (cb) => requestAnimationFrame(cb) : (cb) => setTimeout(cb, 16);
+const unraf = (h: unknown) => (typeof requestAnimationFrame === 'function' ? cancelAnimationFrame(h as number) : clearTimeout(h as ReturnType<typeof setTimeout>));
+
+function pageFor(phase: Phase, ending: ReturnType<typeof useGame.getState>['ending']): BrowserPage {
+  switch (phase) {
+    case 'hr': return 'hr';
+    case 'signin': return 'signin';
+    case 'ending': return ending === 'missing' ? 'team' : ending === 'home' ? 'send' : ending === 'deadair' ? 'archive' : 'home';
+    default: return 'home'; // public, desk
+  }
+}
+
+export function signalsOf(g: ReturnType<typeof useGame.getState>): NoteSignals {
+  return {
+    phase: g.phase,
+    clock: g.clock,
+    exposure: g.exposure,
+    deskCode: g.deskCode,
+    deadAir: g.log.deadAirCount,
+    loud: g.log.noiseEvents,
+    echo: g.echoes,
+    flood: g.floodCount,
+    wrongAired: g.contam.length,
+    scrollUp: g.scrollUps,
+  };
+}
+
 export function startDesktopBridge(): () => void {
-  return () => {};
+  let prevPhase: Phase = 'public';
+  let prevCode = useGame.getState().deskCode;
+  let prevEnding = useGame.getState().ending;
+  let frame: unknown = null;
+  let nd06Timer: ReturnType<typeof setTimeout> | null = null;
+  let endTimer: ReturnType<typeof setTimeout> | null = null;
+
+  const clearTimers = () => {
+    if (nd06Timer) clearTimeout(nd06Timer);
+    if (endTimer) clearTimeout(endTimer);
+    nd06Timer = endTimer = null;
+  };
+
+  const deliverDue = (silent: boolean) => {
+    const dsk = useDesktop.getState();
+    const due = notesDue(signalsOf(useGame.getState()), new Set(Object.keys(dsk.notes) as NoteId[]));
+    for (const id of due) useDesktop.getState().deliverNote(id, { silent });
+  };
+
+  const run = () => {
+    frame = null;
+    const g = useGame.getState();
+    if (g.locked) return;
+    const d = useDesktop.getState();
+    const phase = g.phase;
+
+    if (g.deskCode > prevCode) d.resetForShift();
+    prevCode = g.deskCode;
+
+    if (phase !== prevPhase) {
+      const from = prevPhase;
+      prevPhase = phase;
+      clearTimers();
+      useDesktop.getState().setPage(pageFor(phase, g.ending));
+      if (phase === 'public' && from === 'ending') {
+        useDesktop.getState().resetAll();
+      } else if (phase === 'desk') {
+        const jumped = g.act > 1;
+        const dd = useDesktop.getState();
+        dd.closeWindow('mail', 0);
+        dd.closeWindow('browser', 0);
+        dd.openWindow('desk');
+        dd.openWindow('chat');
+        dd.focusWindow('desk');
+        nd06Timer = setTimeout(() => {
+          nd06Timer = null;
+          useDesktop.getState().deliverNote('nd06', { silent: jumped });
+        }, NOTE_ND06_DELAY_MS);
+        deliverDue(jumped); // jumps: notes already due are present with badges and no banner
+      } else if (phase === 'ending') {
+        endTimer = setTimeout(() => {
+          endTimer = null;
+          // Set directly: closeWindow refuses Desk, and closing Notes here must not count against R.'s file.
+          useDesktop.getState().openWindow('browser');
+          useDesktop.setState({ open: ['browser'], z: ['browser'], noteOpen: null });
+        }, ENDING_SILENCE_MS);
+      }
+    }
+    if (phase === 'ending' && g.ending !== prevEnding) useDesktop.getState().setPage(pageFor(phase, g.ending));
+    prevEnding = g.ending;
+    if (phase === 'desk') deliverDue(false);
+  };
+
+  const schedule = () => {
+    if (frame === null) frame = raf(run);
+  };
+  const unsub = useGame.subscribe(schedule);
+  schedule();
+
+  return () => {
+    unsub();
+    clearTimers();
+    if (frame !== null) unraf(frame);
+    frame = null;
+  };
 }
