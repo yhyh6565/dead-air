@@ -12,7 +12,7 @@ const showTokens = new URLSearchParams(window.location.search).has('tokens');
 export function App() {
   const phase = useGame((g) => g.phase);
   useAudioBridge();
-  const screen = showTokens ? <TokenPreview /> : phase === 'desk' ? <Desk /> : phase === 'ending' ? <EndingScreen /> : <PublicSite />;
+  const screen = showTokens ? <TokenPreview /> : phase === 'desk' ? <Desk /> : phase === 'ending' ? <EndingScreen /> : <PublicSite offer />;
   return (
     <>
       {screen}

@@ -25,7 +25,7 @@ Read a letter (move the cursor over the lines; where the light falls, a line may
 2. Exposure (0-5, hidden): wrong letter on air, dead air, a loud desk (VU red), answering a name question. Shown only by letters getting closer to home. At 5: a letter from your own address is read on air -> Missing.
 
 ## Arc
-Act 0 Hire (public site, HR portal, sign-in) -> Act 1 Handoff (off air, own pace) -> Act 2 On air (auto-scroll, slot, VU) -> Act 3 Close (03:00-03:33 window, duplicate, chat pressure) -> Act 4 Sign-off (the letter from 4B, the final choice).
+Act 0 Hire (offer email, public site, HR portal, sign-in) -> Act 1 Handoff (off air, own pace) -> Act 2 On air (auto-scroll, slot, VU) -> Act 3 Close (03:00-03:33 window, duplicate, chat pressure) -> Act 4 Sign-off (the letter from 4B, the final choice).
 
 ## Endings
 Missing (exposure 5, approved the 4B letter, or 04:45) / Home (exposure 2-4) / Dead Air (exposure 0-1).

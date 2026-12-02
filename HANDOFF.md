@@ -33,6 +33,8 @@ Only bug fixes from here. Nothing else is unfrozen.
 - Listener count kept. Acts 2/3 = 230 s / 190 s (balance sim). Duplicate letter at 03:50.
 - Vic asks the name in chat (rule 6 reveal). Contamination hits Dana and Theo only, never Vic.
 - Sound: one-time card at sign-in, not plain off-by-default.
+- First screen is the offer email (2026-12-02, `src/data/offer.ts`): it says who you are tonight and sends you to the staff portal. The station site stays one link away.
+- Hidden lines have no cue; a small spotlight at the cursor shows them (2026-12-02).
 - Era decay (2026-12-01): each exposure moves the desk one era back (2026 -> 1998 -> 1986 -> 1974) and it stays. Exposure is now visible through the desk's look, on purpose. `docs/game-design.md` "Pressure 2".
 
 ## Known limits

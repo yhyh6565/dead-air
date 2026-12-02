@@ -111,7 +111,7 @@ One sends a letter in Act 2 (rejected by rule 2): "... Please reject this after 
 ## Arc (about 10 minutes, one continuous shift)
 | Act | Clock | Real | Bar | Letters | Wrong share | What happens |
 |---|---|---|---|---|---|---|
-| 0 Hire | -- | 1:30 | -- | -- | -- | Public site (archive transcripts end oddly). HR portal: confirm details. Sign in with desk code. |
+| 0 Hire | -- | 1:30 | -- | -- | -- | Offer email first (who you are tonight, desk code, "Open the staff portal"; or visit the station site). Public site (archive transcripts end oddly). HR portal: confirm details. Sign in with desk code. |
 | 1 Handoff | 01:00-02:00 | 2:30 | none | 5, own pace | 1 of 5 | Off air. Read R.'s handoff. Chat hellos. Slot shown greyed. Teaches hover and rule 2. No exposure possible. |
 | 2 On air | 02:00-03:00 | 3:50 | 25 s | ~18 | ~35% | ON AIR lights. Inbox scrolls by itself. Slot bar live. VU matters. Ladder letters begin. One former-staff letter. |
 | 3 Close | 03:00-04:30 | 3:10 | 20 s | ~22 | ~50% | 03:00-03:33 window. Duplicate at 03:50. Name question in chat. Vic DMs (optional). |
@@ -142,7 +142,7 @@ The inbox does not scroll by itself; new letters appear in place. The bar stays.
 | Cursor-only text change | Spotlight reading of a letter's lines; doc comments |
 | Irreversible scroll + auto-scroll | Live inbox on air; passed letters are handled |
 | Text breaks with fast scroll | Loud desk -> letter text breaks |
-| Login gate | Public site -> HR portal -> desk sign-in |
+| Login gate | Offer email -> (public site) -> HR portal -> desk sign-in |
 | Speed escalation | Desk-mic VU -> exposure |
 | Radio visuals | ON AIR, VU, broadcast waveform, live listener count, static when they listen |
 
