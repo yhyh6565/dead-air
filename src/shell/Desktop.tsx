@@ -1,4 +1,70 @@
-// Stub from the v7 contract. Agent A (shell) fills this in.
-export function Desktop(): null {
-  return null;
+import { useEffect, type ReactNode } from 'react';
+import { useGame } from '../state/store';
+import { useDesktop } from '../state/desktop';
+import { startTicker } from '../state/ticker';
+import { eraFor } from '../state/era';
+import { useNoise } from '../effects/useNoise';
+import { SoundPrompt } from '../desk/SoundPrompt';
+import { MenuBar } from './MenuBar';
+import { Wallpaper } from './Wallpaper';
+import { WindowLayer, focusFrame } from './WindowLayer';
+import { Dock } from './Dock';
+import { BannerHost } from './BannerHost';
+import { useEraBreak } from './useEraBreak';
+import { ENDING_SILENCE_MS, SHELL } from './labels';
+import './era.css';
+import './shell.css';
+
+/** Windows that open on their own as the story moves: Mail at the start, Browser for the portal and after the silence. */
+function useOpenForPhase() {
+  const phase = useGame((g) => g.phase);
+  const none = useDesktop((d) => d.open.length === 0);
+  useEffect(() => {
+    if (phase === 'public' && none) useDesktop.getState().openWindow('mail');
+  }, [phase, none]);
+  useEffect(() => {
+    if (phase === 'hr' || phase === 'signin') useDesktop.getState().openWindow('browser');
+    if (phase !== 'ending') return;
+    const id = window.setTimeout(() => useDesktop.getState().openWindow('browser'), ENDING_SILENCE_MS);
+    return () => window.clearTimeout(id);
+  }, [phase]);
+}
+
+/** The root: era tokens, the one clock loop, the mic, and the fixed layers. Windows come in as children. */
+export function Desktop({ children }: { children?: ReactNode }) {
+  const era = useGame((g) => eraFor(g.exposure));
+  const onDesk = useGame((g) => g.phase === 'desk');
+  const glitch = useEraBreak();
+  useEffect(() => startTicker(), []);
+  useNoise();
+  useOpenForPhase();
+
+  const skip = (e: React.MouseEvent) => {
+    e.preventDefault();
+    const { open, z } = useDesktop.getState();
+    const target = open.includes('desk') ? 'desk' : z.at(-1);
+    if (target) focusFrame(target);
+  };
+
+  return (
+    <div className="desktop" data-desktop data-era={era} data-glitch={glitch ? 'true' : undefined}>
+      <a className="skip-link" href="#window-layer" onClick={skip}>{onDesk ? SHELL.skipDesk : SHELL.skipWindows}</a>
+      {/* Era 3 crushes some labels into coarse pixels (era.css). */}
+      <svg width="0" height="0" aria-hidden="true" focusable="false" style={{ position: 'absolute' }}>
+        <filter id="era-crush" x="0" y="0">
+          <feFlood x="1" y="1" width="1" height="1" />
+          <feComposite width="3" height="3" />
+          <feTile result="grid" />
+          <feComposite in="SourceGraphic" in2="grid" operator="in" />
+          <feMorphology operator="dilate" radius="1" />
+        </filter>
+      </svg>
+      <MenuBar />
+      <Wallpaper />
+      <Dock />
+      <WindowLayer>{children}</WindowLayer>
+      <BannerHost />
+      <SoundPrompt />
+    </div>
+  );
 }

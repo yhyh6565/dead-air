@@ -1,0 +1,91 @@
+/* Structure of the desktop: where things sit. Colour and era looks are in era.css. Tokens only. */
+
+.desktop {
+  --shell-menubar-h: 2rem;
+  position: relative;
+  height: 100vh;
+  display: grid;
+  grid-template-rows: var(--shell-menubar-h) minmax(0, 1fr) auto;
+  overflow: hidden;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-ui);
+  font-size: var(--font-size-2);
+}
+/* DOM order is menu bar, Dock, windows (the tab order). The grid puts the Dock below the windows. */
+.menubar { grid-row: 1; position: relative; z-index: 3; }
+.window-layer { grid-row: 2; position: relative; z-index: 1; min-height: 0; }
+.dock-wrap { grid-row: 3; position: relative; z-index: 3; display: flex; justify-content: center; padding: var(--space-2); }
+
+.skip-link { position: absolute; left: var(--space-2); top: -4rem; z-index: calc(var(--z-modal) + 2); padding: var(--space-2) var(--space-3); background: var(--color-surface); color: var(--color-text); border: 1px solid var(--color-border-strong); }
+.skip-link:focus { top: var(--space-2); }
+
+.wallpaper { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.wallpaper__window { display: none; position: absolute; right: 8%; top: 18%; height: 56%; width: auto; color: #ff9a6a; opacity: 0.55; }
+
+/* ---------- Menu bar ---------- */
+.menubar { display: flex; align-items: center; gap: var(--space-4); padding: 0 var(--space-3); white-space: nowrap; font-size: var(--font-size-1); }
+.menubar__logo { flex: none; }
+.menubar__system { font-weight: 400; }
+.menubar__app { font-weight: 700; }
+.menubar__labels { display: flex; gap: var(--space-3); }
+.menubar__spacer { flex: 1 1 auto; }
+.menubar__onair { padding: 0 var(--space-2); border: 1px solid var(--color-border-strong); border-radius: var(--radius-pill); color: var(--color-text-muted); }
+.menubar__onair[data-lit="true"] { background: var(--color-accent-onair); border-color: var(--color-accent-onair); color: var(--color-on-accent); }
+.menubar__sound { padding: 0 var(--space-3); font-size: var(--font-size-1); }
+.menubar__clock { min-width: 5.5em; text-align: right; }
+.menubar .vu { height: var(--space-3); }
+.menubar .vu__segs { width: 6rem; }
+
+/* ---------- Dock ---------- */
+.dock { display: flex; align-items: flex-end; gap: var(--space-1); padding: var(--space-1) var(--space-2); max-width: 100%; overflow-x: auto; }
+.dock__slot { display: flex; align-items: center; }
+.dock__divider { width: 1px; align-self: stretch; margin: var(--space-1) var(--space-2); background: var(--color-border-strong); }
+.dock__item { position: relative; display: grid; place-items: center; gap: 0; min-width: 3rem; min-height: 3rem; padding: var(--space-1) var(--space-2); background: none; border: 0; color: inherit; font: inherit; }
+.dock__item[aria-disabled="true"] { opacity: 0.4; cursor: default; }
+.dock__label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* Era 0 and 1 show the name as a small tip above the icon on hover and keyboard focus. */
+.dock__item:is(:hover, :focus-visible) .dock__label { bottom: calc(100% + var(--space-1)); left: 50%; width: auto; height: auto; margin: 0; padding: 0 var(--space-2); overflow: visible; clip: auto; transform: translateX(-50%); background: var(--color-surface); color: var(--color-text); border: 1px solid var(--color-border-strong); font-size: var(--font-size-1); z-index: 5; }
+.dock__item[data-running="true"]::after { content: ''; position: absolute; bottom: 1px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: var(--radius-pill); background: currentColor; }
+.dock__badge { position: absolute; top: 0; right: 0; min-width: 1.1rem; padding: 0 var(--space-1); text-align: center; font-size: var(--font-size-1); line-height: 1.1rem; border-radius: var(--radius-pill); background: var(--color-accent-onair); color: var(--color-on-accent); }
+.dock__item[data-dock="trash"][data-full="true"] .dock__icon { opacity: 1; }
+.dock__item[data-dock="trash"][data-full="false"] .dock__icon { opacity: 0.7; }
+.dock__item[data-dock="trash"][data-full="true"]::before { content: ''; position: absolute; top: var(--space-1); right: var(--space-2); width: 7px; height: 7px; border-radius: var(--radius-pill); background: var(--color-accent-onair); }
+
+/* ---------- Windows ---------- */
+.wframe { position: absolute; display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
+.wframe:focus-visible { outline-offset: -3px; }
+.wframe[data-full="true"] { inset: 0; width: auto; height: auto; }
+.wframe__bar { flex: none; display: flex; align-items: center; gap: var(--space-3); min-height: 2rem; padding: 0 var(--space-3); font-size: var(--font-size-1); }
+.wframe__buttons { display: flex; align-items: center; gap: var(--space-2); }
+.wframe__btn { display: inline-block; flex: none; width: 0.75rem; height: 0.75rem; padding: 0; border: 0; }
+.wframe__close { cursor: pointer; }
+.wframe__close[aria-disabled="true"] { cursor: default; }
+.wframe__title { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; font-weight: 600; }
+.wframe__answer { flex: none; min-width: 4.5rem; text-align: right; }
+.wframe__body { flex: 1 1 auto; min-height: 0; overflow: auto; position: relative; }
+.window-layer__note { position: absolute; left: 0; right: 0; top: 0; z-index: 2; padding: var(--space-1) var(--space-3); text-align: center; background: var(--color-danger-subtle); color: var(--color-text); font-size: var(--font-size-1); }
+.window-layer__note + .wframe { top: 1.75rem; }
+
+/* ---------- Banner (top right, never focused) ---------- */
+.banner-layer { position: absolute; top: calc(var(--shell-menubar-h) + var(--space-2)); right: var(--space-3); z-index: var(--z-overlay); width: min(22rem, 90vw); pointer-events: none; }
+.banner { pointer-events: auto; display: grid; gap: 2px; width: 100%; padding: var(--space-2) var(--space-3); text-align: left; cursor: pointer; }
+.banner__app { font-size: var(--font-size-1); color: var(--color-text-muted); }
+.banner__from { font-weight: 700; }
+.banner__text { font-size: var(--font-size-2); }
+@media (prefers-reduced-motion: no-preference) {
+  .banner { animation: banner-in var(--motion-base) var(--ease) 1; }
+}
+@keyframes banner-in { from { opacity: 0; transform: translateY(-0.5rem); } to { opacity: 1; transform: none; } }
+
+/* ---------- Sound sheet: hangs from the menu bar ---------- */
+.sheet { position: absolute; left: 50%; top: calc(var(--shell-menubar-h) + var(--space-2)); transform: translateX(-50%); z-index: var(--z-overlay); padding: var(--space-4); text-align: center; }
+.sheet p { margin: 0 0 var(--space-3); }
+.sheet__buttons { display: flex; gap: var(--space-2); justify-content: center; }
+.sheet__btn { padding: var(--space-1) var(--space-3); }
+
+/* Below the small-screen width the Dock is hidden and one window fills the stage (WindowFrame). */
+@media (max-width: 1099px) {
+  .dock-wrap { display: none; }
+  .menubar__labels, .menubar .vu { display: none; }
+}

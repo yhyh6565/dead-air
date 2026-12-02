@@ -9,6 +9,9 @@ import { PERSONA_FIELDS } from '../../src/data/persona';
 import { SITE } from '../../src/data/site';
 import { ARCHIVE, ENDINGS } from '../../src/data/endings';
 import { COLLEAGUE_STAFF, CONTAMINATION, ECHO_LINES } from '../../src/data/contamination';
+import { NOTES, type Note } from '../../src/data/notes';
+import { CHAT } from '../../src/data/chat';
+import { DEFAULT_PERSONA } from '../../src/data/persona';
 import type { Letter } from '../../src/data/types';
 import { ACTS, READ_MS } from '../../src/data/timings';
 import { arrivalMs, barEnds, bySentTime, sentMin } from '../../src/state/schedule';
@@ -148,6 +151,8 @@ describe('fourth wall (copy.md)', () => {
     ['ladder', LADDER.map((l) => ({ sender: l.sender, sentFrom: l.sentFrom, text: l.text }))],
     ['handoff', HANDOFF],
     ['staff', STAFF],
+    ['notes', NOTES.map((n) => [n.author, n.file, n.subject, n.banner, n.lines])],
+    ['chat', CHAT],
     ['persona', PERSONA_FIELDS.map((f) => ({ label: f.label, value: f.value }))],
     ['site', SITE],
     ['archive', ARCHIVE],
@@ -170,11 +175,105 @@ describe('fourth wall (copy.md)', () => {
     }
   });
 
+  it('notes and chat have no exclamation marks', () => {
+    for (const s of stringsOf([NOTES.map((n) => [n.subject, n.banner, n.lines]), CHAT])) expect(s, s).not.toContain('!');
+  });
+
   it('uses {name} only in L5 and the final letter', () => {
     for (const l of LETTERS.filter((x) => x.kind !== 'final')) {
       for (const s of letterStrings(l)) expect(s, l.id).not.toMatch(NAME_SLOT);
     }
     for (const l of LADDER.filter((x) => x.level < 5)) expect(l.text, `L${l.level}`).not.toMatch(NAME_SLOT);
     for (const s of stringsOf([HANDOFF, STAFF, SITE, ARCHIVE])) expect(s).not.toMatch(NAME_SLOT);
+  });
+});
+
+// Predecessor notes (design v7 section 7.3, game design section 8).
+const PERSONA_NAMES = [DEFAULT_PERSONA.name, DEFAULT_PERSONA.cat];
+
+/** Problems found in one note; empty when it passes. */
+function lintNote(n: Note): string[] {
+  const out: string[] = [];
+  const strings = stringsOf([n.lines, n.subject ?? '', n.banner ?? '']);
+  for (const s of strings) {
+    if (s.includes('!')) out.push(`exclamation: "${s}"`);
+    if (BANNED.test(s)) out.push(`banned word: "${s}"`);
+    for (const p of PERSONA_NAMES) if (new RegExp(`\\b${p}\\b`, 'i').test(s)) out.push(`persona name ${p}: "${s}"`);
+  }
+  if (n.lines.filter((l) => l.hidden).length > 1) out.push('more than one hidden line');
+  if (n.id !== 'nd06') {
+    if (n.lines.length === 0) out.push('no lines');
+    if (n.id !== 'nd07') {
+      const clock = n.triggers.filter((t) => t.kind === 'clock').map((t) => t.min);
+      const cap = n.id === 'nd04' ? 160 : 215;
+      if (clock.length === 0 || Math.min(...clock) > cap) out.push(`clock trigger missing or later than ${cap}`);
+    }
+  }
+  return out;
+}
+
+describe('predecessor notes', () => {
+  const written = NOTES.filter((n) => n.id !== 'nd06');
+
+  it('pass the note lint', () => {
+    for (const n of NOTES) expect(lintNote(n), n.id).toEqual([]);
+  });
+
+  it('the lint catches a planted bad note', () => {
+    const base = NOTES.find((n) => n.id === 'nd02')!;
+    const bad: Note = {
+      ...base,
+      lines: [
+        { id: 'x-1', text: 'Good luck, Jamie!' },
+        { id: 'x-2', text: 'Do not save the game.', hidden: 'a' },
+        { id: 'x-3', text: 'b', hidden: 'c' },
+      ],
+      triggers: [{ kind: 'clock', min: 230 }],
+    };
+    const found = lintNote(bad).join('\n');
+    for (const w of ['exclamation', 'banned word', 'persona name', 'more than one hidden', 'clock trigger']) expect(found).toContain(w);
+  });
+
+  it('have unique file names and ids', () => {
+    expect(new Set(NOTES.map((n) => n.file)).size).toBe(NOTES.length);
+    expect(new Set(NOTES.map((n) => n.id)).size).toBe(NOTES.length);
+  });
+
+  it('chain author to forCode: ND-01 for ND-02, up to ND-06 for ND-07', () => {
+    for (let i = 1; i <= 6; i++) {
+      const n = NOTES.find((x) => x.id === `nd0${i}`)!;
+      expect(n.author.code).toBe(`ND-0${i}`);
+      expect(n.forCode).toBe(`ND-0${i + 1}`);
+    }
+    expect(NOTES.find((n) => n.id === 'nd07')!.forCode).toBe('the next desk');
+  });
+
+  it('every written note is signed by its author and carries one wrong line', () => {
+    for (const n of written) {
+      expect(n.lines.at(-1)!.text, n.id).toBe(n.author.name);
+      expect(n.lines.some((l) => l.hidden), n.id).toBe(true);
+    }
+  });
+
+  it('Team logs for ND-01 to ND-05 end 04:45 File changed.; R. does not', () => {
+    for (const e of STAFF) {
+      const last = e.log.at(-1)!;
+      if (e.code === 'ND-06') expect(last.at).toBe('04:44');
+      else expect(`${last.at} ${last.text}`, e.code).toBe('04:45 File changed.');
+    }
+  });
+
+  it('chat file cards match the notes and Dana says Need one more.', () => {
+    const cards = CHAT.filter((c) => c.file);
+    expect(cards.map((c) => [c.file, c.from, c.time])).toEqual([['nd06', 'R.', '04:44'], ['nd05', 'K.', '04:45']]);
+    expect(cards.every((c) => c.deactivated)).toBe(true);
+    expect(CHAT.find((c) => c.id === 'C4-dana')!.text).toBe('Need one more.');
+  });
+
+  it('the Canal Row letter is an anonymous wrong letter on R2', () => {
+    const l = LETTERS.find((x) => x.id === 'A2-lastshift')!;
+    expect([l.sender, l.kind, l.rules]).toEqual(['Anonymous', 'wrong', ['R2']]);
+    expect(l.lines.at(-1)!.text).toBe('I only wanted someone to know it is lit.');
+    expect(LETTERS.some((x) => (x.kind as string) === 'staff')).toBe(false);
   });
 });

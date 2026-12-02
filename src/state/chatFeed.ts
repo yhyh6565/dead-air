@@ -25,10 +25,10 @@ function happened(g: Src, e: ChatEvent): boolean {
 
 export const due = (g: Src, l: ChatLine) => (l.at !== undefined && l.at <= g.clock) || (l.on !== undefined && happened(g, l.on));
 
-/** Scripted lines due now. A deactivated colleague keeps only the lines they had said before they went. */
+/** Scripted lines due now (file cards are not here: they show once their note is delivered, from useDesktop). A deactivated colleague keeps only the lines they had said before they went. */
 export function visibleScripted(g: Src & Pick<GameStore, 'gone'>): ChatLine[] {
   return CHAT.filter((l) => {
-    if (!due(g, l)) return false;
+    if (l.file || !due(g, l)) return false;
     const seen = l.from === 'Dana' || l.from === 'Theo' ? g.gone[l.from] : undefined;
     return seen === undefined || seen.includes(l.id);
   });

@@ -4,11 +4,12 @@ import { getLetter } from '../data/lookup';
 import { fill } from '../data/fill';
 import { LABELS } from './labels';
 import { useReducedMotion } from '../effects/useReducedMotion';
-import { noteScrollBackAttempt } from './scrollBack';
 
 /** Drift speed of the on-air feed, px per second. */
 const DRIFT_PX_PER_S = 8;
 const FALLBACK_ROW_PX = 64;
+/** Each try to scroll back up the inbox counts toward D.'s note (two tries unlock it). */
+const noteScrollBack = () => useGame.getState().noteScrollBack();
 const UP_KEYS = new Set(['ArrowUp', 'PageUp', 'Home']);
 
 export function Inbox() {
@@ -98,13 +99,13 @@ export function Inbox() {
     const onWheel = (e: WheelEvent) => {
       if (e.deltaY < 0) {
         e.preventDefault();
-        noteScrollBackAttempt();
+        noteScrollBack();
       }
     };
     const onKey = (e: KeyboardEvent) => {
       if (UP_KEYS.has(e.key)) {
         e.preventDefault();
-        noteScrollBackAttempt();
+        noteScrollBack();
       }
     };
     el.addEventListener('wheel', onWheel, { passive: false });

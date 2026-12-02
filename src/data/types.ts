@@ -1,5 +1,5 @@
 export type ActNo = 1 | 2 | 3 | 4;
-export type LetterKind = 'real' | 'wrong' | 'ladder' | 'staff' | 'duplicate' | 'final';
+export type LetterKind = 'real' | 'wrong' | 'ladder' | 'duplicate' | 'final';
 
 export interface LetterLine {
   id: string;

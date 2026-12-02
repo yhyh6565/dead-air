@@ -51,7 +51,7 @@ describe('W1 windows', () => {
 
   it('a window fully inside a higher one is covered', () => {
     const open: WindowId[] = ['desk', 'chat', 'browser'];
-    const layout = { ...LAYOUT.shift, browser: { x: 0, y: 0, w: 100, h: 90 } };
+    const layout = { ...LAYOUT.shift, browser: { x: 0, y: 0, w: 100, h: 100 } };
     expect(coveredWindows(open, ['desk', 'chat', 'browser'], layout).sort()).toEqual(['chat', 'desk']);
     expect(coveredWindows(open, ['browser', 'desk', 'chat'], layout)).toEqual([]);
     // In the real layout the Browser overlaps the Desk but does not hide it.

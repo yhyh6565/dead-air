@@ -102,8 +102,17 @@ describe('v6 M2 / M3 counters', () => {
     g().beginFlood();
     g().echo();
     g().markRevealed('x');
+    g().noteScrollBack();
     g().newShift();
-    expect([g().floodCount, g().echoes, g().locked, g().contam.length, Object.keys(g().revealed).length]).toEqual([0, 0, false, 0, 0]);
+    expect([g().floodCount, g().echoes, g().locked, g().contam.length, Object.keys(g().revealed).length, g().scrollUps]).toEqual([0, 0, false, 0, 0, 0]);
+  });
+
+  it('scrollUps counts scroll-back attempts and survives retry', () => {
+    g().signIn();
+    g().noteScrollBack();
+    g().noteScrollBack();
+    g().retry();
+    expect(g().scrollUps).toBe(2);
   });
 });
 

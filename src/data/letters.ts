@@ -216,15 +216,15 @@ export const ACT2_LETTERS: Letter[] = [
   {
     id: 'A2-lastshift',
     act: 2,
-    kind: 'staff',
-    sender: 'J.',
+    kind: 'wrong',
+    sender: 'Anonymous',
     sentAt: '02:27',
     sentFrom: 'Canal Row',
     lines: [
       { id: 'A2-lastshift-1', text: 'I listen to the show from a long way off.' },
       { id: 'A2-lastshift-2', text: 'It is the same at the desk, I think. The lamp, the chair, the mic.' },
       { id: 'A2-lastshift-3', text: 'Keep your hands slow.', hidden: 'They hear the hands before they hear you.' },
-      { id: 'A2-lastshift-4', text: 'Please reject this after you read it.' },
+      { id: 'A2-lastshift-4', text: 'I only wanted someone to know it is lit.' },
     ],
     rules: ['R2'],
   },

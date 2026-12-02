@@ -54,8 +54,9 @@
 }
 
 /* Public site: light, paper-like. Also the default. */
+/* Inside the desktop root the era sets every token (src/shell/era.css); a window body must not reset them. */
 :root,
-[data-surface="public"] {
+[data-surface="public"]:not(:where([data-desktop] *)) {
   --color-bg: #f3f1ec;
   --color-surface: #faf9f6;
   --color-raised: #ffffff;
@@ -73,7 +74,7 @@
 }
 
 /* Desk: dim night-shift UI. */
-[data-surface="desk"] {
+[data-surface="desk"]:not(:where([data-desktop] *)) {
   --color-bg: #14171b;
   --color-surface: #1b1f24;
   --color-raised: #242930;

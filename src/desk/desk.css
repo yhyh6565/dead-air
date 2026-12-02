@@ -1,18 +1,9 @@
-.desk { height: 100vh; overflow: hidden; display: flex; flex-direction: column; background: var(--color-bg); color: var(--color-text); }
-.desk-top { display: flex; align-items: center; gap: var(--space-5); padding: var(--space-3) var(--space-5); background: var(--color-surface); border-bottom: 1px solid var(--color-border); }
-.desk-top__clock { font-size: var(--font-size-4); }
-.desk-top__onair { padding: var(--space-1) var(--space-3); border-radius: var(--radius-pill); border: 1px solid var(--color-border); font-size: var(--font-size-1); color: var(--color-text-muted); }
-.desk-top__onair[data-lit="true"] { background: var(--color-accent-onair); border-color: var(--color-accent-onair); color: var(--color-on-accent); }
-.desk-top__listeners { font-size: var(--font-size-2); color: var(--color-text-muted); }
-.desk-top__code {  margin-left: auto; color: var(--color-text-muted); font-size: var(--font-size-2); }
+.desk { height: 100%; display: flex; flex-direction: column; overflow: hidden; background: var(--color-bg); color: var(--color-text); }
+.desk-head { flex: none; display: flex; align-items: center; justify-content: flex-end; padding: var(--space-2) var(--space-4); background: var(--color-surface); border-bottom: 1px solid var(--color-border); }
+.desk-head__clock { font-size: var(--font-size-3); }
+.desk-grid { flex: 1; display: grid; grid-template-columns: 14rem minmax(0, 1fr); min-height: 0; gap: var(--space-3); padding: var(--space-3); }
+.desk-grid[data-final="true"] { grid-template-columns: minmax(0, 1fr); }
 
-.desk-grid { flex: 1; display: grid; grid-template-columns: 18rem minmax(0, 1fr) 16rem; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; gap: var(--space-4); padding: var(--space-4) var(--space-5); }
-.desk-grid[data-final="true"] { grid-template-columns: minmax(0, 1fr) 16rem; }
-.desk-tabs { grid-column: 1 / -1; display: flex; gap: var(--space-2); }
-.desk-tabs button { padding: var(--space-2) var(--space-4); border: 1px solid var(--color-border-strong); border-radius: var(--radius-2); background: var(--color-surface); color: var(--color-text-muted); }
-.desk-tabs button[data-hint="true"] { border-color: var(--color-accent-focus); box-shadow: 0 0 0 1px var(--color-accent-focus); color: var(--color-text); }
-.desk-tabs button[data-hint="true"]::after { content: ""; display: inline-block; width: 0.5em; height: 0.5em; margin-left: var(--space-2); border-radius: var(--radius-pill); background: var(--color-accent-focus); }
-.desk-tabs button[aria-expanded="true"] { background: var(--color-raised); color: var(--color-text); }
 .desk-h { font-family: var(--font-display); font-size: var(--font-size-3); font-weight: 600; color: var(--color-text-muted); margin-bottom: var(--space-3); }
 .desk-muted { color: var(--color-text-muted); }
 
@@ -33,7 +24,6 @@
 .desk-row__sender { font-size: var(--font-size-2); }
 .desk-row__line { grid-column: 1 / -1; font-size: var(--font-size-1); color: var(--color-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-.desk-centre__main { display: contents; }
 .desk-centre { position: relative; min-height: 0; display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
 .desk-slot { --bar: 0; max-width: 44rem; width: 100%; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-3); padding: var(--space-3) var(--space-4); }
 .desk-slot[data-greyed="true"] { color: var(--color-text-muted); }
@@ -64,11 +54,6 @@
 .desk-btn--primary:hover:not(:disabled) { filter: brightness(1.15); }
 .desk-btn--primary:active:not(:disabled) { filter: brightness(0.9); }
 
-/* Panels (Handoff, Staff) lie over the centre column. */
-.desk-panel { position: absolute; inset: 0; z-index: var(--z-overlay); overflow-y: auto; padding: var(--space-5); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-3); box-shadow: var(--shadow-2); line-height: var(--line-height-body); }
-.desk-panel__close { float: right; }
-/* Bottom fade so a long handoff reads as scrollable. */
-.desk-panel::after { content: ''; display: block; position: sticky; bottom: calc(var(--space-5) * -1); height: var(--space-7); margin: 0 calc(var(--space-5) * -1) calc(var(--space-5) * -1); background: linear-gradient(to bottom, transparent, var(--color-surface)); pointer-events: none; }
 .desk-doc__rules-h { margin: var(--space-5) 0 var(--space-2); font-family: var(--font-display); font-size: var(--font-size-3); }
 .desk-doc__rules { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
 .desk-doc__rule { display: grid; grid-template-columns: var(--space-7) 1fr; gap: var(--space-1) var(--space-2); padding: var(--space-2) var(--space-3); border-radius: var(--radius-2); }
@@ -77,12 +62,9 @@
 .desk-doc__comment { grid-column: 2;  color: var(--color-text-muted); font-style: italic; }
 .desk-doc__by { font-style: normal; color: var(--color-text); }
 .desk-doc__final { margin-top: var(--space-5); }
-.desk-staff { width: 100%; border-collapse: collapse; }
-.desk-staff th, .desk-staff td { text-align: left; vertical-align: top; padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--color-border); }
-.desk-staff__log { list-style: none; margin: var(--space-2) 0 0; padding: 0; font-family: var(--font-mono); font-size: var(--font-size-1); }
 
 /* Chat: the column keeps the desk's height; the lines scroll inside it. */
-.desk-chat { display: flex; flex-direction: column; min-height: 0; position: relative; }
+.desk-chat { display: flex; flex-direction: column; height: 100%; min-height: 0; position: relative; }
 .desk-chat__scroll { flex: 1; min-height: 0; overflow-y: auto; }
 .desk-chat__new { align-self: center; margin-bottom: var(--space-2); font-size: var(--font-size-1); }
 .desk-chat__list { list-style: none; margin: 0 0 var(--space-3); padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
@@ -94,8 +76,6 @@
 .desk-chat__form input { flex: 1; min-width: 0; padding: var(--space-2); border: 1px solid var(--color-border-strong); border-radius: var(--radius-2); background: var(--color-raised); color: var(--color-text); }
 @keyframes desk-chat-in { from { opacity: 0; transform: translateY(var(--space-2)); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .desk-chat__line { animation: none; } }
-/* Narrow screens: keep the desk layout whole and let the page scroll sideways. */
-@media (max-width: 960px) { .desk { min-width: 60rem; } }
 
 /* Review 2 polish: Act 4. The room darkens at the edges and the ON AIR light breathes.
    Everything else on the desk stays calm; this is the one moment the screen changes mood. */
@@ -105,9 +85,7 @@
   background: radial-gradient(ellipse at 50% 40%, transparent 45%, color-mix(in srgb, var(--color-bg) 85%, black) 100%);
   opacity: 0; animation: desk-dim 6s var(--ease) forwards;
 }
-.desk:has(.desk-grid[data-final="true"]) .desk-top__onair[data-lit="true"] { animation: onair-breathe 2.4s ease-in-out infinite; }
 @keyframes desk-dim { to { opacity: 0.6; } }
-.desk-grid[data-final="true"] .desk-tabs { position: relative; z-index: calc(var(--z-overlay) + 1); }
 .desk-final { flex: 1; min-height: 0; display: flex; gap: var(--space-5); align-items: center; }
 .desk-final .desk-letter { align-self: stretch; }
 .desk-final__window { flex: none; width: 9rem; opacity: 0.4; animation: desk-window-in var(--motion-slow) var(--ease) 1; }
@@ -115,7 +93,6 @@
 @keyframes onair-breathe { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-accent-onair) 25%, transparent); filter: brightness(1.15); } }
 @media (prefers-reduced-motion: reduce) {
   .desk-grid[data-final="true"]::after { animation: none; opacity: 0.6; }
-  .desk:has(.desk-grid[data-final="true"]) .desk-top__onair[data-lit="true"] { animation: none; }
 }
 
 /* Sound prompt card: calm, small, over the desk. */
@@ -137,7 +114,6 @@
 .sound-prompt__buttons { display: flex; gap: var(--space-2); justify-content: center; }
 
 /* R.'s file in chat: an attachment chip that "downloads" once, then opens in a Notes window. */
-.desk-chat__pinned { padding-bottom: var(--space-3); margin-bottom: var(--space-3); border-bottom: 1px solid var(--color-border); }
 .desk-file { position: relative; display: flex; align-items: center; gap: var(--space-3); width: 100%; margin-top: var(--space-2); padding: var(--space-2) var(--space-3); text-align: left; background: var(--color-raised); border: 1px solid var(--color-border); border-radius: var(--radius-2); color: var(--color-text); overflow: hidden; }
 .desk-file:hover { border-color: var(--color-border-strong); }
 .desk-file__icon { flex: none; width: 1.5rem; height: 1.9rem; background: var(--color-surface); border: 1px solid var(--color-border-strong); border-radius: 2px; clip-path: polygon(0 0, 70% 0, 100% 22%, 100% 100%, 0 100%);
@@ -149,13 +125,4 @@
 @keyframes desk-file-load { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .desk-file--gone { font-style: italic; color: var(--color-text-muted); background: transparent; border-style: dashed; }
 
-/* The Notes window: a plain text editor over the centre column. */
-.desk-panel[data-kind="notes"] { padding: 0; font-family: var(--font-mono); font-size: var(--font-size-2); background: var(--color-raised); }
-.desk-panel[data-kind="notes"] > :not(.desk-notes__bar):not(.desk-panel__close) { margin-left: var(--space-5); margin-right: var(--space-5); }
-.desk-panel[data-kind="notes"] > p:not(.desk-notes__bar) { margin-top: var(--space-2); }
-.desk-notes__bar { position: sticky; top: 0; z-index: 1; margin: 0 0 var(--space-4); padding: var(--space-2) var(--space-4); text-align: center; font-family: var(--font-ui); font-size: var(--font-size-1); color: var(--color-text-muted); background: var(--color-surface); border-bottom: 1px solid var(--color-border); }
-.desk-panel[data-kind="notes"] .desk-panel__close { position: sticky; top: var(--space-1); z-index: 2; float: right; margin: calc(var(--space-7) * -1 + var(--space-3)) var(--space-3) 0 0; padding: var(--space-1) var(--space-3); font-size: var(--font-size-1); }
-.desk-panel[data-kind="notes"] .desk-h { font-family: var(--font-mono); font-size: var(--font-size-2); color: var(--color-text); }
-.desk-panel[data-kind="notes"] .desk-doc__rules-h { font-family: var(--font-mono); font-size: var(--font-size-2); }
-.desk-panel[data-kind="notes"]::after { background: linear-gradient(to bottom, transparent, var(--color-raised)); }
 @media (prefers-reduced-motion: reduce) { .desk-file__bar { animation: none; } }
