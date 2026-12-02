@@ -1,0 +1,13 @@
+# Tasks: desktop-shell
+
+- [x] 1. Desktop root with era attributes, shared ticker, skip link, era break hook, wallpaper. Test: `tests/shell/judge.test.tsx`, `tests/desk/era.test.tsx`; four eras change tokens on the root.
+- [x] 2. Menu bar: logo, system name, top window, labels, mic meter, ON AIR, listeners, sound toggle, desk code, clock with prelude and two-clock rule. Test: `tests/shell/menubar.test.tsx`; `tests/state/format.test.ts` (menu clock properties).
+- [x] 3. Dock: seven items, dimmed before sign-in, roving tabindex, badges, dots, Trash opens the Trash folder. Test: `tests/shell/dock.test.tsx`.
+- [x] 4. Window frame and layer: fixed layouts, round buttons (Close real, two decoration), raise on press and focus, covered windows inert, Escape, F6, "Not now.", small-screen rule. Test: `tests/shell/windows.test.tsx`, `tests/state/desktop.test.ts`.
+- [x] 5. Banner host: one at a time, 6 s and 10 s, no focus, waits while locked, press behaviour. Test: `tests/shell/banner.test.tsx`.
+- [x] 6. Sound sheet at the first desk sign-in. Test: `tests/audio/audio.test.tsx`.
+- [x] 7. Era surfaces for menu bar, Dock (strip, text row, hidden items), wallpaper, frames. Test: `tests/desk/era.test.tsx`, `tests/a11y/a11y.test.tsx` (contrast in every era, axe).
+- [x] 8. Flood clones the desktop root and skips the banner layer; node cap. Test: `tests/effects/flood.test.tsx`, `tests/effects/floodNodes.test.tsx`.
+- [x] 9. Bridge: sign-in opens Desk and Chat, delivers R.'s file once, page from phase, retry and new-shift resets, ending closes windows. Test: `tests/state/desktopBridge.test.ts`.
+- [x] 10. Judge paths `?press=1`, `?act=N&exposure=N`. Test: `tests/shell/judge.test.tsx`, `tests/state/url.test.ts`.
+- [ ] 11. Directory banner when Dana or Theo is deactivated (R28). Not built: `store.ts` and the bridge never push a Directory banner. Test: deactivate Dana, one banner "PR-02 is no longer active." that opens the Team page.

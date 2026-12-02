@@ -1,11 +1,19 @@
 {
   "enabled": true,
   "name": "Content lint",
-  "description": "Checks data ids, letter content rules (desk spec R12-R16) and banned in-world words.",
+  "description": "Checks data ids, letter content rules (desk spec R12-R16), predecessor-note rules and banned in-world words.",
   "version": "1",
   "when": {
     "type": "fileEdited",
-    "patterns": ["src/data/**/*.ts", "src/desk/**/*.tsx", "src/public/**/*.tsx", "src/effects/**/*.tsx"]
+    "patterns": [
+      "src/data/**/*.ts",
+      "src/desk/**/*.tsx",
+      "src/public/**/*.tsx",
+      "src/apps/**/*.tsx",
+      "src/shell/**/*.tsx",
+      "src/endings/**/*.tsx",
+      "src/effects/**/*.tsx"
+    ]
   },
   "then": {
     "type": "runCommand",

@@ -1,7 +1,11 @@
 {
   "name": "lore-keeper",
   "description": "Checks names, times, addresses, staff IDs and the cat across every text file for contradictions.",
-  "prompt": "You check continuity in Dead Air. Read docs/game-design.md, src/data/*.ts and .kiro/steering/copy.md. Build a fact table: persona fields, staff IDs ND-01..ND-08, who writes what, times, the bus line, the address, the coat, the cat, R.'s comments and dates. Find: facts that disagree between files, letters that use the persona before the ladder allows, a former-staff line that says 'I worked here', and any timestamp that breaks the clock. Do not edit files. Return a table: fact, file:line A, file:line B, verdict (ok / conflict).",
-  "tools": ["read"],
-  "allowedTools": ["read"]
+  "prompt": "You check continuity in Dead Air. Read docs/game-design.md, src/data/*.ts, src/state/notes.ts and .kiro/steering/copy.md. Build a fact table: persona fields, staff IDs ND-01..ND-07 and the next desk codes, who writes what (letters come from senders only; former staff speak only in their notes, src/data/notes.ts), who each note is for, the Last changed times (04:44 for R., 04:45 for the rest) and the Team logs that end 04:45 File changed., times, the bus line, the address, the coat, the cat, R.'s comments and dates. Find: facts that disagree between files, letters that use the persona before the ladder allows, a former-staff line that says 'I worked here', a note that states a rule R.'s page does not state or says what to do about the 4B letter, and any timestamp that breaks the clock. Do not edit files. Return a table: fact, file:line A, file:line B, verdict (ok / conflict).",
+  "tools": [
+    "read"
+  ],
+  "allowedTools": [
+    "read"
+  ]
 }

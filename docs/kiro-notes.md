@@ -47,12 +47,7 @@ Takeaway for the write-up: specs + property tests + content lint caught 1 and 2 
 ## Review 2 (2026-11-30)
 - Verdict: ship after 3 small fixes, no blockers. Fixed: inbox newest-first; Act 4 dims at the edges and ON AIR breathes; ND-07 "On shift" turns to "Missing".
 - The inbox sort first made every tick write the store, which slowed the balance sim past the 5 s test timeout on CI (PR passed, deploy failed on a slower runner). Fixed both: no write when order is unchanged, and a 30 s timeout for the sim. "Green once on CI" is not "green on every runner".
-- Demo shots (live site):
-  1. Base URL -> footer Staff -> confirm HR rows (address, bus, cat, coat, key).
-  2. `?press=1` -> open a letter, move the cursor over the lines (spotlight) -> open R.'s handoff-notes.txt in chat.
-  3. `?press=1&act=2` -> select a letter, sweep the mouse fast (VU red, text breaks).
-  4. `?press=1&act=2` -> approve the top letter each time; yellow coat -> bus -> cat in 4B -> key arrive about 20 s apart.
-  5. `?press=1&act=4` -> wait for the dim -> Approve -> letter read -> Staff: ND-07 turns to Missing.
+- Demo shots: see the v7 list below.
 
 ## Expert reviews and 8 fixes (2026-11-30)
 - Two independent reviewer agents: game expert 6.0/10 (visual effects 5.5 the weakest), UI/UX 7.3/10. Both agreed: strong writing and rules, flat grey desk, muddy cursor reveal, Approve looked disabled.
@@ -64,3 +59,13 @@ Takeaway for the write-up: specs + property tests + content lint caught 1 and 2 
 ## v6: three late mechanics (2026-12-01)
 The user lifted the feature freeze for three horror mechanics. Design doc first (`docs/design-v6-horror.md`), then code. Rules stayed pure functions in `rules.ts` with fast-check properties; the screen flood works on a cloned DOM overlay so React never loses sync; the hand-written contamination lines live in `src/data/contamination.ts` and pass the same content lint as everything else.
 
+## v7: the whole game on one desktop (2026-12-02)
+The user chose to frame the whole game as one fictional workstation. The design went through an independent review (4 blockers, 12 should-fix items) before any code; the review caught that the desktop store had to be in the shared contract, that two stores needed one bridge file, and that banners in Act 3 would pile up. The parent wrote the contract (types, layout, desktop store, note rule, ticker, stubs) with tests, then three agents built the shell, the apps and the state in separate git worktrees with exclusive files, and merged with C, A, B order. The `.kiro` specs were rewritten from the code: desktop-shell, apps, predecessor-notes were added and public-site, desk, game-state, text-effects, audio and endings were rewritten.
+
+### Demo shots (under 3 minutes, v7)
+1. 0:00-0:20 The bare desktop, Mail badge, the offer email, press "Open the staff portal". Hold on the whole desktop first.
+2. 0:20-0:45 Browser: confirm address, bus, cat, coat. Sign in, press "Keep it quiet".
+3. 0:45-1:15 `?press=1` start: Desk and Chat open, the banner from R., press the file (0.9 s download), Notes opens. Hover a comment; in a letter the spotlight shows a hidden line.
+4. 1:15-1:50 On air: ON AIR lights in the menu bar, the inbox scrolls, the mic meter goes red, text breaks. The desktop falls to 1998 with the 650 ms break. Hold.
+5. 1:50-2:25 1986, then 1974. The menu clock reads 04:45 while the Desk header says "Shift 03:10". The Trash icon turns full; open it.
+6. 2:25-2:50 The 4B letter, Vic reads it, the Browser opens the Team page, ND-07 changes to Missing.

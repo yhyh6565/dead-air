@@ -1,14 +1,17 @@
 {
   "enabled": true,
   "name": "Reduced-motion check",
-  "description": "When a new effect component is created, check it has a prefers-reduced-motion fallback.",
+  "description": "When a new effect or shell component is created, check it has a prefers-reduced-motion fallback.",
   "version": "1",
   "when": {
     "type": "fileCreated",
-    "patterns": ["src/effects/**/*.tsx"]
+    "patterns": [
+      "src/effects/**/*.tsx",
+      "src/shell/**/*.tsx"
+    ]
   },
   "then": {
     "type": "askAgent",
-    "prompt": "A new effect component was created. Open it and check four things: (1) it uses useReducedMotion or a prefers-reduced-motion media query; (2) with reduced motion it swaps text instantly, with no drift, shake or auto-scroll; (3) the native cursor stays visible; (4) pointer and scroll handlers write CSS variables and do not set React state. Fix anything missing. Report the result in one line."
+    "prompt": "A new effect or shell component was created (effects, banners, era changes and window changes count). Open it and check four things: (1) it uses useReducedMotion or a prefers-reduced-motion media query; (2) with reduced motion it swaps text instantly, with no drift, shake, slide, era break or auto-scroll; (3) the native cursor stays visible; (4) pointer and scroll handlers write CSS variables and do not set React state. Fix anything missing. Report the result in one line."
   }
 }
