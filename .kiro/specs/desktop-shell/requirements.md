@@ -1,0 +1,63 @@
+# Spec: desktop-shell (menu bar, Dock, windows, banners, era) -- requirements (EARS)
+
+Source: docs/game-design.md v7, sections 3, 9, 10, 15, 16.
+
+## Root
+R1. The system shall render the whole game inside one desktop root (`[data-desktop]`) with a menu bar, a wallpaper, a Dock, a layer of windows and a layer for banners.
+R2. The system shall name itself "Night Signal Workstation" and show "Night Signal" in the menu bar. It shall use its own logo and icons (CSS and inline SVG), system fonts, and no image, audio or font files.
+R3. When the page loads without parameters, the system shall open the Mail window alone, with the offer email.
+R4. The system shall run one clock loop (`startTicker`) for the shift. A second caller shall not start a second loop.
+
+## Menu bar
+R5. The menu bar shall show the logo, "Night Signal", the name of the window on top (or "Desktop"), the labels File, View and Help (not interactive), the sound toggle and the clock.
+R6. From sign-in on, the menu bar shall also show the desk-mic meter (12 segments), the ON AIR light, and the desk code. The ON AIR light shall be lit from Act 2 on.
+R7. From Act 2 on, the menu bar shall show the live listener count: a slow drift around 1,284 plus one per exposure.
+R8. Before sign-in the clock shall show the workstation time, 00:52 at load, one minute per 20 s, never past 00:59.
+R9. After sign-in the menu clock shall equal the shift clock at exposure 0 and 1, run 7 minutes ahead at exposure 2 (never past 04:45), and read 04:45 from exposure 3. The shift clock shall always be shown in the Desk window header.
+
+## Dock
+R10. The Dock shall hold, in this order and in every era: Mail, Browser, Desk, Chat, Notes, a divider, Files, Trash. It shall be a toolbar: arrow keys, Home and End move between items, one item is in the tab order, Enter or Space opens the window and moves focus into it.
+R11. Before sign-in the Desk, Chat, Notes, Files and Trash items shall be dimmed (`aria-disabled`) and shall not open. Mail and Browser shall open.
+R12. A Dock item shall show a dot while its window is open. Mail shall show a badge for unread mail, Chat for messages that arrived while its window was closed, Files for new files in Downloads. Trash shall report full or empty.
+R13. Trash shall open the Files window on the Trash folder. Files shall open it on Downloads.
+
+## Windows
+R14. The system shall give each window a fixed place from `LAYOUT` (percent of the stage). Windows shall not be dragged or resized.
+R15. A window shall have a title bar with the app name and the file or page it shows, and three round buttons. Only Close shall be a button; the other two shall be decoration with `aria-hidden`.
+R16. Pressing a window, or giving it keyboard focus, shall bring it to the front.
+R17. A window fully covered by a window above it shall be `inert`.
+R18. The window DOM order shall be desk, chat, notes, mail, files, browser in every state. Stacking shall use `z-index` only.
+R19. Before sign-in only Mail and Browser shall open. At sign-in the system shall close Mail and Browser and open Desk and Chat with Desk in front. At an ending the system shall close every window except the Browser after 2.5 s.
+R20. Close on the Desk shall never close it. From the 1986 era Close on Chat shall also refuse. A refusal shall show "Not now." in the title bar for 1.5 s and announce it politely.
+R21. Escape shall close the focused window except the Desk and return focus to its Dock item. F6 and Shift+F6 shall move focus between open windows.
+R22. A "Skip to Desk" link shall be the first control (or "Skip to windows" before sign-in).
+R23. Where the viewport is under 1100 px wide, the system shall show one window at full size (the Desk, else the top window), a "best on a desktop" note, and no other window.
+
+## Banners
+R24. A banner shall show at most one at a time at the top right: the app name, an optional sender, one line of text. It shall stay 6 s (10 s under reduced motion), or until pressed, and shall never take keyboard focus.
+R25. Pressing a banner shall bring its window forward, with its folder or page, or open its note in Notes. If R.'s file is on screen in Notes, a banner for another note shall point to Files instead.
+R26. While the screen is locked by a flood, a new banner shall wait. The banner layer shall be a polite live region.
+R27. From Act 3 on, only Directory banners shall show; notes and file moves shall give a badge only. The queue shall hold at most three banners.
+R28. When Dana or Theo is deactivated, a Directory banner "PR-02 is no longer active." or "EN-01 is no longer active." shall show and open the Team page on press.
+
+## Era decay
+R29. The root shall carry `data-era` from exposure: 0 = 2026, 1 = 1998, 2 = 1986, 3 and 4 = 1974. The era shall never move forward within a shift.
+R30. The menu bar, Dock, wallpaper and window frames shall all change with the era:
+
+| Era | Menu bar | Dock | Wallpaper | Window frames |
+|---|---|---|---|---|
+| 2026 | Frosted, rounded | Floating, rounded | Cool gradient | Rounded, soft shadow, round buttons |
+| 1998 | Grey bevel | Flat strip along the bottom | Flat teal | Square bevels, square buttons |
+| 1986 | Amber text line | Text row `1 Mail  2 Browser ...` | Black | Dashed boxes, `[x]` for Close |
+| 1974 | Red, broken | Mail and Browser hidden until hover or focus | Dark red, a lit window | Torn bands |
+
+R31. Each fall to a later era shall play a 650 ms break. Where the user prefers reduced motion, the era shall swap with no break.
+R32. Blur (`backdrop-filter`) shall be used only on the menu bar and Dock in the 2026 era.
+R33. Text and clocks shall keep at least 4.5:1 contrast in every era, in every window.
+
+## Sound sheet
+R34. The first time the desk opens in Act 1, a sheet under the menu bar shall offer "Turn sound on" and "Keep it quiet" and shall not be asked again (localStorage `deadair.sound`).
+
+## Judge paths
+R35. `?press=1` shall land on Desk and Chat only, Desk in front, the Dock fully lit, with the R. banner after 1.2 s. `?act=N&exposure=N` shall do the same with the era from the exposure; notes already due shall be present with badges and no banner.
+R36. During the shift the Browser shall open on the station home page and the offer email's portal line shall be plain text.

@@ -1,11 +1,15 @@
 {
   "enabled": true,
-  "name": "Test state rules on save",
-  "description": "Runs the state tests whenever a state file or a state test is saved.",
+  "name": "Test on save",
+  "description": "Runs the tests whenever a state file, a shell file or a test is saved.",
   "version": "1",
   "when": {
     "type": "fileEdited",
-    "patterns": ["src/state/**/*.ts", "tests/**/*.test.ts"]
+    "patterns": [
+      "src/state/**/*.ts",
+      "tests/**/*.test.ts",
+      "tests/**/*.test.tsx"
+    ]
   },
   "then": {
     "type": "runCommand",
