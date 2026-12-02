@@ -1,11 +1,14 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useGame } from '../state/store';
 import { useDesktop } from '../state/desktop';
 import { feedKey } from '../state/chatFeed';
+import { eraFor } from '../state/era';
+import { useReducedMotion } from '../effects/useReducedMotion';
 import { ICONS, type DockId } from './icons';
 import { focusFrame } from './WindowLayer';
 import { APP_NAME, SHELL } from './labels';
 import type { WindowId } from './layout';
+import { PRESS_MS, canBeIgnored, ignoredPress } from './motion';
 
 /** Fixed order in every era. The divider sits before Files. */
 export const DOCK_ORDER: readonly DockId[] = ['mail', 'browser', 'desk', 'chat', 'notes', 'files', 'trash'];
@@ -24,7 +27,16 @@ export function Dock() {
     const k = feedKey(g);
     return k ? k.split('|').length : 0;
   });
+  const era = useGame((g) => eraFor(g.exposure));
+  const reduced = useReducedMotion();
   const [cur, setCur] = useState(0);
+  // The press state of an item (bounce, inset, blink). Era 3 has none; it ignores some presses instead.
+  const [pressed, setPressed] = useState<{ id: DockId; n: number } | null>(null);
+  useEffect(() => {
+    if (!pressed) return;
+    const t = window.setTimeout(() => setPressed(null), PRESS_MS[era] || 200);
+    return () => window.clearTimeout(t);
+  }, [pressed, era]);
   const refs = useRef<Record<string, HTMLButtonElement | null>>({});
 
   // Chat is read while its window is open; lines that arrive after that light the badge.
@@ -42,6 +54,11 @@ export function Dock() {
 
   const run = (id: DockId) => {
     if (!dockEnabled(id, phase)) return;
+    if (!reduced) {
+      setPressed((p) => ({ id, n: (p?.n ?? 0) + 1 }));
+      // Era 3: every 5th press of a window other than the Desk or Chat does nothing, and never during a flood.
+      if (era === 3 && canBeIgnored(id) && !useGame.getState().locked && ignoredPress()) return;
+    }
     const d = useDesktop.getState();
     const win: WindowId = id === 'trash' ? 'files' : id;
     if (id === 'trash') d.setFolder('trash');
@@ -67,7 +84,8 @@ export function Dock() {
           const enabled = dockEnabled(id, phase);
           const n = enabled ? badge(id) : 0;
           const win = id === 'trash' ? 'files' : id;
-          const running = enabled && open.includes(win) && (id === 'trash' ? folder === 'trash' : id === 'files' ? folder !== 'trash' : true);
+          const windows = id === 'browser' ? open.filter((w) => w === 'browser' || w === 'browser2').length : open.includes(win) ? 1 : 0;
+          const running = enabled && windows > 0 && (id === 'trash' ? folder === 'trash' : id === 'files' ? folder !== 'trash' : true);
           const state = id === 'trash' ? (trashFull ? SHELL.trashFull : SHELL.trashEmpty) : null;
           return (
             <span key={id} className="dock__slot">
@@ -79,6 +97,8 @@ export function Dock() {
                 data-dock={id}
                 data-n={i + 1}
                 data-running={running ? 'true' : undefined}
+                data-count={running && windows > 1 ? windows : undefined}
+                data-press={pressed?.id === id && era !== 3 ? 'true' : undefined}
                 data-full={id === 'trash' ? String(trashFull) : undefined}
                 aria-disabled={enabled ? undefined : 'true'}
                 tabIndex={i === cur ? 0 : -1}
@@ -91,7 +111,7 @@ export function Dock() {
                 <span className="sr-only">
                   {n > 0 ? `, ${n} ${id === 'files' ? SHELL.newFiles : SHELL.unread}` : ''}
                   {state ? `, ${state}` : ''}
-                  {running ? ', open' : ''}
+                  {running ? (windows > 1 ? `, ${windows} windows open` : ', open') : ''}
                 </span>
               </button>
             </span>

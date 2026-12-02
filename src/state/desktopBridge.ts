@@ -45,6 +45,9 @@ export function startDesktopBridge(): () => void {
   let prevEnding = useGame.getState().ending;
   // Directory banners already shown this shift (a colleague deactivated). Kept across retry.
   const announced = new Set<string>();
+  // Scene B: the second Browser window opens once per shift when exposure rises to 3 during play.
+  let prevExposure = useGame.getState().exposure;
+  let sceneBDone = false;
   let frame: unknown = null;
   let nd06Timer: ReturnType<typeof setTimeout> | null = null;
   let endTimer: ReturnType<typeof setTimeout> | null = null;
@@ -68,15 +71,20 @@ export function startDesktopBridge(): () => void {
     const d = useDesktop.getState();
     const phase = g.phase;
 
-    if (g.deskCode > prevCode) d.resetForShift();
+    if (g.deskCode > prevCode) {
+      d.resetForShift();
+      sceneBDone = false;
+    }
     prevCode = g.deskCode;
 
     if (phase !== prevPhase) {
       const from = prevPhase;
       prevPhase = phase;
+      prevExposure = g.exposure; // a jump or a sign-in is never a rise
       clearTimers();
       useDesktop.getState().setPage(pageFor(phase, g.ending));
       if (phase === 'public' && from === 'ending') {
+        sceneBDone = false;
         useDesktop.getState().resetAll();
       } else if (phase === 'desk') {
         const jumped = g.act > 1;
@@ -103,6 +111,10 @@ export function startDesktopBridge(): () => void {
     if (phase === 'ending' && g.ending !== prevEnding) useDesktop.getState().setPage(pageFor(phase, g.ending));
     prevEnding = g.ending;
     if (phase === 'desk') {
+      if (!sceneBDone && prevExposure >= 1 && prevExposure < 3 && g.exposure >= 3) {
+        sceneBDone = true;
+        useDesktop.getState().openWindow('browser2');
+      }
       deliverDue(false);
       if (g.contam.length === 0) announced.clear();
       for (const c of g.contam) {
@@ -111,6 +123,7 @@ export function startDesktopBridge(): () => void {
         useDesktop.getState().pushBanner({ app: 'Directory', text: `${COLLEAGUE_STAFF[c.who].code} is no longer active.`, target: 'browser', page: 'team' });
       }
     }
+    prevExposure = g.exposure;
   };
 
   const schedule = () => {

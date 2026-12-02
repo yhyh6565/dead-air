@@ -285,6 +285,21 @@ Each exposure moves the whole desktop one era back: menu bar, Dock, wallpaper an
 
 From 1986 on, Close on Chat answers "Not now." as the Desk always does.
 
+### 9.2a Motion decays with the era
+One idea: the machine's motion wears out with the desktop. Windows, the Dock and the Browser each move the way their era's machine did. Under reduced motion every row is "instant, nothing else": no grow, flash, draw, tear, bounce, blink, delay or ignored press.
+
+| Era | Window opens / closes | Window comes forward | Dock press | Browser page change |
+|---|---|---|---|---|
+| 0 (2026) | Grows from its Dock icon (scale 0.94 to 1 with a fade, 200 ms); closing shrinks back to the icon (150 ms) | The shadow lifts | The icon bounces once (6 px, 300 ms) | A thin loading bar under the address bar, 400 ms |
+| 1 (1998) | No easing: it pops in, and the frame flashes an outline once (120 ms). Closing is instant | Instant | No bounce; the icon looks pressed (160 ms) | A wait cursor over the Browser for 400 ms; the page is there at once |
+| 2 (1986) | Drawn top to bottom in 10 steps (300 ms); closing wipes up (300 ms) | Instant | The label blinks once (400 ms) | The page prints line by line, 400 ms |
+| 3 (1974) | Opens 250 ms late, torn and red for 250 ms, then settles; closing tears out (200 ms) | Every third time, one frame of jitter (50 ms) | Every 5th press of Mail, Browser, Notes, Files or Trash does nothing; the next one works. Never the Desk or Chat icon, never while the screen is locked by a flood | The page is half broken for 300 ms, then whole |
+
+A closing window stays on screen (inert, hidden from screen readers) until its close motion ends, then goes. Focus moves to its Dock icon at once, as before. The Desk, input and Escape are never delayed by motion.
+
+### 9.2b Scene B: a second Browser window
+When exposure rises to 3 during play, once per shift, a second Browser window opens by itself, with no banner. It never opens before sign-in or on a `?act` jump. It sits to the right of the Desk's Reject and Approve buttons (it never covers them) and is titled "Browser - Staff portal". Its address bar reads `staff.nightsignal.fm`. It shows the person's own confirmed details, read only: name, 212 Hale Street Apt 4B, the Line 2 bus to Hale & 9th, the cat, the yellow raincoat, the key under the mat, emergency contact "None on file." Its last line is "Last confirmed 04:45." It opens with the era 3 motion (instantly under reduced motion) and takes keyboard focus once, unless a text field has it. F6 reaches it and Escape closes it. It does not come back in that shift. While both Browser windows are open the Browser Dock item shows two running dots.
+
 ### 9.3 The two clocks
 The menu-bar clock is the workstation clock. The shift clock is in the Desk window header, and it is the only one that decides the ending.
 
@@ -328,7 +343,7 @@ The shift log ends. The next desk code signs in at the start of the same act, on
 |---|---|
 | none | Offer email in Mail, the full flow |
 | `?press=1` | Skips Act 0. A ready desk: Desk and Chat windows open, Desk focused, Act 1, default persona (Jamie, Miso), menu clock on shift time, the R. banner appears after 1.2 s. No other window is open. No sound card. The Dock is fully lit. The Browser, if opened, shows the station home page; the Mail window, if opened, shows the offer email with no link |
-| `?act=N&exposure=N` | Jump for testing, same windows as `?press=1`, era from the exposure. Notes whose time or condition is already met are present with badges and no banner |
+| `?act=N&exposure=N` | Jump for testing, same windows as `?press=1`, era from the exposure. Scene B (9.2b) does not open on a jump. Notes whose time or condition is already met are present with badges and no banner |
 
 ## 14. Words and voice
 
@@ -340,11 +355,11 @@ Not used anywhere: Apple logos, icons, fonts or the name macOS. No red, yellow a
 
 ## 15. Accessibility
 
-- **Keyboard.** A "Skip to Desk" link is first. Tab order: menu bar controls, then the Dock, then the windows in a fixed order (Desk, Chat, Notes, Mail, Files, Browser), never the visual stacking order. The Dock is a toolbar: arrow keys move, Enter or Space opens or brings the app forward and moves focus into its window. F6 and Shift+F6 cycle open windows. Escape closes the focused window (not the Desk) and returns focus to its Dock icon. Banners never take focus; their app is reached from the Dock badge (Files and Trash are always in the Dock).
+- **Keyboard.** A "Skip to Desk" link is first. Tab order: menu bar controls, then the Dock, then the windows in a fixed order (Desk, Chat, Notes, Mail, Files, Browser, and the second Browser when it is open), never the visual stacking order. The Dock is a toolbar: arrow keys move, Enter or Space opens or brings the app forward and moves focus into its window. F6 and Shift+F6 cycle open windows. Escape closes the focused window (not the Desk) and returns focus to its Dock icon. Banners never take focus; their app is reached from the Dock badge (Files and Trash are always in the Dock).
 - **Focus and covering.** A window that gets keyboard focus comes to the front. A window fully covered by another is `inert`, so Tab never lands in something you cannot see.
 - **Windows** are labelled regions. Two of the round buttons are decoration (`span aria-hidden`); Close is a real button. Where Close answers "Not now.", it stays a button with `aria-disabled` and the answer is announced.
 - **Era decay** never changes order or labels. The Mail and Browser Dock items that vanish in 1974 show on focus and under the cursor. Text and clocks stay at least 4.5:1 against their background in every era.
-- **Reduced motion.** No window open animation, no banner slide, no era break, no inbox auto-scroll (new letters appear in place; the bar still runs), instant hover reveal, instant download. Banners stay 10 s.
+- **Reduced motion.** No window open or close motion, no Dock bounce or flash, no page-change effect, no delayed open, no ignored Dock press (section 9.2a), no banner slide, no era break, no inbox auto-scroll (new letters appear in place; the bar still runs), instant hover reveal, instant download. Banners stay 10 s.
 - **Screen readers.** Banners and the "Not now." answer use a polite live region. Hidden lines are read from a visually hidden label as they are today. The flood announces its text once.
 - **Small screens** (under 1100 px) show the best-on-desktop note and the Desk window only.
 

@@ -51,7 +51,7 @@ No dragging, no resizing. Positions come from `LAYOUT`, in percent of the stage 
 
 ```ts
 // src/shell/layout.ts (contract)
-export type WindowId = 'desk' | 'chat' | 'notes' | 'mail' | 'files' | 'browser';
+export type WindowId = 'desk' | 'chat' | 'notes' | 'mail' | 'files' | 'browser' | 'browser2'; // browser2: scene B (section 6.1)
 export interface Rect { x: number; y: number; w: number; h: number } // percent of stage
 export const SMALL_SCREEN_PX = 1100;
 export const LAYOUT: Record<'pre' | 'shift', Record<WindowId, Rect>> = {
@@ -189,6 +189,26 @@ Dock era variants (A): era 1 flat strip; era 2 text row (`1 Mail  2 Browser ...`
 
 `--noise` is written in steps of 0.1 (A, `useNoise`). Pointer vars are written only on the element under the pointer.
 
+### 6.1 Motion that decays with the era, and scene B
+
+Player-facing table: `docs/game-design.md` 9.2a and 9.2b. How it is built:
+
+| Part | Where | How |
+|---|---|---|
+| Durations | `src/shell/motion.ts` | `WINDOW_MOTION` per era (`openDelay`, `open`, `close`), `PRESS_MS`, `PAGE_MS`, `IGNORE_EVERY` 5, `JITTER_EVERY` 3. The frame writes them to CSS as `--mo-open`, `--mo-delay`, `--mo-close`, so the closing state and the keyframes agree |
+| Keyframes | `src/shell/motion.css` (after `era.css`) | Selectors `.desktop[data-era="n"] .wframe[data-motion="open" or "close"]`; Dock `[data-press]`; Browser `[data-changing]`. Tokens and `--ease` only; no library |
+| Closing state | `WindowFrame.tsx` | When `open` loses the id, the frame keeps rendering with `data-motion="close"`, `inert` and `aria-hidden` until the close time passes. Era 1 and reduced motion skip it. Reopening during the close switches to `open`. The store is unchanged: `open` and `z` drop the id at once, so focus return, Escape and the refusals work as before |
+| Era 0 origin | `WindowFrame.tsx` | A layout effect sets `transform-origin` toward the Dock icon on each open and close |
+| Focus jitter | `WindowFrame.tsx` | Era 3, not reduced: every third time a frame becomes top, `data-jitter` for 50 ms |
+| Ignored press | `Dock.tsx`, `motion.ts` | `ignoredPress()` counts eligible presses in a module counter (per session). Eligible: era 3, not reduced, `useGame.locked` false, item is not Desk or Chat. Every 5th is dropped. Ineligible presses do not count |
+| Page change | `BrowserApp.tsx` | `data-changing` for `PAGE_MS[era]` after the page value changes (not on first show, not reduced) |
+| Reduced motion | all of the above | `useReducedMotion` stops the states from being set, and a `@media (prefers-reduced-motion)` guard in `motion.css` removes what is left |
+| Scene B trigger | `desktopBridge.ts` | `prevExposure` is set on every run and on every phase change, so a sign-in or `?act` jump is never a rise. When `phase === 'desk'`, `sceneBDone` is false and exposure goes from 1 or 2 to 3 or more, it calls `openWindow('browser2')` and sets `sceneBDone`. A new desk code and a new shift reset `sceneBDone`. `browser2` is allowed only while `phase === 'desk'` |
+| Scene B focus | `Desktop.tsx` (`useSceneBFocus`) | When `browser2` joins `open`, focus its frame once unless an input, textarea, select or editable element has focus |
+| Scene B page | `src/apps/DetailsPage.tsx`, `SITE.confirmedStamp`, `PERSONA_FIELDS` | Read only. Name and cat come from `useGame.persona`; the other rows are the persona field values |
+| Layout | `src/shell/layout.ts` | `browser2` in both `LAYOUT` sets: x 42, y 12, w 54, h 70. Reject and Approve end at 37% of the width at 1366x768 and 1440x900, so the window never covers them |
+| Dock | `Dock.tsx` | `dockIdFor('browser2')` is `browser`. The Browser item has `data-count="2"` and a second dot while both are open |
+
 ## 7. Predecessor notes: data and rules
 
 ### 7.1 Data shape (`src/data/notes.ts`; contract writes types and metadata with `lines: []`; C fills the copy from `docs/game-design.md` section 8 and owns the file afterwards)
@@ -263,7 +283,7 @@ Content tests (C, `tests/content/content.test.ts`): no note contains `!`, a bann
 |---|---|---|
 | none | `mail` only (offer email) | Dock Mail badge 1; Desk, Chat, Notes, Files, Trash dimmed and not openable; prelude clock |
 | `?press=1` | `desk`, `chat`; Desk focused; nothing else | `setPersona(default)` then `signIn()`; the bridge opens the windows and delivers nd06 after 1.2 s. No sound card. Dock fully lit. If the Browser is opened it shows `home`. If Mail is opened the offer email has "Open the staff portal" as plain text |
-| `?act=N&exposure=N` | Same as `?press=1` | `jumpTo`; due notes delivered silently (badges); era from exposure |
+| `?act=N&exposure=N` | Same as `?press=1` | `jumpTo`; due notes delivered silently (badges); era from exposure; scene B does not open (a jump is not a rise) |
 
 `initFromUrl` stays in `src/state/url.ts` (C) and only sets game state; the bridge reacts to the phase change, so URL code does not import `useDesktop`. `tests/shell/judge.test.tsx` (A) checks all three rows, the Dock dimming before sign-in, the Browser home page, and the plain-text Mail line.
 
@@ -402,7 +422,8 @@ Task total about 31 agent-hours. Critical path: contract 3 + agent B 9 + integra
 |---|---|
 | Root | `<div className="desktop" data-desktop data-era data-glitch>` |
 | Test ids | `shift-clock` (Desk header), `menu-clock`, `vu`, `onair`, `listeners`, `dock`, `dock-<id>`, `window-<id>`, `banner`, `wallpaper`, `file-<noteId>` |
-| Window roles | `role="region"` with `aria-label` "Desk", "Chat", "Notes", "Mail", "Files", "Browser" |
+| Window roles | `role="region"` with `aria-label` "Desk", "Chat", "Notes", "Mail", "Files", "Browser" (the second Browser: "Browser - Staff portal") |
+| Motion attributes | `data-motion="open" or "close"` and `data-jitter` on `.wframe`; `data-press` and `data-count` on `.dock__item`; `data-changing` on `.browser` |
 | Dock item ids | `mail browser desk chat notes files trash` |
 | CSS prefixes | `menubar__`, `dock__`, `wframe__`, `banner__` (A); `files__`, `browser__`, `mailapp__`, `notesapp__`, `desk-`, `pub-` (B) |
 | Era | attribute `data-era="0..3"` on `.desktop` only |

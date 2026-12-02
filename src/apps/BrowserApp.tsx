@@ -2,6 +2,9 @@
 // The page is useDesktop.page. After the last choice the ending pages show here (EndingScreen).
 import { useEffect, useRef, useState } from 'react';
 import { useGame } from '../state/store';
+import { eraFor } from '../state/era';
+import { useReducedMotion } from '../effects/useReducedMotion';
+import { PAGE_MS } from '../shell/motion';
 import { useDesktop } from '../state/desktop';
 import type { BrowserPage } from '../state/desktopTypes';
 import { SITE } from '../data/site';
@@ -24,6 +27,19 @@ export function BrowserApp() {
   // A new page starts at the top (the scroll container, not the window).
   useEffect(() => { viewRef.current?.scrollTo?.(0, 0); }, [page]);
 
+  // A page change shows the era's way of loading (era.css, motion.css). Not on first show, not under reduced motion.
+  const era = useGame((g) => eraFor(g.exposure));
+  const reduced = useReducedMotion();
+  const [changing, setChanging] = useState(false);
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    if (reduced) return;
+    setChanging(true);
+    const t = window.setTimeout(() => setChanging(false), PAGE_MS[era]);
+    return () => window.clearTimeout(t);
+  }, [page]); // eslint-disable-line react-hooks/exhaustive-deps
+
   let view: React.ReactNode;
   if (inEnding) view = <EndingScreen />;
   else if (page === 'archive') view = <ArchivePage />;
@@ -34,7 +50,7 @@ export function BrowserApp() {
   else view = <HomePage />;
 
   return (
-    <div className="browser">
+    <div className="browser" data-changing={changing ? 'true' : undefined}>
       <div className="browser__bar">
         <input className="browser__address mono" readOnly aria-label={SITE.addressLabel} value={ADDRESS[page]} />
       </div>

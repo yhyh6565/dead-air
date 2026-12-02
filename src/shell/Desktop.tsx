@@ -14,6 +14,7 @@ import { useEraBreak } from './useEraBreak';
 import { ENDING_SILENCE_MS, SHELL } from './labels';
 import './era.css';
 import './shell.css';
+import './motion.css';
 
 /** Windows that open on their own as the story moves: Mail at the start, Browser for the portal and after the silence. */
 function useOpenForPhase() {
@@ -30,6 +31,17 @@ function useOpenForPhase() {
   }, [phase]);
 }
 
+/** Scene B: when the second Browser opens by itself it takes focus once, unless the person is typing somewhere. */
+function useSceneBFocus() {
+  const there = useDesktop((d) => d.open.includes('browser2'));
+  useEffect(() => {
+    if (!there) return;
+    const a = document.activeElement;
+    if (a && a.matches('input, textarea, select, [contenteditable="true"]')) return;
+    document.querySelector<HTMLElement>('[data-window="browser2"]')?.focus();
+  }, [there]);
+}
+
 /** The root: era tokens, the one clock loop, the mic, and the fixed layers. Windows come in as children. */
 export function Desktop({ children }: { children?: ReactNode }) {
   const era = useGame((g) => eraFor(g.exposure));
@@ -38,6 +50,7 @@ export function Desktop({ children }: { children?: ReactNode }) {
   useEffect(() => startTicker(), []);
   useNoise();
   useOpenForPhase();
+  useSceneBFocus();
 
   const skip = (e: React.MouseEvent) => {
     e.preventDefault();

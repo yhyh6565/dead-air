@@ -8,6 +8,7 @@ export const APP_NAME: Record<WindowId, string> = {
   mail: 'Mail',
   files: 'Files',
   browser: 'Browser',
+  browser2: 'Browser',
 };
 
 export const SHELL = {

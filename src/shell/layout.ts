@@ -1,5 +1,6 @@
 // v7 desktop layout. Windows are fixed: no dragging, no resizing (docs/design-v7-desktop.md section 3).
-export type WindowId = 'desk' | 'chat' | 'notes' | 'mail' | 'files' | 'browser';
+/** 'browser2' is the second Browser window of the era-3 scene: the persona's own confirmed details. */
+export type WindowId = 'desk' | 'chat' | 'notes' | 'mail' | 'files' | 'browser' | 'browser2';
 
 /** Percent of the stage (the area between the menu bar and the Dock). */
 export interface Rect { x: number; y: number; w: number; h: number }
@@ -7,7 +8,10 @@ export interface Rect { x: number; y: number; w: number; h: number }
 /** Below this width only the Desk window shows, with a best-on-desktop note. */
 export const SMALL_SCREEN_PX = 1100;
 
-export const WINDOW_IDS: readonly WindowId[] = ['desk', 'chat', 'notes', 'mail', 'files', 'browser'];
+export const WINDOW_IDS: readonly WindowId[] = ['desk', 'chat', 'notes', 'mail', 'files', 'browser', 'browser2'];
+
+/** Scene B window. Its left edge stays right of the Desk's Reject and Approve buttons (measured at 1366x768 and 1440x900: they end at 37% of the width). */
+const BROWSER2: Rect = { x: 42, y: 12, w: 54, h: 70 };
 
 export const LAYOUT: Record<'pre' | 'shift', Record<WindowId, Rect>> = {
   pre: {
@@ -17,6 +21,7 @@ export const LAYOUT: Record<'pre' | 'shift', Record<WindowId, Rect>> = {
     chat: { x: 66, y: 4, w: 31, h: 44 },
     notes: { x: 64, y: 50, w: 33, h: 42 },
     files: { x: 58, y: 46, w: 38, h: 44 },
+    browser2: BROWSER2,
   },
   shift: {
     desk: { x: 3, y: 4, w: 61, h: 88 },
@@ -25,6 +30,7 @@ export const LAYOUT: Record<'pre' | 'shift', Record<WindowId, Rect>> = {
     mail: { x: 58, y: 40, w: 38, h: 50 },
     files: { x: 58, y: 46, w: 38, h: 44 },
     browser: { x: 8, y: 4, w: 84, h: 88 },
+    browser2: BROWSER2,
   },
 };
 

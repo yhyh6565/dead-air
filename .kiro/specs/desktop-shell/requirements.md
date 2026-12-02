@@ -26,7 +26,7 @@ R14. The system shall give each window a fixed place from `LAYOUT` (percent of t
 R15. A window shall have a title bar with the app name and the file or page it shows, and three round buttons. Only Close shall be a button; the other two shall be decoration with `aria-hidden`.
 R16. Pressing a window, or giving it keyboard focus, shall bring it to the front.
 R17. A window fully covered by a window above it shall be `inert`.
-R18. The window DOM order shall be desk, chat, notes, mail, files, browser in every state. Stacking shall use `z-index` only.
+R18. The window DOM order shall be desk, chat, notes, mail, files, browser, browser2 in every state. Stacking shall use `z-index` only.
 R19. Before sign-in only Mail and Browser shall open. At sign-in the system shall close Mail and Browser and open Desk and Chat with Desk in front. At an ending the system shall close every window except the Browser after 2.5 s.
 R20. Close on the Desk shall never close it. From the 1986 era Close on Chat shall also refuse. A refusal shall show "Not now." in the title bar for 1.5 s and announce it politely.
 R21. Escape shall close the focused window except the Desk and return focus to its Dock item. F6 and Shift+F6 shall move focus between open windows.
@@ -54,6 +54,20 @@ R30. The menu bar, Dock, wallpaper and window frames shall all change with the e
 R31. Each fall to a later era shall play a 650 ms break. Where the user prefers reduced motion, the era shall swap with no break.
 R32. Blur (`backdrop-filter`) shall be used only on the menu bar and Dock in the 2026 era.
 R33. Text and clocks shall keep at least 4.5:1 contrast in every era, in every window.
+
+## Motion that decays with the era
+R35. A window shall open and close with its era's motion: 2026 grows from its Dock icon (200 ms) and shrinks back (150 ms); 1998 pops in with one 120 ms outline flash and closes at once; 1986 is drawn top to bottom in steps (300 ms) and wiped up on close; 1974 opens 250 ms late, torn, and tears out on close.
+R36. While a window closes with motion, the system shall keep it mounted, `inert` and `aria-hidden` until the motion ends, then remove it. Focus shall move to its Dock icon at once, and Escape, F6 and the "Not now." answers shall behave as without motion.
+R37. A Dock press shall give: 2026 one 6 px bounce; 1998 a pressed look; 1986 one label blink; 1974 nothing, except that every 5th press of Mail, Browser, Notes, Files or Trash shall do nothing. A press of Desk or Chat, and any press while a flood locks the screen, shall never be ignored and shall not count.
+R38. A Browser page change shall show: 2026 a loading bar (400 ms); 1998 a wait cursor (400 ms); 1986 a line-by-line print (400 ms); 1974 a half-broken page (300 ms). A page shown for the first time shall not animate.
+R39. Where the user prefers reduced motion, every window shall open and close at once, and no bounce, flash, delay, page effect or ignored press shall occur.
+R40. The Desk and its input shall never be delayed by motion.
+
+## Scene B
+R41. When exposure rises to 3 during play after sign-in, the system shall open a second Browser window once per shift, with no banner. It shall not open on a `?act` or `?press` jump, or before sign-in, and shall not come back in that shift after it is closed.
+R42. The second Browser shall be titled "Browser - Staff portal", show `staff.nightsignal.fm`, and show the person's confirmed details read only, ending with "Last confirmed 04:45." It shall not cover the Desk's Reject and Approve buttons.
+R43. The second Browser shall take keyboard focus once when it opens, unless a text field has focus. F6 shall reach it and Escape shall close it. It shall open at once under reduced motion.
+R44. While both Browser windows are open, the Browser Dock item shall show two running dots.
 
 ## Sound sheet
 R34. The first time the desk opens in Act 1, a sheet under the menu bar shall offer "Turn sound on" and "Keep it quiet" and shall not be asked again (localStorage `deadair.sound`). On `?press=1` the sheet shall not show and nothing shall be stored; sound stays in the menu bar.
