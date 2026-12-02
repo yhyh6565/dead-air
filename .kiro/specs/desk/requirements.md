@@ -3,7 +3,7 @@
 Source: docs/game-design.md v5, "The Desk", "Handoff doc", "Arc", content rules.
 
 ## Layout
-R1. The desk shall show: inbox (left), letter view with Next-on-air slot (centre), chat (right), top bar (shift clock, ON AIR light, desk-mic VU, live listener count), side tabs (Handoff, Staff).
+R1. The desk shall show: inbox (left), letter view with Next-on-air slot (centre), chat (right), top bar (shift clock, ON AIR light, desk-mic VU, live listener count), a Staff tab. R.'s handoff notes arrive in chat as a file, not a tab.
 R2. The desk shall not show any count, quota, segment or exposure value.
 
 ## Letters
@@ -29,7 +29,7 @@ R17. When the player first rejects a letter on air, the next arriving letter sha
 R18. When exposure rises, the next ladder letter (L1-L4) shall be placed in the inbox within the next three arrivals.
 
 ## Handoff doc
-R19. The Handoff tab shall show R.'s doc from `src/data/handoff.ts`: normal part, rules R1-R9 (R7 struck through), and comments.
+R19. R.'s notes shall arrive as the first chat message, from "R. (deactivated)" at 04:44, as a file `handoff-notes.txt`. The first press shows a 0.9 s download, then the file opens in a Notes window over the centre column with the doc from `src/data/handoff.ts`: normal part, rules R1-R9 (R7 struck through), and comments. Each reopen loses one more rule (R7, then R4). After the third close the message reads "This message was deleted." and cannot be opened.
 R20. Comments shall be shown only under the cursor (or by keyboard focus) next to their rule.
 R21. The last comment shall be stamped with tonight's date and 01:00.
 

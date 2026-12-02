@@ -35,6 +35,7 @@ Only bug fixes from here. Nothing else is unfrozen.
 - Sound: one-time card at sign-in, not plain off-by-default.
 - First screen is the offer email (2026-12-02, `src/data/offer.ts`): it says who you are tonight and sends you to the staff portal. The station site stays one link away.
 - Hidden lines have no cue; a small spotlight at the cursor shows them (2026-12-02).
+- R.'s handoff notes come as a chat file from "R. (deactivated)" (2026-12-02). Download once, opens in Notes; each reopen loses a rule (R7, then R4); deleted after the third close. No Handoff tab.
 - Era decay (2026-12-01): each exposure moves the desk one era back (2026 -> 1998 -> 1986 -> 1974) and it stays. Exposure is now visible through the desk's look, on purpose. `docs/game-design.md` "Pressure 2".
 
 ## Known limits

@@ -27,7 +27,7 @@ export interface ChatLine {
 
 export const CHAT: ChatLine[] = [
   { id: 'C1-dana-hello', from: 'Dana', on: 'signin', text: "Hi, welcome. I'm Dana, I produce. Don't worry about the first night." },
-  { id: 'C1-dana-notes', from: 'Dana', on: 'signin', text: 'R. left you notes. Handoff, bottom left.' },
+  { id: 'C1-dana-notes', from: 'Dana', on: 'signin', text: 'R. had this desk before you. They might have left you something.' },
   { id: 'C1-dana-slot', from: 'Dana', at: 3, text: 'Keep that filled when we go live.' },
   { id: 'C1-theo-hello', from: 'Theo', at: 8, text: "Theo, engineering. If the desk mic hums, that's normal. I can't fix it." },
   { id: 'C1-vic-hello', from: 'Vic', at: 16, text: 'Good evening. I am so glad someone is here.' },

@@ -23,24 +23,26 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe('handoff', () => {
-  it('opens and closes with the button and Escape, moving focus', () => {
+const FILE = 'handoff-notes.txt';
+const openFile = async () => {
+  fireEvent.click(screen.getByRole('button', { name: FILE }));
+  return screen.findByRole('region', { name: FILE }, { timeout: 2000 });
+};
+
+describe('handoff notes (a file from R. in chat)', () => {
+  it('downloads, opens, closes with Escape, and returns focus to the file', async () => {
     render(<Desk />);
-    const tab = screen.getByRole('button', { name: 'Handoff' });
-    fireEvent.click(tab);
-    const panel = screen.getByRole('region', { name: 'Handoff' });
+    expect(screen.queryByRole('button', { name: 'Handoff' })).toBeNull();
+    const panel = await openFile();
     expect(document.activeElement).toBe(panel);
-    fireEvent.click(tab);
-    expect(screen.queryByRole('region', { name: 'Handoff' })).toBeNull();
-    expect(document.activeElement).toBe(tab);
-    fireEvent.click(tab);
     fireEvent.keyDown(document, { key: 'Escape' });
-    expect(screen.queryByRole('region', { name: 'Handoff' })).toBeNull();
+    expect(screen.queryByRole('region', { name: FILE })).toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: FILE }));
   });
 
-  it('strikes R7 and shows a comment only on focus', () => {
+  it('strikes R7 and shows a comment only on focus', async () => {
     const { container } = render(<Desk />);
-    fireEvent.click(screen.getByRole('button', { name: 'Handoff' }));
+    await openFile();
     expect(container.querySelector('[data-rule="R7"] s')).toBeTruthy();
     expect(screen.queryByText(/Slow hands/)).toBeNull();
     fireEvent.focus(container.querySelector('[data-rule="R5"]')!);
@@ -48,6 +50,24 @@ describe('handoff', () => {
     fireEvent.blur(container.querySelector('[data-rule="R5"]')!);
     expect(screen.queryByText(/Slow hands/)).toBeNull();
     expect(screen.getByText("You're doing fine.")).toBeTruthy();
+  });
+
+  it('loses R7, then R4, on reopen, and is deleted after the third close', async () => {
+    const { container } = render(<Desk />);
+    const rules = () => [...container.querySelectorAll('[data-rule]')].map((e) => e.getAttribute('data-rule'));
+    await openFile();
+    expect(rules()).toContain('R7');
+    fireEvent.keyDown(document, { key: 'Escape' });
+    await openFile();
+    expect(rules()).not.toContain('R7');
+    expect(rules()).toContain('R4');
+    fireEvent.keyDown(document, { key: 'Escape' });
+    await openFile();
+    expect(rules()).not.toContain('R4');
+    expect(rules()).toContain('R8');
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByRole('button', { name: FILE })).toBeNull();
+    expect(screen.getByText('This message was deleted.')).toBeTruthy();
   });
 });
 
@@ -76,7 +96,7 @@ describe('chat', () => {
     act(() => useGame.setState({ log: { ...useGame.getState().log, deadAirCount: 1 } }));
     expect(screen.getByText(/Dead air, /)).toBeTruthy();
     expect(screen.getByText('Direct note.')).toBeTruthy();
-    expect(screen.getByText('(deactivated)')).toBeTruthy();
+    expect(screen.getAllByText('(deactivated)').length).toBe(2); // the DM and R.'s file
   });
 
   it('asksName reply calls answerChat and shows as You', () => {

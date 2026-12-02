@@ -49,7 +49,7 @@ Takeaway for the write-up: specs + property tests + content lint caught 1 and 2 
 - The inbox sort first made every tick write the store, which slowed the balance sim past the 5 s test timeout on CI (PR passed, deploy failed on a slower runner). Fixed both: no write when order is unchanged, and a 30 s timeout for the sim. "Green once on CI" is not "green on every runner".
 - Demo shots (live site):
   1. Base URL -> footer Staff -> confirm HR rows (address, bus, cat, coat, key).
-  2. `?press=1` -> open a letter, hover the dotted line -> Handoff tab.
+  2. `?press=1` -> open a letter, move the cursor over the lines (spotlight) -> open R.'s handoff-notes.txt in chat.
   3. `?press=1&act=2` -> select a letter, sweep the mouse fast (VU red, text breaks).
   4. `?press=1&act=2` -> approve the top letter each time; yellow coat -> bus -> cat in 4B -> key arrive about 20 s apart.
   5. `?press=1&act=4` -> wait for the dim -> Approve -> letter read -> Staff: ND-07 turns to Missing.

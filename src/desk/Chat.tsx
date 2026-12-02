@@ -5,11 +5,47 @@ import { fill } from '../data/fill';
 import { useGame } from '../state/store';
 import { echoText, feedKey } from '../state/chatFeed';
 import { LABELS } from './labels';
+import { useReducedMotion } from '../effects/useReducedMotion';
 
 /** One row on screen: a scripted line, a v6 burst line or one of Theo's echo lines. */
 interface Entry { key: string; from: string; text: string; dm?: boolean; asksName?: boolean; deactivated?: boolean }
 
-export function Chat() {
+const DOWNLOAD_MS = 900;
+
+/** R.'s last message: a file that downloads once, then opens in Notes. Deleted after the last close. */
+function NotesFile({ gone, opened, onOpen }: { gone: boolean; opened: boolean; onOpen: (from: HTMLElement) => void }) {
+  const reduced = useReducedMotion();
+  const [loading, setLoading] = useState(false);
+  const timer = useRef(0);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  const click = (e: React.MouseEvent<HTMLButtonElement>) => {
+    const el = e.currentTarget;
+    if (opened || reduced) return onOpen(el);
+    if (loading) return;
+    setLoading(true);
+    timer.current = window.setTimeout(() => { setLoading(false); onOpen(el); }, DOWNLOAD_MS);
+  };
+  return (
+    <li className="desk-chat__line" data-deactivated="true">
+      <span className="desk-chat__from">{LABELS.notesFrom}</span>
+      <span className="desk-muted"> {LABELS.deactivated}</span> <time className="desk-muted">{LABELS.notesTime}</time>
+      {gone ? (
+        <div className="desk-file desk-file--gone">{LABELS.notesDeleted}</div>
+      ) : (
+        <button type="button" className="desk-file" data-loading={loading ? 'true' : undefined} onClick={click} aria-label={LABELS.handoff}>
+          <span className="desk-file__icon" aria-hidden="true" />
+          <span className="desk-file__text">
+            <span className="desk-file__name">{LABELS.handoff}</span>
+            <span className="desk-file__meta">{loading ? LABELS.downloading : opened ? LABELS.openFile : LABELS.notesSize}</span>
+          </span>
+          {loading && <span className="desk-file__bar" aria-hidden="true" />}
+        </button>
+      )}
+    </li>
+  );
+}
+
+export function Chat({ notes, onOpenNotes }: { notes?: { gone: boolean; opened: boolean }; onOpenNotes?: (from: HTMLElement) => void } = {}) {
   const key = useGame(feedKey);
   const gone = useGame((g) => g.gone);
   const persona = useGame((g) => g.persona);
@@ -95,6 +131,9 @@ export function Chat() {
     <aside className="desk-chat" aria-label={LABELS.chat}>
       <h2 className="desk-h">{LABELS.chat}</h2>
       <div className="desk-chat__scroll" ref={scrollRef} tabIndex={0} role="region" aria-label={LABELS.chatLog}>
+        {notes && onOpenNotes && (
+          <ul className="desk-chat__list desk-chat__pinned"><NotesFile gone={notes.gone} opened={notes.opened} onOpen={onOpenNotes} /></ul>
+        )}
         <ul className="desk-chat__list" aria-live="polite">{channel.map(line)}</ul>
         {direct.length > 0 && (
           <section aria-label={LABELS.direct}>
