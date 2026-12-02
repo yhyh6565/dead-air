@@ -19,6 +19,7 @@
 @media (prefers-reduced-motion: reduce) { .end-staff__flip-new { animation: none; } }
 
 /* The one action of the Missing ending stays in view: it sticks to the bottom of the Browser's scroll area. */
+.end-fade:has(.end-footer), .pub-main:has(.end-footer) { padding-bottom: 4.5rem; }
 .end-footer { position: sticky; bottom: 0; z-index: 1; padding: var(--space-3) 0; background: var(--color-bg); border-top: 1px solid var(--color-border); }
 
 /* Review 3: the lamp and the cat, above the Home ending's thanks. */
