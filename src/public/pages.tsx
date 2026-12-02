@@ -1,6 +1,8 @@
+// The station site pages. The Browser (src/apps/BrowserApp.tsx) shows one at a time; the page value is useDesktop.page.
 import { useState, type FormEvent } from 'react';
-import { OFFER } from '../data/offer';
 import { useGame } from '../state/store';
+import { useDesktop } from '../state/desktop';
+import type { BrowserPage } from '../state/desktopTypes';
 import { SITE } from '../data/site';
 import { PERSONA_FIELDS } from '../data/persona';
 import { ARCHIVE } from '../data/endings';
@@ -11,44 +13,72 @@ const NAME_MAX = 20;
 const clean = (v: string) => v.trim();
 const valid = (v: string) => clean(v).length >= 1 && clean(v).length <= NAME_MAX;
 
-function Shell({ head, foot, children }: { head: React.ReactNode; foot?: React.ReactNode; children: React.ReactNode }) {
+/** Read-only address per page. Home, Archive and Send share the station host. */
+export const ADDRESS: Record<BrowserPage, string> = {
+  home: 'nightsignal.fm',
+  archive: 'nightsignal.fm/archive',
+  send: 'nightsignal.fm/send',
+  hr: 'staff.nightsignal.fm',
+  team: 'staff.nightsignal.fm/team',
+  signin: 'desk.nightsignal.fm/sign-in',
+};
+
+export function Shell({ head, foot, menu, children }: { head: React.ReactNode; foot?: React.ReactNode; menu?: boolean; children: React.ReactNode }) {
   return (
-    <div data-surface="public">
-      <div className="pub-wrap">
-        <p className="pub-note" role="note">{SITE.narrowNote}</p>
-        <div className="pub-brand">
-          <Wordmark />
-          <span className="pub-brand__meta">{SITE.brandMeta}</span>
-        </div>
-        {head}
-        <main className="pub-main">{children}</main>
-        {foot}
+    <div className="pub-wrap">
+      <div className="pub-brand">
+        <Wordmark />
+        <span className="pub-brand__meta">{SITE.brandMeta}</span>
       </div>
+      {menu && <SiteMenu />}
+      {head}
+      <main className="pub-main">{children}</main>
+      {foot}
     </div>
   );
 }
 
-function Archive() {
+/** The site menu: Home, Archive, Send a letter. Staff is the footer link. */
+function SiteMenu() {
+  const page = useDesktop((d) => d.page);
+  const setPage = useDesktop((d) => d.setPage);
+  const items: [BrowserPage, string][] = [['home', SITE.navHome], ['archive', SITE.archiveTitle], ['send', SITE.sendLetterTitle]];
   return (
-    <section aria-labelledby="archive-h">
-      <h2 id="archive-h">{SITE.archiveTitle}</h2>
-      {ARCHIVE.length === 0 ? (
-        <p>{SITE.archiveEmpty}</p>
-      ) : (
-        ARCHIVE.map((t, i) => (
-          <article key={i} className="pub-card pub-transcript">
-            <h3>{t.title} <small>{t.date}</small></h3>
-            {t.lines.map((l, j) => (
-              <p key={j}><time>{l.at}</time><span>{l.text}</span></p>
-            ))}
-          </article>
-        ))
-      )}
-    </section>
+    <nav className="pub-menu" aria-label={SITE.menuLabel}>
+      {items.map(([p, label]) => (
+        <button key={p} type="button" className="pub-link" aria-current={page === p ? 'page' : undefined} onClick={() => setPage(p)}>{label}</button>
+      ))}
+    </nav>
   );
 }
 
-function SendLetter() {
+export function Transcripts({ items }: { items: { date: string; title: string; lines: { at: string; text: string }[] }[] }) {
+  return (
+    <>
+      {items.map((t, i) => (
+        <article key={i} className="pub-card pub-transcript">
+          <h3>{t.title} <small>{t.date}</small></h3>
+          {t.lines.map((l, j) => (
+            <p key={j}><time>{l.at}</time><span>{l.text}</span></p>
+          ))}
+        </article>
+      ))}
+    </>
+  );
+}
+
+export function ArchivePage() {
+  return (
+    <Shell menu head={<header className="pub-head"><h1 className="sr-only">{SITE.station}</h1></header>}>
+      <section aria-labelledby="archive-h">
+        <h2 id="archive-h">{SITE.archiveTitle}</h2>
+        {ARCHIVE.length === 0 ? <p>{SITE.archiveEmpty}</p> : <Transcripts items={ARCHIVE} />}
+      </section>
+    </Shell>
+  );
+}
+
+export function SendLetter() {
   const [text, setText] = useState('');
   const [thanked, setThanked] = useState(false);
   const submit = (e: FormEvent) => {
@@ -72,12 +102,32 @@ function SendLetter() {
   );
 }
 
-function Home() {
+export function SendPage() {
+  return (
+    <Shell menu head={<header className="pub-head"><h1 className="sr-only">{SITE.station}</h1></header>}>
+      <SendLetter />
+    </Shell>
+  );
+}
+
+/** Opens the HR portal. Before the shift it also moves the game phase; during the shift the phase stays. */
+export function useOpenStaff() {
+  const phase = useGame((g) => g.phase);
   const goTo = useGame((g) => g.goTo);
+  const setPage = useDesktop((d) => d.setPage);
+  return () => {
+    if (phase === 'public') goTo('hr');
+    setPage('hr');
+  };
+}
+
+export function HomePage() {
+  const openStaff = useOpenStaff();
   return (
     <Shell
+      menu
       head={<header className="pub-head"><h1 className="sr-only">{SITE.station}</h1><p className="pub-lead">{SITE.tagline}</p></header>}
-      foot={<footer><button type="button" className="pub-link" onClick={() => goTo('hr')}>{SITE.staffLinkLabel}</button></footer>}
+      foot={<footer><button type="button" className="pub-link" onClick={openStaff}>{SITE.staffLinkLabel}</button></footer>}
     >
       <section aria-labelledby="sched-h">
         <h2 id="sched-h">{SITE.scheduleTitle}</h2>
@@ -93,8 +143,6 @@ function Home() {
         <h2 id="about-h">{SITE.aboutTitle}</h2>
         {SITE.about.map((p, i) => <p key={i}>{p}</p>)}
       </section>
-      <Archive />
-      <SendLetter />
     </Shell>
   );
 }
@@ -163,14 +211,19 @@ function HrRow({ id, label, value, editable, confirmed, onConfirm, onEdit }: {
   );
 }
 
-function HrPortal() {
+export type HrValues = Record<string, string>;
+
+/** `values` is held by the Browser, so leaving for the Team page and coming back keeps what was confirmed. */
+export function HrPage({ values, setValues }: { values: HrValues; setValues: React.Dispatch<React.SetStateAction<HrValues>> }) {
+  const phase = useGame((g) => g.phase);
   const goTo = useGame((g) => g.goTo);
   const setPersona = useGame((g) => g.setPersona);
-  const [values, setValues] = useState<Record<string, string>>({});
+  const setPage = useDesktop((d) => d.setPage);
   const confirmedAll = PERSONA_FIELDS.every((f) => f.id in values);
   const unconfirm = (id: string) => setValues((v) => { const { [id]: _, ...rest } = v; return rest; });
+  const beforeShift = phase !== 'desk';
   return (
-    <Shell head={<header className="pub-head"><h1>{SITE.hrTitle}</h1></header>}>
+    <Shell menu={!beforeShift} head={<header className="pub-head"><h1>{SITE.hrTitle}</h1></header>}>
       {SITE.hrIntro && <p>{SITE.hrIntro}</p>}
       {PERSONA_FIELDS.map((f) => (
         <HrRow
@@ -181,22 +234,28 @@ function HrPortal() {
           onEdit={() => unconfirm(f.id)}
         />
       ))}
-      <button
-        type="button"
-        className="pub-btn"
-        disabled={!confirmedAll}
-        onClick={() => {
-          setPersona({ name: values.name, cat: values.cat });
-          goTo('signin');
-        }}
-      >
-        {SITE.hrContinueLabel}
-      </button>
+      <div className="pub-actions">
+        {beforeShift && (
+          <button
+            type="button"
+            className="pub-btn"
+            disabled={!confirmedAll}
+            onClick={() => {
+              setPersona({ name: values.name, cat: values.cat });
+              goTo('signin');
+              setPage('signin');
+            }}
+          >
+            {SITE.hrContinueLabel}
+          </button>
+        )}
+        {confirmedAll && <button type="button" className="pub-btn quiet" onClick={() => setPage('team')}>{SITE.teamLinkLabel}</button>}
+      </div>
     </Shell>
   );
 }
 
-function SignIn() {
+export function SignInPage() {
   const signIn = useGame((g) => g.signIn);
   const desk = PERSONA_FIELDS.find((f) => f.id === 'desk')?.value ?? '';
   return (
@@ -214,51 +273,4 @@ function SignIn() {
       </form>
     </Shell>
   );
-}
-
-/** The offer email (first visit): who you are tonight and where to go. */
-function OfferMail({ onSite }: { onSite: () => void }) {
-  const goTo = useGame((g) => g.goTo);
-  const desk = PERSONA_FIELDS.find((f) => f.id === 'desk')?.value ?? '';
-  return (
-    <div data-surface="public" className="mail">
-      <div className="mail-app">
-        <aside className="mail-side" aria-label={OFFER.mailbox}>
-          <p className="mail-side__title">{OFFER.mailbox}</p>
-          <p className="mail-side__box"><span>{OFFER.inboxLabel}</span><span className="mail-side__count">{OFFER.unread}</span></p>
-          <div className="mail-side__item" aria-current="true">
-            <span className="mail-side__from">{OFFER.from}</span>
-            <span className="mail-side__subject">{OFFER.subject}</span>
-            <span className="mail-side__preview">{OFFER.preview}</span>
-          </div>
-        </aside>
-        <main className="mail-read">
-          <h1 className="mail-read__subject">{OFFER.subject}</h1>
-          <dl className="mail-read__meta">
-            <div><dt>{OFFER.labels.from}</dt><dd>{OFFER.from} <span className="mail-read__addr">&lt;{OFFER.fromAddress}&gt;</span></dd></div>
-            <div><dt>{OFFER.labels.to}</dt><dd>{OFFER.to}</dd></div>
-            <div><dt>{OFFER.labels.sent}</dt><dd>{OFFER.sent}</dd></div>
-          </dl>
-          <div className="mail-read__body">
-            {OFFER.body.map((p, i) => <p key={i}>{p.replace('{desk}', desk)}</p>)}
-            <p className="mail-read__sig">{OFFER.signature.map((l, i) => <span key={i}>{l}</span>)}</p>
-          </div>
-          <div className="mail-read__actions">
-            <button type="button" className="pub-btn" onClick={() => goTo('hr')}>{OFFER.openPortal}</button>
-            <button type="button" className="pub-link" onClick={onSite}>{OFFER.visitSite}</button>
-          </div>
-        </main>
-      </div>
-    </div>
-  );
-}
-
-/** `offer`: open on the offer email (the app's first screen). Tests render the site without it. */
-export function PublicSite({ offer = false }: { offer?: boolean }) {
-  const phase = useGame((g) => g.phase);
-  const [mail, setMail] = useState(offer);
-  if (phase === 'hr') return <HrPortal />;
-  if (phase === 'signin') return <SignIn />;
-  if (mail) return <OfferMail onSite={() => { setMail(false); window.scrollTo(0, 0); }} />;
-  return <Home />;
 }
