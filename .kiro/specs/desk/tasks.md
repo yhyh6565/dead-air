@@ -2,7 +2,7 @@
 
 - [ ] 1. Desk layout with empty panels and TopBar. Test: Playwright screenshot.
 - [ ] 2. Letter data types and Act 1 letters (5). Test: content lint.
-- [ ] 3. LetterView with dotted hidden line and Approve/Reject. Test: unit test; keyboard can reach both buttons.
+- [ ] 3. LetterView with hidden line (no visible cue) and Approve/Reject. Test: unit test; keyboard can reach both buttons.
 - [ ] 4. Slot with bar and refused approve. Test: game-state P4 via UI; shake shows.
 - [ ] 5. Inbox on air with CSS-variable scroll and handled edge. Test: wheel-up ignored and counted; no React render per frame.
 - [ ] 6. Reduced-motion inbox. Test: with media query on, list does not move; bar still runs.

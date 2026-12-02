@@ -13,5 +13,5 @@ R8. The system shall break at most 200 letters at once.
 R9. The system shall write cursor and noise values to CSS variables and shall not re-render React per pointer event.
 R10. Where the user prefers reduced motion, each effect shall swap text instantly and shall not drift or shake.
 R11. The native cursor shall stay visible on every effect.
-R12. Hidden-text lines shall show a faint dotted underline as their only cue.
+R12. Hidden-text lines shall show no cue. The hidden words appear only inside a small spotlight circle (about 3.5 rem) at the cursor, in the letter's own ink; the rest of the line keeps its surface words.
 R13. Each effect shall accept props: `surface`, `hidden`, `onReveal`, `id`.

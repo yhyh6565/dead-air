@@ -18,7 +18,7 @@ Genre: Napolitan / rule-based horror. The horror is text, found through interact
 Get through the shift and sign out before 04:45 without being found.
 
 ## Core loop
-Read a letter (hover the dotted line to see what it really says) -> check it against R.'s handoff rules -> Approve (to the Next-on-air slot) or Reject -> next.
+Read a letter (move the cursor over the lines; where the light falls, a line may say something else) -> check it against R.'s handoff rules -> Approve (to the Next-on-air slot) or Reject -> next.
 
 ## Pressures
 1. Next-on-air slot: a draining bar. Empty slot at the end = dead air, and Vic reads the top inbox letter himself.
