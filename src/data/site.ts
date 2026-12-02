@@ -36,6 +36,13 @@ export interface SiteCopy {
   mapStreet: string; // 'Hale St'
   signInCodeLabel: string;
   signInButton: string;
+  // Added with the Browser frame (v7).
+  navHome: string;
+  menuLabel: string; // accessible name of the site menu
+  teamLinkLabel: string; // HR portal link, shown once the details are confirmed
+  teamTitle: string;
+  teamBack: string; // Team page: back to the HR portal (before the shift)
+  addressLabel: string; // accessible name of the read-only address bar
 }
 
 export const SITE: SiteCopy = {
@@ -82,4 +89,10 @@ export const SITE: SiteCopy = {
   mapStreet: 'Hale St',
   signInCodeLabel: 'Desk code',
   signInButton: 'Sign in',
+  navHome: 'Home',
+  menuLabel: 'Station site',
+  teamLinkLabel: 'Team',
+  teamTitle: 'Team',
+  teamBack: 'Back to the portal',
+  addressLabel: 'Page address',
 };

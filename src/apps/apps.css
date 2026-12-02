@@ -1,0 +1,54 @@
+/* App windows: Mail, Browser, Files, Notes. Tokens only; the era comes from `.desktop[data-era]`. */
+
+/* ---------- Browser ---------- */
+.browser { height: 100%; display: flex; flex-direction: column; min-height: 0; background: var(--color-surface); color: var(--color-text); font-family: var(--font-ui); }
+.browser__bar { flex: none; padding: var(--space-2) var(--space-3); background: var(--color-raised); border-bottom: 1px solid var(--color-border); }
+.browser .browser__address { width: 100%; padding: var(--space-1) var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-pill); background: var(--color-surface); color: var(--color-text-muted); font-size: var(--font-size-2); }
+.browser__view { flex: 1; min-height: 0; overflow: auto; }
+
+/* ---------- Mail ---------- */
+.mailapp { height: 100%; display: grid; grid-template-columns: minmax(10rem, 14rem) minmax(0, 1fr); background: var(--color-raised); color: var(--color-text); font-family: var(--font-ui); min-height: 0; }
+.mailapp__side { background: var(--color-surface); border-right: 1px solid var(--color-border); padding: var(--space-3); display: grid; align-content: start; gap: var(--space-2); overflow: auto; }
+.mailapp__title { font-weight: 600; padding: 0 var(--space-2); }
+.mailapp__box { display: flex; justify-content: space-between; padding: var(--space-1) var(--space-2); font-size: var(--font-size-2); }
+.mailapp__count { color: var(--color-text-muted); }
+.mailapp__item { display: grid; gap: 2px; text-align: left; padding: var(--space-2) var(--space-3); background: transparent; border: 0; border-left: 3px solid transparent; border-radius: var(--radius-2); color: inherit; }
+.mailapp__item[aria-current="true"] { background: var(--color-raised); border-left-color: var(--color-accent-focus); }
+.mailapp__item[data-unread="true"] .mailapp__from { text-decoration: underline; }
+.mailapp__from { font-size: var(--font-size-2); font-weight: 600; }
+.mailapp__subject { font-size: var(--font-size-2); }
+.mailapp__preview { font-size: var(--font-size-1); color: var(--color-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mailapp__read { padding: var(--space-5); display: grid; align-content: start; gap: var(--space-4); overflow: auto; min-height: 0; }
+.mailapp__heading { font-family: var(--font-ui); font-size: var(--font-size-5); font-weight: 600; }
+.mailapp__meta { margin: 0; display: grid; gap: var(--space-1); font-size: var(--font-size-2); padding-bottom: var(--space-3); border-bottom: 1px solid var(--color-border); }
+.mailapp__meta div { display: flex; gap: var(--space-3); }
+.mailapp__meta dt { width: 3rem; color: var(--color-text-muted); }
+.mailapp__meta dd { margin: 0; }
+.mailapp__addr { color: var(--color-text-muted); }
+.mailapp__body { display: grid; gap: var(--space-3); max-width: 38rem; line-height: 1.6; }
+.mailapp__sig { display: grid; color: var(--color-text-muted); margin-top: var(--space-2); }
+.mailapp__actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-4); }
+.mailapp__plain { color: var(--color-text); }
+.mailapp .pub-btn { padding: var(--space-2) var(--space-4); background: var(--color-accent-onair); color: var(--color-on-accent); border: 1px solid transparent; border-radius: var(--radius-2); }
+.mailapp .pub-link { background: none; border: 0; padding: var(--space-1); color: var(--color-text-muted); font-size: var(--font-size-2); text-decoration: underline; }
+
+/* ---------- Files ---------- */
+.files { height: 100%; display: grid; grid-template-columns: 8rem minmax(0, 1fr); background: var(--color-surface); color: var(--color-text); font-family: var(--font-ui); min-height: 0; }
+.files__side { display: grid; align-content: start; gap: var(--space-1); padding: var(--space-3); background: var(--color-raised); border-right: 1px solid var(--color-border); }
+.files__folder { text-align: left; padding: var(--space-2) var(--space-3); background: transparent; border: 0; border-radius: var(--radius-2); color: inherit; }
+.files__folder[aria-current="true"] { background: var(--color-surface); font-weight: 600; }
+.files__list { padding: var(--space-3); overflow: auto; min-height: 0; }
+.files__empty { padding: var(--space-3); }
+.files__table { width: 100%; border-collapse: collapse; font-size: var(--font-size-2); }
+.files__table th, .files__table td { text-align: left; padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--color-border); font-weight: 400; }
+.files__table th { color: var(--color-text-muted); }
+.files__name { background: none; border: 0; padding: 0; color: inherit; font-family: var(--font-mono); text-decoration: underline; text-align: left; }
+.files__name[data-unread="true"] { font-weight: 700; }
+.files__size { font-size: var(--font-size-1); }
+
+/* ---------- Notes ---------- */
+.notesapp { height: 100%; overflow: auto; padding: var(--space-4) var(--space-5); background: var(--color-raised); color: var(--color-text); font-family: var(--font-mono); font-size: var(--font-size-2); line-height: var(--line-height-body); min-height: 0; }
+.notesapp > p { margin-top: var(--space-2); }
+.notesapp .desk-h { font-family: var(--font-mono); font-size: var(--font-size-2); color: var(--color-text); }
+.notesapp .desk-doc__rules-h { font-family: var(--font-mono); font-size: var(--font-size-2); }
+.notesapp__changed { margin-top: var(--space-5); font-size: var(--font-size-1); }

@@ -42,13 +42,6 @@ function Rule({ rule }: { rule: HandoffRule }) {
   );
 }
 
-/** How many times R.'s notes can be opened before the message is deleted. */
-export const NOTES_OPENS = 3;
-/** Rules lost on each reopen, in order. R8 and R9 are never lost before the file is gone. */
-export const NOTES_FADE = ['R7', 'R4'] as const;
-/** Rule ids missing on the given open (1 = first open, nothing missing). */
-export const notesMissing = (opens: number): string[] => NOTES_FADE.slice(0, Math.max(0, opens - 1));
-
 export function HandoffDoc({ missing = [] }: { missing?: string[] }) {
   return (
     <>
