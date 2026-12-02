@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { Inbox } from '../../src/desk/Inbox';
-import { getScrollBackAttempts, resetScrollBackAttempts } from '../../src/desk/scrollBack';
 import { useGame } from '../../src/state/store';
 
+let attempts = 0;
 let frames: Array<(t: number) => void> = [];
 const runFrame = (t: number) => {
   const f = frames;
@@ -28,7 +28,8 @@ beforeEach(() => {
   });
   vi.stubGlobal('cancelAnimationFrame', () => {});
   mockMotion(false);
-  resetScrollBackAttempts();
+  attempts = 0;
+  useGame.setState({ noteScrollBack: () => { attempts += 1; } } as never);
   useGame.getState().newShift();
   useGame.getState().signIn();
   useGame.getState().jumpTo(2, 0);
@@ -45,9 +46,9 @@ describe('on-air inbox', () => {
     const ev = new WheelEvent('wheel', { deltaY: -40, cancelable: true, bubbles: true });
     view.dispatchEvent(ev);
     expect(ev.defaultPrevented).toBe(true);
-    expect(getScrollBackAttempts()).toBe(1);
+    expect(attempts).toBe(1);
     fireEvent.keyDown(view, { key: 'PageUp' });
-    expect(getScrollBackAttempts()).toBe(2);
+    expect(attempts).toBe(2);
   });
 
   it('drifts through a CSS variable', () => {

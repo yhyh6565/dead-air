@@ -94,5 +94,5 @@ export const SITE: SiteCopy = {
   teamLinkLabel: 'Team',
   teamTitle: 'Team',
   teamBack: 'Back to the portal',
-  addressLabel: 'Address',
+  addressLabel: 'Page address',
 };

@@ -15,6 +15,14 @@ afterEach(() => {
 });
 
 describe('desk', () => {
+  it('has a shift clock in its header and no top bar, panels or tabs', () => {
+    const { container } = render(<Desk />);
+    expect(screen.getByTestId('shift-clock').textContent).toMatch(/^Shift \d\d:\d\d$/);
+    expect(container.querySelector('.desk-top, .desk-tabs, .desk-panel')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Staff' })).toBeNull();
+    expect(screen.queryByTestId('vu')).toBeNull();
+  });
+
   it('shows a letter when its row is selected', () => {
     render(<Desk />);
     expect(screen.getByText('Select a letter from the inbox.')).toBeTruthy();

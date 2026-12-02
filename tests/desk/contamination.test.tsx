@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { Chat } from '../../src/desk/Chat';
-import { StaffTab } from '../../src/desk/StaffTab';
+import { TeamPage } from '../../src/apps/TeamPage';
 import { ACT2_LETTERS } from '../../src/data/letters';
 import { CONTAMINATION } from '../../src/data/contamination';
 import { NOT_REAL } from '../../src/data/lookup';
@@ -62,8 +62,8 @@ describe('Dana goes', () => {
     expect(screen.getByText(/What's your name/)).toBeTruthy();
   });
 
-  it('the Staff tab lists a deactivated colleague as Missing, and only then', () => {
-    render(<StaffTab />);
+  it('the Team page lists a deactivated colleague as Missing, and only then', () => {
+    render(<TeamPage />);
     expect(screen.queryByText('PR-02')).toBeNull();
     airWrong(wrongIds[0]!);
     act(() => g().tick(CONTAM_DELAY_MS + CONTAM_SPAN_MS + CONTAM_GONE_MS));
