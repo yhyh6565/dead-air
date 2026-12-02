@@ -37,6 +37,21 @@ export function TeamPage({ ending = false, children }: { ending?: boolean; child
           </tr>
         </thead>
         <tbody>
+          {/* This desk. On the Missing ending it sits at the top, so the change is seen at once. */}
+          {ending && (
+            <tr className="pub-staff__you">
+              <th scope="row">ND-0{deskCode}</th>
+              <td>{ending && initial ? `${initial}.` : ''}</td>
+              <td>
+                {ending ? (
+                  <span className="end-staff__flip-new">{status}</span>
+                ) : (
+                  LABELS.onShift
+                )}
+              </td>
+              <td />
+            </tr>
+          )}
           {rows.map((s) => {
             const expanded = open === s.code;
             return (
@@ -65,18 +80,20 @@ export function TeamPage({ ending = false, children }: { ending?: boolean; child
               </tr>
             );
           })}
-          <tr>
-            <th scope="row">ND-0{deskCode}</th>
-            <td>{ending && initial ? `${initial}.` : ''}</td>
-            <td>
-              {ending ? (
-                <span className="end-staff__flip-new">{status}</span>
-              ) : (
-                LABELS.onShift
-              )}
-            </td>
-            <td />
-          </tr>
+          {!ending && (
+            <tr>
+              <th scope="row">ND-0{deskCode}</th>
+              <td>{ending && initial ? `${initial}.` : ''}</td>
+              <td>
+                {ending ? (
+                  <span className="end-staff__flip-new">{status}</span>
+                ) : (
+                  LABELS.onShift
+                )}
+              </td>
+              <td />
+            </tr>
+          )}
         </tbody>
       </table>
       {!ending && !during && <button type="button" className="pub-link" onClick={() => setPage('hr')}>{SITE.teamBack}</button>}

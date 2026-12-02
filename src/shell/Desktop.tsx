@@ -38,7 +38,11 @@ function useSceneBFocus() {
     if (!there) return;
     const a = document.activeElement;
     if (a && a.matches('input, textarea, select, [contenteditable="true"]')) return;
-    document.querySelector<HTMLElement>('[data-window="browser2"]')?.focus();
+    // The era-3 open is delayed: try now and again once it has settled.
+    const grab = () => document.querySelector<HTMLElement>('[data-window="browser2"]')?.focus();
+    grab();
+    const id = window.setTimeout(grab, 320);
+    return () => window.clearTimeout(id);
   }, [there]);
 }
 
