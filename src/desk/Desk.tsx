@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useGame } from '../state/store';
+import { startTicker } from '../state/ticker';
 import { TopBar } from './TopBar';
 import { Inbox } from './Inbox';
 import { LetterView } from './LetterView';
@@ -16,19 +17,8 @@ import './era.css';
 export function Desk() {
   const act = useGame((g) => g.act);
 
-  // The one rAF loop. It drives the store clock.
-  useEffect(() => {
-    let id = 0;
-    let last = performance.now();
-    const frame = (now: number) => {
-      const dt = Math.min(now - last, 250); // a background tab must not jump the clock
-      last = now;
-      useGame.getState().tick(dt);
-      id = requestAnimationFrame(frame);
-    };
-    id = requestAnimationFrame(frame);
-    return () => cancelAnimationFrame(id);
-  }, []);
+  // The one rAF loop is shared (state/ticker.ts).
+  useEffect(() => startTicker(), []);
 
   const [panel, setPanel] = useState<'handoff' | 'staff' | null>(null);
   const panelRef = useRef<HTMLElement>(null);

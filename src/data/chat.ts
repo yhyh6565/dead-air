@@ -1,6 +1,8 @@
 // #night-desk chat script. Shapes are the contract; the copywriter fills CHAT (Day 3).
 // A line fires once, either at a clock time (minutes after 01:00) or on an event the desk can see in the store.
-export type ChatFrom = 'Dana' | 'Theo' | 'Vic' | 'R.';
+import type { NoteId } from '../state/desktopTypes';
+
+export type ChatFrom = 'Dana' | 'Theo' | 'Vic' | 'R.' | 'K.';
 
 export type ChatEvent =
   | 'signin' // desk opens (Act 1 start)
@@ -23,6 +25,10 @@ export interface ChatLine {
   asksName?: boolean;
   /** Shown greyed as from a deactivated account. */
   deactivated?: boolean;
+  /** This line is a file card for a predecessor note. It shows once that note has been delivered (useDesktop.notes). */
+  file?: NoteId;
+  /** Time label shown instead of the clock, for example '04:44'. */
+  time?: string;
 }
 
 export const CHAT: ChatLine[] = [
