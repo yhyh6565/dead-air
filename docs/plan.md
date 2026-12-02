@@ -1,79 +1,71 @@
-# Build plan (2026-11-30 -> 2026-12-04)
+# Build plan v7 (2026-12-02 to 2026-12-04)
 
-**Status (2026-11-30):** T01-T26 done, review 2 fixes and wordmark merged. FEATURE FREEZE. Open: sound check by ear, Day 5 (T28 video, T29 write-up, T30 submit). See HANDOFF.md.
+Goal: ship the desktop version of Dead Air (`docs/game-design.md`) and keep `?press=1` working. Everything in the design is built; nothing is cut in advance.
+Technical design, contract, ownership and risks: `docs/design-v7-desktop.md`. Agent briefs: `docs/v7-briefs/`.
+Deadline: submit 2026-12-04 20:00 KST. Hard limit 2026-12-05 07:00 KST. Feature freeze 2026-12-03 18:00 KST.
 
-Deadline: 2026-12-04 14:00 PT = 2026-12-05 07:00 KST. Target: submit 2026-12-04 by 20:00 KST.
-Source of truth: docs/game-design.md (v5) and .kiro/specs/. Task ids below point to spec tasks (`spec#n`).
+## Agents and ownership
 
-## Agents (.kiro/agents/)
-| Agent | Owns | Specs |
+Three agents work in separate git worktrees (`feat/v7-A`, `feat/v7-B`, `feat/v7-C`). Each file has exactly one owner (full table in `docs/design-v7-desktop.md` section 11.2). The parent writes the contract first and integrates.
+
+| Agent | Owns | Hours |
 |---|---|---|
-| state-engineer | src/state/, src/data/timings.ts, tests/, scripts/ | game-state |
-| ui-builder | src/public/, src/desk/, src/ui/, src/App.tsx | public-site, desk, endings |
-| effects-audio | src/effects/, src/audio/, useNoise | text-effects, audio |
-| copywriter | src/data/ (except timings.ts) | content rules in desk, endings |
-| qa-player | read-only; plays in the browser | all |
-| game-director | read-only review; keeps docs in sync | all |
+| Parent | Contract (types, layout, desktop store, format, ticker, notes rule, stubs, briefs), merge, seams, final checks | 3 + 2.5 + 1.75 + 0.5 |
+| A shell | `src/shell/**`, `src/App.tsx`, `src/main.tsx`, `src/ui/{tokens,base}.css`, `src/effects/**`, `src/audio/**`, `src/desk/SoundPrompt.tsx`, `tests/{shell,effects,audio,a11y}/**`, `tests/desk/era.test.tsx`, `tests/smoke.test.ts` | 8.25 |
+| B apps | `src/apps/**`, `src/desk/{Desk,Chat,HandoffDoc,Inbox,LetterView,Slot,labels,desk.css,era.css}`, `src/public/**`, `src/endings/**`, `src/ui/{Wordmark,NightWindow}.tsx`, `src/data/{offer,endings,handoff,site}.ts`, `tests/{apps,public,endings}/**`, four `tests/desk` files; deletes TopBar, StaffTab, scrollBack | 9 |
+| C state and content | `src/state/{store,rules,chatFeed,era,ladder,persist,schedule,types,url,desktopBridge}.ts`, `src/data/{notes,chat,letters,staff,ladder,types,contamination,persona,lookup,fill,timings}.ts`, `scripts/**`, `tests/{state,content,sim}/**` (not the four contract tests) | 5 |
 
-Rule: two agents never write the same folder at the same time.
+Merge order: C, then A, then B.
 
-## Day 1 -- Mon 11/30: foundations
-| Id | Task | Owner | Needs | Done when |
-|---|---|---|---|---|
-| T01 | Scaffold Vite + React + TS + Vitest + fast-check + Zustand | state-engineer | -- | `npm test` and `npm run build` pass (game-state#1) |
-| T02 | Design tokens: type scale, spacing, colors, focus ring | ui-builder | T01 | tokens.css; one sample page screenshot |
-| T03 | Rules + property tests P1-P9 | state-engineer | T01 | game-state#2-8 pass |
-| T04 | usePointerVars, useReducedMotion, RevealLine | effects-audio | T01 | text-effects#1-3 pass |
-| T05 | Data types; persona; handoff doc; Act 1 letters (5); staff logs | copywriter | T01 | content lint passes |
-| T06 | Extend content lint to desk R12-R16 and banned words | state-engineer | T05 | lint catches a planted bad letter |
+## Tasks
 
-## Day 2 -- Tue 12/1: one full playthrough (milestone M1)
-| Id | Task | Owner | Needs | Done when |
-|---|---|---|---|---|
-| T07 | Public Home, HR portal, Sign-in, URL params | ui-builder | T02, T05 | public-site#1-7 |
-| T08 | Desk layout, TopBar, LetterView, Slot, Act 1 inbox | ui-builder | T03, T04 | desk#1-4 |
-| T09 | Store wiring, one rAF loop, checkpoint | state-engineer | T03 | game-state#9-10 |
-| T10 | On-air inbox (auto-scroll, handled edge, reduced motion) | ui-builder | T08, T09 | desk#5-6 |
-| T11 | Thin Acts 2-4 letters (about 12) + 4B letter | copywriter | T05 | lint passes |
-| T12 | Act 4 screen + 3 endings, plain | ui-builder | T10 | desk#14, endings#2-4 |
-| T13 | Deploy the playable build (Pages is already set up) | state-engineer | T12 | URL opens in a private window |
-| M1 | qa-player: Act 0 -> each ending, sound off | qa-player | T13 | 3 endings reached, no stuck state |
+| Id | Task | Owner | Files | Size | Done when |
+|---|---|---|---|---|---|
+| T00 | Contract: types (`NoteId`, `Banner.page`, `Banner.note`, `ChatLine.file`, `ChatFrom 'K.'`), `layout.ts`, real `useDesktop` with W1, H1 and banner tests, `format.ts`, `ticker.ts`, `notes.ts` with `notesDue` and N1 to N8, `NOTES` metadata, empty stubs, briefs | Parent | `src/shell/layout.ts`, `src/state/{desktopTypes,desktop,format,ticker,notes}.ts`, `src/data/{notes,chat}.ts` (types), stubs, `tests/state/{desktop,format,notes.property,ticker}.test.ts`, `docs/v7-briefs/*` | 3 h | `npm test`, `tsc --noEmit`, `npm run build` pass; merged to `main` by 12/2 20:00 |
+| T01 | Bridge: sign-in opens Desk and Chat and delivers nd06 once, page from phase, retry and newShift resets, notes delivery from signals, ending closes windows | C | `src/state/desktopBridge.ts`, `tests/state/desktopBridge.test.ts` | 1.5 h | Bridge tests pass |
+| T02 | Store: `scrollUps`, `noteScrollBack`, retry and newShift behaviour; `url.ts` still sets only game state | C | `src/state/{store,url}.ts`, `tests/state/{store,v6store,url}.test.ts` | 1 h | Existing state tests pass with the new field |
+| T03 | Copy: five notes plus ND-07 into `notes.ts`; K. and R. chat file lines; `Need one more.` (was `!`); Canal Row letter (`Anonymous`, `kind: 'wrong'`, desk line keeps R2) and remove `'staff'` from `LetterKind`; Team logs end `04:45 File changed.` | C | `src/data/{notes,chat,letters,staff,types}.ts` | 1.25 h | Copy matches `docs/game-design.md` section 8 word for word |
+| T04 | Content lint and tests: notes rules (7.3), banned words, hidden-line count, nd04 clock at most 160; run the balance sim | C | `scripts/lint-content.mjs`, `tests/content/content.test.ts`, `tests/sim/balance.test.ts` | 1.25 h | Lint catches a planted bad note; balance unchanged |
+| T05 | Desktop root: attributes, `startTicker()`, `useNoise`, era break hook, skip link, wallpaper; tokens and shell rules in `src/shell/era.css`; `main.tsx` starts the bridge | A | `src/shell/{Desktop,useEraBreak,Wallpaper}.tsx`, `src/shell/era.css`, `src/App.tsx`, `src/main.tsx` | 1 h | App renders; four eras change tokens on the root |
+| T07 | Menu bar: logo, "Night Signal", app name, labels, mic meter, ON AIR, listeners, sound, desk code, menu clock (prelude and two-clock rule) | A | `src/shell/MenuBar.tsx` | 1 h | Menu clock follows `menuClockMin`; echo and noise tests pass on new selectors |
+| T08 | Dock: seven items, dimmed before sign-in, roving tabindex, badges, dots, SVG icons | A | `src/shell/{Dock,icons}.tsx`, `tests/shell/dock.test.tsx` | 1 h | Keyboard order the same in four eras; Files and Trash visible in era 3 |
+| T09 | Window frame and layer: fixed layouts, title bar, three round buttons (Close real, two decorative), `focus-within` raise, covered windows `inert`, Escape, F6, "Not now." | A | `src/shell/{WindowFrame,WindowLayer}.tsx`, `tests/shell/windows.test.tsx` | 1.5 h | Fixed DOM order; covered window inert |
+| T10 | Banner host (waits on `useGame.locked`), sound sheet, flood root retarget and node cap test, effects selectors, `--noise` in 0.1 steps | A | `src/shell/BannerHost.tsx`, `src/effects/**`, `src/desk/SoundPrompt.tsx`, `tests/shell/banner.test.tsx`, `tests/effects/**` | 1.25 h | Flood fills menu bar and Dock; node cap passes with Desk, Chat, Notes and Browser open |
+| T11 | Era surfaces for menu bar, Dock (strip, text row, Mail and Browser hidden in 1974), wallpaper, window frames; axe loop over eras and windows; `judge.test.tsx` | A | `src/shell/era.css`, `tests/a11y/a11y.test.tsx`, `tests/desk/era.test.tsx`, `tests/shell/judge.test.tsx` | 2.5 h | Axe clean in four eras; screenshots per window |
+| T12 | MailApp: offer email (moved), plain text link during the shift, M.'s mail, unread badge | B | `src/apps/MailApp.tsx`, `tests/apps/mail.test.tsx`, `tests/public/offer.test.tsx` | 0.75 h | Offer copy unchanged |
+| T13 | BrowserApp: address bar, pages (Home, Archive, Send, HR, Sign-in), scroll container, page from `useDesktop.page`, home during the shift | B | `src/apps/BrowserApp.tsx`, `src/public/**`, `tests/public/public.test.tsx`, `tests/apps/browser.test.tsx` | 2.5 h | Judge path through HR and sign-in works; Desk and Chat open at sign-in |
+| T14 | Team page (from StaffTab), Team link rule, colleagues once gone; delete StaffTab | B | `src/apps/TeamPage.tsx`, `tests/desk/contamination.test.tsx` | 0.75 h | Six Missing rows; Dana and Theo appear after deactivation |
+| T15 | FilesApp: Downloads and Trash lists, empty states, badges, nd04 in Trash, nd06 moves on the third close, nd07 | B | `src/apps/FilesApp.tsx`, `tests/apps/files.test.tsx` | 1.25 h | Tests pass |
+| T16 | NotesApp: R.'s doc and `NoteView` with spotlight reveal; "No file."; refusal while R.'s is shown | B | `src/apps/NotesApp.tsx`, `src/desk/HandoffDoc.tsx`, `tests/apps/notes.test.tsx` | 1.5 h | H1 end to end |
+| T17 | Chat `FileCard` for ChatLine.file; Desk slimmed (shift clock header, no top bar, no panels, `startTicker()`); Inbox calls `noteScrollBack`; `.desk-*` era rules; delete TopBar and scrollBack and `listeners.test.tsx` | B | `src/desk/**`, `src/ui/{Wordmark,NightWindow}.tsx`, `tests/desk/{desk,panels,inbox}.test.tsx` | 1.5 h | Existing mechanic tests pass |
+| T18 | Endings inside the Browser after the silence; `data/{offer,endings,handoff,site}.ts` follow the new frame | B | `src/endings/**`, `src/data/{offer,endings,handoff,site}.ts`, `tests/endings/endings.test.tsx` | 1 h | Three endings reachable |
+| I01 | Merge C, A, B; fix seams; `.kiro` agent file lists | Parent | all | 2.5 h | `npm test`, `tsc --noEmit`, `npm run build` pass |
+| I02 | qa-player: one run per ending, reduced motion run, keyboard run, "read a note while R.'s page is open" run | Parent and qa-player | none | 1 h | No stuck state; `?press=1` shows Desk and Chat only |
+| I03 | 60 fps check with Desk, Chat, Notes and Browser open and a flood; era screenshots per window | Parent | none | 0.75 h | No long frames in a 30 s trace |
+| K01 | Rewrite `.kiro/steering/*` and `.kiro/specs/*` listed in the design (section 13) | Each owner for its area | `.kiro/**` | 1.5 h total | Docs match code; no appended history |
+| S01 | Final deploy check of the live URL and `?press=1` in a private window | Parent | none | 0.5 h | Judge path works |
+| S02 | Demo video under 3 minutes from `docs/game-design.md` section 17 | User | none | 12/3 evening to 12/4 | Uploaded; no look-alike frames |
+| S03 | Devpost text from `docs/kiro-notes.md` | User with assistant | none | 12/4 | Reviewed |
+| S04 | Submit | User | none | by 20:00 on 12/4 | Submitted |
 
-## Day 3 -- Wed 12/2: depth
-| Id | Task | Owner | Needs | Done when |
-|---|---|---|---|---|
-| T14 | Noise hook, VU (green/amber/red), BreakText | effects-audio | M1 | desk#13, text-effects#4 |
-| T15 | Ladder insertion, exposure-5 path, "Thank you for reading me" | ui-builder + state-engineer | M1 | desk#11, game-state R13 |
-| T16 | Chat script player, Act 3 name question | ui-builder | M1 | desk#9-10 |
-| T17 | Handoff comments on hover/focus, Staff tab | ui-builder | M1 | desk#7-8 |
-| T18 | Full Acts 2-3 letters (about 40), duplicate, 03:00-03:33 mix | copywriter | T06 | lint passes |
-| T19 | Audio engine: bed, chime, dead air, toggle | effects-audio | T14 | audio#1-6 |
-| T20 | Review pass 1 | game-director | T14-T19 | fix list, each one line |
+Totals. Agents: A 8.25 h, B 9 h, C 5 h = 22.25 h. Parent: 3 + 2.5 + 1.75 + 0.5 = 7.75 h. `.kiro` rewrite 1.5 h. About 31.5 agent-hours in all. Critical path: contract 3 h + agent B 9 h + integration 2.5 h = 14.5 h.
 
-## Day 4 -- Thu 12/3: tune and polish (feature freeze 18:00)
-| Id | Task | Owner | Needs | Done when |
-|---|---|---|---|---|
-| T21 | Fixes from T20 | owners per item | T20 | list closed |
-| T22 | Tuning: 3 qa runs (careful, rushing, reduced motion); adjust timings.ts | qa-player + state-engineer | T21 | careful wins, rushing loses, ~10 min |
-| T23 | Archive transcripts, ending details, public site copy | copywriter + ui-builder | T21 | endings#1, #7 |
-| T24 | Accessibility: keyboard, contrast, reduced motion, narrow screen | ui-builder | T21 | public-site#8, Playwright checks |
-| T25 | Performance: 60 fps on desk while on air | effects-audio | T21 | no long frames in a 30 s trace |
-| T26 | Review pass 2 + freeze | game-director | T22-T25 | pass |
+## Schedule (KST)
 
-## Day 5 -- Fri 12/4: ship
-| Id | Task | Owner | Needs | Done when |
-|---|---|---|---|---|
-| T27 | Repo public, final deploy, check URL and `?press=1` in a private window | user approves, then state-engineer | T26, user decision D2 | judge path works |
-| T28 | Demo video < 3 min (5 shots in game-design.md) | user records; game-director writes the shot list | T27 | uploaded |
-| T29 | Devpost write-up from docs/kiro-notes.md | user + assistant | T27 | draft reviewed |
-| T30 | Submit | user | T28, T29 | by 20:00 KST |
+| When | What |
+|---|---|
+| 12/2 now to 20:00 | T00: contract and briefs on `main` |
+| 12/2 20:00 | Agents A, B, C start in their worktrees |
+| 12/3 00:00 | Mid-check: A and B each push a branch where Desk and Chat run inside window frames; C pushes the bridge and notes data. Fail: submit the live v6 build and stop v7 |
+| 12/3 morning | I01 to I03 |
+| 12/3 18:00 | Feature freeze. Bug fixes only |
+| 12/3 evening | S01, start S02, K01 |
+| 12/4 | S02, S03, S04 by 20:00 |
 
-## Critical path
-T01 -> T03 -> T08 -> T10 -> T12 -> T13 -> M1 -> T14/T18 -> T20 -> T22 -> T26 -> T27 -> T30
+## Fallback
 
-## Cut order if late (from game-design.md)
-1. Listener map  2. Vic DMs  3. Retry comment from ND-07  4. Chat name question  5. Slot pull-back  6. Extra former-staff letters  7. Speech
+No cuts are planned. The only fallback is to submit the live v6 build (offer email first, `?press=1` working) if the 12/3 00:00 check fails or the 12/3 18:00 freeze arrives with a failing build.
 
-## Decisions (user)
-- D1 (2026-11-30): deploy on GitHub Pages. Done: workflow on push to `main`.
-- D2 (2026-11-30): repo made public. Done. T27 is now only the final deploy check.
+## Decisions (user, 2026-12-02)
+
+The seven decisions in the v7 brief, and the rulings in `docs/design-v7-desktop.md`: build everything; "Night Signal Workstation" with menu title "Night Signal"; no pause while reading notes; the 04:45 menu clock with M.'s note on exposure 2; ND-07 keeps a note for the next desk that gives no rule and no answer.
