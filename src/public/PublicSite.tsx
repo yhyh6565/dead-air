@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { OFFER } from '../data/offer';
 import { useGame } from '../state/store';
 import { SITE } from '../data/site';
 import { PERSONA_FIELDS } from '../data/persona';
@@ -215,9 +216,49 @@ function SignIn() {
   );
 }
 
-export function PublicSite() {
+/** The offer email (first visit): who you are tonight and where to go. */
+function OfferMail({ onSite }: { onSite: () => void }) {
+  const goTo = useGame((g) => g.goTo);
+  const desk = PERSONA_FIELDS.find((f) => f.id === 'desk')?.value ?? '';
+  return (
+    <div data-surface="public" className="mail">
+      <div className="mail-app">
+        <aside className="mail-side" aria-label={OFFER.mailbox}>
+          <p className="mail-side__title">{OFFER.mailbox}</p>
+          <p className="mail-side__box"><span>{OFFER.inboxLabel}</span><span className="mail-side__count">{OFFER.unread}</span></p>
+          <div className="mail-side__item" aria-current="true">
+            <span className="mail-side__from">{OFFER.from}</span>
+            <span className="mail-side__subject">{OFFER.subject}</span>
+            <span className="mail-side__preview">{OFFER.preview}</span>
+          </div>
+        </aside>
+        <main className="mail-read">
+          <h1 className="mail-read__subject">{OFFER.subject}</h1>
+          <dl className="mail-read__meta">
+            <div><dt>{OFFER.labels.from}</dt><dd>{OFFER.from} <span className="mail-read__addr">&lt;{OFFER.fromAddress}&gt;</span></dd></div>
+            <div><dt>{OFFER.labels.to}</dt><dd>{OFFER.to}</dd></div>
+            <div><dt>{OFFER.labels.sent}</dt><dd>{OFFER.sent}</dd></div>
+          </dl>
+          <div className="mail-read__body">
+            {OFFER.body.map((p, i) => <p key={i}>{p.replace('{desk}', desk)}</p>)}
+            <p className="mail-read__sig">{OFFER.signature.map((l, i) => <span key={i}>{l}</span>)}</p>
+          </div>
+          <div className="mail-read__actions">
+            <button type="button" className="pub-btn" onClick={() => goTo('hr')}>{OFFER.openPortal}</button>
+            <button type="button" className="pub-link" onClick={onSite}>{OFFER.visitSite}</button>
+          </div>
+        </main>
+      </div>
+    </div>
+  );
+}
+
+/** `offer`: open on the offer email (the app's first screen). Tests render the site without it. */
+export function PublicSite({ offer = false }: { offer?: boolean }) {
   const phase = useGame((g) => g.phase);
+  const [mail, setMail] = useState(offer);
   if (phase === 'hr') return <HrPortal />;
   if (phase === 'signin') return <SignIn />;
+  if (mail) return <OfferMail onSite={() => { setMail(false); window.scrollTo(0, 0); }} />;
   return <Home />;
 }

@@ -1,0 +1,25 @@
+// The offer email: the first thing a new visitor sees. It tells them who they are and what to do,
+// in the station's own voice. Plain, calm, nothing explained (copy.md).
+export const OFFER = {
+  mailbox: 'Mail',
+  inboxLabel: 'Inbox',
+  unread: '1 unread',
+  from: 'Night Signal FM, People Team',
+  fromAddress: 'people@nightsignal.fm',
+  to: 'you',
+  sent: 'Today, 23:41',
+  subject: 'Your first night shift is tonight',
+  preview: 'You start on the night desk at 01:00.',
+  labels: { from: 'From', to: 'To', sent: 'Sent' },
+  body: [
+    'Hi,',
+    'Welcome to Night Signal FM. You start tonight on the night desk, from 01:00 to 04:44.',
+    'The work is simple. Listener letters come in during the overnight show. You read each one and choose which ones go on air.',
+    'Before your shift, confirm your details on the staff portal. Your desk code is {desk}.',
+    'The last night desk left you handoff notes. They are at the desk. Please read them before your first letter.',
+    'See you on the air.',
+  ],
+  signature: ['People Team', 'Night Signal FM'],
+  openPortal: 'Open the staff portal',
+  visitSite: 'Visit the station site first',
+} as const;
