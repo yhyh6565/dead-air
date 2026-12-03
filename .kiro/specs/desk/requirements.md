@@ -3,8 +3,12 @@
 Source: docs/game-design.md v7, sections 5 to 7. Code: `src/desk/`. The menu bar, Dock and windows are in `desktop-shell`; Notes, Files and the Team page are in `apps`.
 
 ## Layout
-R1. The Desk window shall show the inbox (left), the letter with the Next-on-air slot (centre), and a header with the shift clock ("Shift HH:MM"). Chat is a separate window. The ON AIR light, mic meter and listener count are in the menu bar. There is no Staff tab and no top bar.
+R1. The Desk window shall show the letter log (left), the letter with the Next-on-air slot (centre), and a header with the studio name, the desk code, a clock wheel and the shift clock ("Shift HH:MM"). Chat is a separate window. The ON AIR light, mic meter and listener count are in the menu bar. There is no Staff tab and no top bar.
 R2. The desk shall not show any count, quota, segment or exposure value.
+R2a. The Desk window title shall read "Studio B · Letter desk · ND-NN", where NN is the current desk code.
+R2b. The clock wheel shall cover the 01:00-05:00 shift, show a hand at the shift clock and a red mark at 04:45, and be hidden from screen readers; the "Shift HH:MM" text shall stay.
+R2c. Each log row shall show the sent time (monospace), a read length (m:ss, from the line count), the sender, a status chip and the first line. Chips: New, Next (slot), Aired, Held. A chip shall never show whether a letter is wrong.
+R2d. The slot shall show the bar's remaining seconds as m:ss next to the bar. For the last five seconds it shall turn red; it shall not change any timing.
 
 ## Letters
 R3. The letter view shall show sender, sent time (24 h), sent from, and body.

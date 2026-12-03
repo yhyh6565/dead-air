@@ -5,7 +5,7 @@ import { NOTE_BY_ID } from '../data/notes';
 import { eraFor } from '../state/era';
 import { useReducedMotion } from '../effects/useReducedMotion';
 import { LAYOUT, SMALL_SCREEN_PX, coveredWindows, type WindowId } from './layout';
-import { APP_NAME, FOLDER_NAME, PAGE_NAME, SHELL } from './labels';
+import { APP_NAME, FOLDER_NAME, PAGE_NAME, SHELL, deskWindowTitle } from './labels';
 import { JITTER_EVERY, JITTER_MS, WINDOW_MOTION } from './motion';
 
 export const NOT_NOW_MS = 1500;
@@ -43,6 +43,7 @@ export function WindowFrame({ id, children }: { id: WindowId; children?: ReactNo
   const page = useDesktop((d) => d.page);
   const noteOpen = useDesktop((d) => d.noteOpen);
   const phase = useGame((g) => g.phase);
+  const deskCode = useGame((g) => g.deskCode);
   const era = useGame((g) => eraFor(g.exposure));
   const small = useSmallScreen();
   const reduced = useReducedMotion();
@@ -114,7 +115,7 @@ export function WindowFrame({ id, children }: { id: WindowId; children?: ReactNo
     : id === 'browser' ? PAGE_NAME[page]
     : id === 'browser2' ? PAGE_NAME.hr
     : null;
-  const title = detail ? `${APP_NAME[id]} - ${detail}` : APP_NAME[id];
+  const title = id === 'desk' ? deskWindowTitle(deskCode) : detail ? `${APP_NAME[id]} - ${detail}` : APP_NAME[id];
   const closeAnswersNo = id === 'desk' || (id === 'chat' && era >= 2);
 
   const raise = () => {

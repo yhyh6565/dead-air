@@ -11,6 +11,9 @@ export const APP_NAME: Record<WindowId, string> = {
   browser2: 'Browser',
 };
 
+/** The Desk window's title bar: studio, desk, and the desk code (ND-07, ND-08 after a new sign-in). */
+export const deskWindowTitle = (code: number) => `Studio B \u00b7 Letter desk \u00b7 ND-${String(code).padStart(2, '0')}`;
+
 export const SHELL = {
   system: 'Night Signal',
   desktop: 'Desktop',
