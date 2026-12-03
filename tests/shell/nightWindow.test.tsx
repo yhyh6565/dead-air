@@ -18,18 +18,28 @@ describe('night window', () => {
     expect(container.textContent).toBe('');
   });
 
-  it('renders identical markup twice', () => {
-    const a = render(<NightWindow label="l" />).container.innerHTML;
-    cleanup();
-    expect(render(<NightWindow label="l" />).container.innerHTML).toBe(a);
+  it('uses unique ids across two renders, and every url(#id) points at one of its own', () => {
+    const { container } = render(<><NightWindow label="a" /><NightWindow label="b" /></>);
+    const ids = [...container.querySelectorAll('[id]')].map((e) => e.id);
+    expect(ids.length).toBeGreaterThan(5);
+    expect(new Set(ids).size).toBe(ids.length);
+    const refs = [...container.innerHTML.matchAll(/url\(#([^)]+)\)/g)].map((m) => m[1]);
+    for (const r of refs) expect(ids).toContain(r);
+    expect(container.innerHTML.length).toBeLessThan(40000 * 2);
   });
 
-  it('has the person in the markup, hidden by default and shown only in era 3', () => {
+  it('draws the scene parts: curtain, lamp, window sash, cat and person', () => {
+    const { container } = render(<NightWindow label="l" />);
+    for (const c of ['nw-curtain', 'nw-shade', 'nw-rail', 'nw-cat', 'nw-eyes', 'nw-person', 'nw-tail']) expect(container.querySelector(`.${c}`), c).not.toBeNull();
+  });
+
+  it('has the person in the markup, hidden by default and by era, faint in era 2 and shown in era 3', () => {
     const { container } = render(<NightWindow label="l" />);
     expect(container.querySelector('.nw-person')).not.toBeNull();
-    expect(css).toMatch(/\.night-window \.nw-person \{ display: none;/);
+    expect(css).toMatch(/\.night-window \.nw-person \{ display: none; \}/);
     expect(css).toMatch(/\.desktop\[data-era="3"\] \.night-window \.nw-person \{ display: inline; \}/);
-    for (const e of [0, 1, 2]) expect(css).not.toMatch(new RegExp(`data-era="${e}"\\] \\.night-window \\.nw-person`));
+    expect(css).toMatch(/\.desktop\[data-era="2"\] \.night-window \.nw-person \{ display: inline; opacity: 0\.1; \}/);
+    for (const e of [0, 1]) expect(css).not.toMatch(new RegExp(`data-era="${e}"\\] \\.night-window \\.nw-person`));
   });
 
   it('animates only inside the no-preference media query', () => {

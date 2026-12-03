@@ -1,56 +1,134 @@
-/* The night window: flat 4B from the street. Colours are the wallpaper's own (src/shell/Wallpaper.tsx), per era.
+/* The night window: flat 4B from the street, hand-drawn paths. Colours follow the wallpaper (src/shell/Wallpaper.tsx), per era.
    No .desktop around it (the Home ending) means the era 0 look. Motion is opt-in, keep that block last. */
 .night-window {
-  --nw-wall: #0a121c; --nw-mortar: #14212f; --nw-stone: #1b2a3a; --nw-line: #2b3d52; --nw-lw: 1;
-  --nw-room: #c98a2c; --nw-lit: #ffc25a; --nw-curtain: #6a3a30; --nw-fold: #4a2822;
-  --nw-shade: #ffe29a; --nw-pole: #3a2c1c; --nw-cat: #3a424e; --nw-eye: #fff1b8; --nw-person: #1a1f27;
+  --nw-line: #05080d; --nw-lw: 0.5;
+  --nw-wall: #101c2b; --nw-t1: #15243a; --nw-t2: #0b1522; --nw-mortar: #04070c; --nw-chip: #1d2e44; --nw-chip2: #243750;
+  --nw-stone: #1f2f45; --nw-stone2: #15212f; --nw-shadow: #03060a; --nw-dark: #0b0a0a; --nw-groove: #0c1520;
+  --nw-r0: #ffcf72; --nw-r1: #d98a30; --nw-r2: #4a2a14; --nw-g: #ffd98a;
+  --nw-b1: none; --nw-b2: none; --nw-b3: none;
+  --nw-ceil: #3a2412; --nw-crown: #8a5e2c; --nw-base: #4a2c16; --nw-door: #3a2412; --nw-doorline: #7a5226;
+  --nw-shade: #ffe7a6; --nw-rim: #fff4cf; --nw-rib: #d9a850; --nw-pole: #5a4020; --nw-pole2: #6a4a26;
+  --nw-curtain: #7a3a2e; --nw-fold: #4f2220; --nw-curedge: #b0644e;
+  --nw-cat: #5f6774; --nw-ear: #8a7078; --nw-leg: #48505c; --nw-eye: #fff1b8; --nw-whisk: #c8ced8; --nw-nose: #a08088;
+  --nw-rail: #2b3b52; --nw-railhi: #4f6684; --nw-stile: #0b1220; --nw-glint: #ffffff;
+  --nw-body: #14100e; --nw-collar: #1a1412; --nw-edge: #5a4a40; --nw-trim: #1a1412; --nw-btn: #5a4a40;
   display: block; height: auto; overflow: visible;
 }
+/* 1998: few colours, hard edges, flat bands for the light, ordered dither on top */
 .desktop[data-era="1"] .night-window {
-  --nw-wall: #0c1520; --nw-mortar: #101c2b; --nw-stone: #1a2636; --nw-line: #04070c; --nw-lw: 2;
-  --nw-room: #b88414; --nw-lit: #ffd23c; --nw-curtain: #4c2b24; --nw-fold: #331c17;
-  --nw-shade: #ffd23c; --nw-pole: #2a2012; --nw-cat: #2a3442; --nw-eye: #ffffff; --nw-person: #1a1f27;
+  --nw-line: #04070c; --nw-lw: 1;
+  --nw-wall: #0c1520; --nw-t1: #101c2b; --nw-t2: #0a121c; --nw-mortar: #04070c; --nw-chip: #1a2636; --nw-chip2: #223046;
+  --nw-stone: #1a2636; --nw-stone2: #121c2a; --nw-shadow: #04070c; --nw-groove: #04070c;
+  --nw-b1: #5a3a10; --nw-b2: #b88414; --nw-b3: #ffd23c;
+  --nw-ceil: #3a2a10; --nw-crown: #8a6410; --nw-base: #3a2a10; --nw-door: #1c1408; --nw-doorline: #8a6410;
+  --nw-shade: #ffd23c; --nw-rim: #ffffff; --nw-rib: #b88414; --nw-pole: #2a2012; --nw-pole2: #3a2c1a;
+  --nw-curtain: #4c2b24; --nw-fold: #331c17; --nw-curedge: #6a3a30;
+  --nw-cat: #4a5a70; --nw-ear: #6a5a64; --nw-leg: #2a3442; --nw-eye: #ffffff; --nw-whisk: #9fb8d8; --nw-nose: #6a5a64;
+  --nw-rail: #1a2636; --nw-railhi: #3a5070; --nw-stile: #04070c;
   shape-rendering: crispEdges;
 }
+/* 1986: amber outlines only, on near-black. No fills. */
 .desktop[data-era="2"] .night-window {
-  --nw-wall: #0d0700; --nw-mortar: #ffb43a; --nw-stone: #0d0700; --nw-line: #ffb43a; --nw-lw: 1.5;
-  --nw-room: #0d0700; --nw-lit: #ffb43a; --nw-curtain: #0d0700; --nw-fold: #ffb43a;
-  --nw-shade: #0d0700; --nw-pole: #ffb43a; --nw-cat: #0d0700; --nw-eye: #ffb43a; --nw-person: #0d0700;
+  --nw-line: #ffb43a; --nw-lw: 0.8; --nw-amber: #ffb43a;
+  --nw-wall: #0d0700; --nw-t1: none; --nw-t2: none; --nw-mortar: #ffb43a; --nw-chip: none; --nw-chip2: none;
+  --nw-stone: none; --nw-stone2: none; --nw-shadow: none; --nw-dark: none; --nw-groove: #ffb43a;
+  --nw-ceil: none; --nw-crown: none; --nw-base: none; --nw-door: none; --nw-doorline: #ffb43a;
+  --nw-shade: none; --nw-rim: none; --nw-rib: #ffb43a; --nw-pole: #ffb43a; --nw-pole2: none;
+  --nw-curtain: none; --nw-fold: #ffb43a; --nw-curedge: #ffb43a;
+  --nw-cat: none; --nw-ear: none; --nw-leg: #ffb43a; --nw-eye: #ffb43a; --nw-whisk: #ffb43a; --nw-nose: #ffb43a;
+  --nw-rail: none; --nw-railhi: #ffb43a; --nw-stile: #ffb43a; --nw-glint: none;
+  --nw-body: none; --nw-collar: none; --nw-edge: #ffb43a; --nw-trim: none; --nw-btn: none;
 }
+/* 1974: everything deep red, the person at home behind the cat */
 .desktop[data-era="3"] .night-window {
-  --nw-wall: #0c0101; --nw-mortar: #1d0605; --nw-stone: #180404; --nw-line: #4a1210; --nw-lw: 1;
-  --nw-room: #e2552f; --nw-lit: #ff8a5a; --nw-curtain: #3a0a07; --nw-fold: #240504;
-  --nw-shade: #ffb07a; --nw-pole: #120000; --nw-cat: #120000; --nw-eye: #ffd2a8; --nw-person: #120000;
+  --nw-line: #140001; --nw-lw: 0.6;
+  --nw-wall: #3a0809; --nw-t1: #4a0b0c; --nw-t2: #2c0506; --nw-mortar: #170203; --nw-chip: #5c1113; --nw-chip2: #6e1618;
+  --nw-stone: #5a0f11; --nw-stone2: #3d0709; --nw-shadow: #0f0001; --nw-dark: #0e0001; --nw-groove: #280405;
+  --nw-r0: #ff2a2a; --nw-r1: #b00d14; --nw-r2: #3a0307; --nw-g: #ff6a5a;
+  --nw-ceil: #5a060a; --nw-crown: #8a1620; --nw-base: #4a0508; --nw-door: #4a0609; --nw-doorline: #8a1a1c;
+  --nw-shade: #ff3a38; --nw-rim: #ff9a8a; --nw-rib: #c01818; --nw-pole: #3a0507; --nw-pole2: #4a0809;
+  --nw-curtain: #7a0c12; --nw-fold: #4a0509; --nw-curedge: #b01c22;
+  --nw-cat: #6a1c1c; --nw-ear: #8a3030; --nw-leg: #521414; --nw-eye: #ff8a6a; --nw-whisk: #d06060; --nw-nose: #8a3030;
+  --nw-rail: #5a0f11; --nw-railhi: #8a2022; --nw-stile: #1a0204; --nw-glint: #ff6a5a;
+  --nw-body: #0c0001; --nw-collar: #120002; --nw-edge: #6e1416; --nw-trim: #160002; --nw-btn: #6e1416;
 }
 
+.night-window .nw-o { stroke: var(--nw-line); stroke-width: var(--nw-lw); stroke-linejoin: round; }
 .night-window .nw-wall { fill: var(--nw-wall); }
-.night-window .nw-brick { fill: none; stroke: var(--nw-mortar); stroke-width: 0.8; }
-.night-window .nw-stone { fill: var(--nw-stone); stroke: var(--nw-line); stroke-width: var(--nw-lw); }
-.night-window .nw-frame { fill: var(--nw-stone); stroke: var(--nw-line); stroke-width: var(--nw-lw); }
-.night-window .nw-room { fill: var(--nw-room); }
-.night-window .nw-stop { stop-color: var(--nw-lit); }
-.night-window .nw-dither, .night-window .nw-hatch { display: none; }
-.night-window .nw-dither-dot { fill: var(--nw-lit); }
-.night-window .nw-hatch { fill: none; stroke: var(--nw-lit); stroke-width: 0.8; opacity: 0.5; }
-.night-window .nw-curtain { fill: var(--nw-curtain); stroke: var(--nw-line); stroke-width: var(--nw-lw); }
-.night-window .nw-fold { fill: none; stroke: var(--nw-fold); stroke-width: 1; }
-.night-window .nw-shade { fill: var(--nw-shade); stroke: var(--nw-line); stroke-width: var(--nw-lw); stroke-linejoin: round; }
-.night-window .nw-pole { fill: none; stroke: var(--nw-pole); stroke-width: 2; stroke-linecap: round; }
-.night-window .nw-person { display: none; fill: var(--nw-person); stroke: var(--nw-line); stroke-width: var(--nw-lw); }
-.night-window .nw-cat { fill: var(--nw-cat); stroke: var(--nw-line); stroke-width: var(--nw-lw); stroke-linejoin: round; }
-.night-window .nw-tail { fill: none; stroke: var(--nw-cat); stroke-width: 4.5; stroke-linecap: round; transform-box: fill-box; transform-origin: 0 100%; }
-.night-window .nw-eyes { fill: var(--nw-eye); opacity: 0.75; }
-.night-window .nw-bars { fill: none; stroke: var(--nw-stone); stroke-width: 3.5; }
+.night-window .nw-tone1 { fill: var(--nw-t1); }
+.night-window .nw-tone2 { fill: var(--nw-t2); }
+.night-window .nw-mortar { fill: none; stroke: var(--nw-mortar); stroke-width: 0.9; }
+.night-window .nw-chip { fill: var(--nw-chip); }
+.night-window .nw-chip2 { fill: var(--nw-chip2); }
+.night-window .nw-stone { fill: var(--nw-stone); }
+.night-window .nw-stone2 { fill: var(--nw-stone2); }
+.night-window .nw-shadow { fill: var(--nw-shadow); opacity: 0.7; }
+.night-window .nw-dark { fill: var(--nw-dark); }
+.night-window .nw-groove { fill: none; stroke: var(--nw-groove); stroke-width: 1; }
 
-.desktop[data-era="1"] .night-window .nw-soft { display: none; }
-.desktop[data-era="1"] .night-window .nw-dither { display: inline; opacity: 0.45; }
-.desktop[data-era="2"] .night-window .nw-soft { display: none; }
-.desktop[data-era="2"] .night-window .nw-hatch { display: inline; }
-.desktop[data-era="2"] .night-window .nw-tail { stroke: var(--nw-line); stroke-width: 1.5; }
-.desktop[data-era="2"] .night-window .nw-bars { stroke: var(--nw-line); stroke-width: 1.5; }
-.desktop[data-era="2"] .night-window .nw-brick { opacity: 0.18; }
+.night-window .nw-r0 { stop-color: var(--nw-r0); }
+.night-window .nw-r1 { stop-color: var(--nw-r1); }
+.night-window .nw-r2 { stop-color: var(--nw-r2); }
+.night-window .nw-g { stop-color: var(--nw-g); }
+.night-window .nw-b1 { fill: var(--nw-b1); }
+.night-window .nw-b2 { fill: var(--nw-b2); }
+.night-window .nw-b3 { fill: var(--nw-b3); }
+.night-window .nw-bands, .night-window .nw-dither { display: none; }
+.night-window .nw-dot { fill: var(--nw-g); }
+.night-window .nw-ceil { fill: var(--nw-ceil); }
+.night-window .nw-crown { fill: var(--nw-crown); }
+.night-window .nw-base { fill: var(--nw-base); }
+.night-window .nw-door { fill: var(--nw-door); }
+.night-window .nw-doorline { fill: none; stroke: var(--nw-doorline); stroke-width: 1; }
+
+.night-window .nw-pole { fill: none; stroke: var(--nw-pole); stroke-width: 2.4; }
+.night-window .nw-pole2 { fill: var(--nw-pole2); stroke: var(--nw-pole); stroke-width: 0.4; }
+.night-window .nw-shade { fill: var(--nw-shade); }
+.night-window .nw-rib { fill: none; stroke: var(--nw-rib); stroke-width: 0.6; opacity: 0.6; }
+.night-window .nw-rim { fill: var(--nw-rim); opacity: 0.85; }
+
+.night-window .nw-person { display: none; }
+.night-window .nw-body { fill: var(--nw-body); }
+.night-window .nw-collar { fill: var(--nw-collar); }
+.night-window .nw-cuff, .night-window .nw-belt { fill: var(--nw-trim); }
+.night-window .nw-edge { fill: none; stroke: var(--nw-edge); stroke-width: 0.9; stroke-linecap: round; stroke-linejoin: round; opacity: 0.8; }
+.night-window .nw-buckle, .night-window .nw-btn { fill: var(--nw-btn); }
+
+.night-window .nw-curtain { fill: var(--nw-curtain); }
+.night-window .nw-fold { fill: none; stroke: var(--nw-fold); stroke-width: 2.6; opacity: 0.85; }
+.night-window .nw-curedge { fill: none; stroke: var(--nw-curedge); stroke-width: 1.2; opacity: 0.7; }
+.night-window .nw-isill { fill: var(--nw-crown); }
+.night-window .nw-cat { fill: var(--nw-cat); }
+.night-window .nw-tail { fill: none; stroke: var(--nw-cat); stroke-width: 3.6; stroke-linecap: round; transform-box: fill-box; transform-origin: 0 100%; }
+.night-window .nw-ear { fill: var(--nw-ear); }
+.night-window .nw-leg { fill: none; stroke: var(--nw-leg); stroke-width: 0.9; stroke-linecap: round; }
+.night-window .nw-eyes { fill: var(--nw-eye); }
+.night-window .nw-nose { fill: var(--nw-nose); }
+.night-window .nw-whisk { fill: none; stroke: var(--nw-whisk); stroke-width: 0.35; opacity: 0.65; }
+.night-window .nw-rail { fill: var(--nw-rail); }
+.night-window .nw-railhi { fill: none; stroke: var(--nw-railhi); stroke-width: 1; }
+.night-window .nw-stile { fill: none; stroke: var(--nw-stile); stroke-width: 3; }
+.night-window .nw-glint { fill: var(--nw-glint); opacity: 0.05; }
+
+/* 1998: flat bands for the light plus ordered dither over them */
+.desktop[data-era="1"] .night-window .nw-grad { display: none; }
+.desktop[data-era="1"] .night-window .nw-bands { display: inline; }
+.desktop[data-era="1"] .night-window .nw-dither { display: inline; opacity: 0.5; }
+.desktop[data-era="1"] .night-window .nw-vig { opacity: 0.16; }
+.desktop[data-era="1"] .night-window .nw-fold { stroke-width: 3.4; }
+/* 1986: no fills; the gradient and its glow have nothing to paint */
+.desktop[data-era="2"] .night-window .nw-grad, .desktop[data-era="2"] .night-window .nw-glow { display: none; }
+.desktop[data-era="2"] .night-window .nw-mortar { opacity: 0.3; }
+.desktop[data-era="2"] .night-window .nw-tail { stroke: var(--nw-line); stroke-width: 1; }
+.desktop[data-era="2"] .night-window .nw-pole { stroke-width: 1; }
+.desktop[data-era="2"] .night-window .nw-stile { stroke-width: 1; }
+.desktop[data-era="2"] .night-window .nw-fold { stroke-width: 0.6; opacity: 0.6; }
+.desktop[data-era="2"] .night-window .nw-rib, .desktop[data-era="2"] .night-window .nw-whisk { opacity: 0.8; }
+/* era 2 only hints at the person: a barely visible coat outline */
+.desktop[data-era="2"] .night-window .nw-person { display: inline; opacity: 0.1; }
+.desktop[data-era="2"] .night-window .nw-person .nw-edge { opacity: 0.5; }
 .desktop[data-era="3"] .night-window .nw-person { display: inline; }
-.desktop[data-era="3"] .night-window .nw-bars { stroke: #120000; }
+.desktop[data-era="3"] .night-window .nw-eyes { filter: drop-shadow(0 0 1.6px #ff5a40); }
 
 /* Motion is opt-in: under reduced motion the lamp holds still and the tail stays down. Keep this block last. */
 @media (prefers-reduced-motion: no-preference) {
@@ -58,5 +136,5 @@
   .night-window .nw-tail { animation: nw-tail 8s ease-in-out infinite; }
   .desktop[data-era="1"] .night-window .nw-glow { animation-timing-function: steps(1, end); }
   @keyframes nw-breathe { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
-  @keyframes nw-tail { 0%, 82%, 100% { transform: rotate(0); } 88% { transform: rotate(-9deg); } 94% { transform: rotate(4deg); } }
+  @keyframes nw-tail { 0%, 82%, 100% { transform: rotate(0); } 88% { transform: rotate(-7deg); } 94% { transform: rotate(3deg); } }
 }
