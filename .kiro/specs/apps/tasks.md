@@ -1,6 +1,6 @@
 # Tasks: apps
 
-- [x] 1. Mail: offer email, plain text during the shift, M.'s mail. Test: `tests/apps/mail.test.tsx`, `tests/public/offer.test.tsx`.
+- [x] 1. Mail: webmail layout, offer email, plain text during the shift, M.'s mail row. Test: `tests/apps/mail.test.tsx`, `tests/public/offer.test.tsx`.
 - [x] 2. Browser: address bar, pages from `useDesktop.page`, home during the shift, scroll container. Test: `tests/apps/browser.test.tsx`, `tests/public/public.test.tsx`.
 - [x] 3. Staff portal with per-field Confirm, Team link, sign-in. Test: `tests/public/public.test.tsx`.
 - [x] 4. Team page with colleagues once deactivated. Test: `tests/desk/contamination.test.tsx`, `tests/apps/browser.test.tsx`.

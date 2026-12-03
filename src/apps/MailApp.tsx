@@ -1,5 +1,6 @@
-// Mail: the offer email (first screen), and later one mail from M. (deactivated).
-// During the shift "Open the staff portal" is plain text, not a link.
+// Mail: a plain webmail client. The offer email (first screen) and, later, one mail from M. (deactivated).
+// During the shift "Open the staff portal" is plain text, not a link. Rail, list and reading view follow
+// common webmail conventions; Compose, Reply, Forward and the search field do nothing.
 import { useEffect, useState } from 'react';
 import { OFFER } from '../data/offer';
 import { NOTE_BY_ID } from '../data/notes';
@@ -8,9 +9,14 @@ import { fill } from '../data/fill';
 import { RevealLine } from '../effects/RevealLine';
 import { useGame } from '../state/store';
 import { useDesktop } from '../state/desktop';
-import './apps.css';
+import { Icon } from './mail/icons';
+import './mail.css';
 
-type Mail = 'offer' | 'nd01';
+type MailId = 'offer' | 'nd01';
+type Folder = 'inbox' | 'starred' | 'sent' | 'drafts' | 'trash';
+const FOLDERS: Folder[] = ['inbox', 'starred', 'sent', 'drafts', 'trash'];
+
+interface Row { id: MailId; from: string; subject: string; snippet: string; time: string; unread: boolean }
 
 export function MailApp() {
   const phase = useGame((g) => g.phase);
@@ -19,7 +25,10 @@ export function MailApp() {
   const record = useDesktop((d) => d.notes.nd01);
   const openWindow = useDesktop((d) => d.openWindow);
   const setPage = useDesktop((d) => d.setPage);
-  const [sel, setSel] = useState<Mail>('offer');
+  const [sel, setSel] = useState<MailId>('offer');
+  const [folder, setFolder] = useState<Folder>('inbox');
+  const [stars, setStars] = useState<Record<MailId, boolean>>({ offer: false, nd01: false });
+  const [checked, setChecked] = useState<Record<MailId, boolean>>({ offer: false, nd01: false });
   const desk = PERSONA_FIELDS.find((f) => f.id === 'desk')?.value ?? '';
   const shift = phase === 'desk';
   const m = NOTE_BY_ID.nd01;
@@ -34,59 +43,92 @@ export function MailApp() {
     });
   }, [showM]);
 
-  const unread = (shift ? 0 : 1) + (record && !record.seen ? 1 : 0);
+  const mFrom = `${m.author.name} (${OFFER.deactivated})`;
+  const rows: Row[] = [
+    ...(record ? [{ id: 'nd01' as const, from: mFrom, subject: m.subject ?? '', snippet: m.lines[0]?.text ?? '', time: m.changed, unread: !record.seen }] : []),
+    { id: 'offer', from: OFFER.from, subject: OFFER.subject, snippet: OFFER.preview, time: OFFER.time, unread: !shift },
+  ];
+  const unread = rows.filter((r) => r.unread).length;
+  const shown = folder === 'inbox' ? rows : folder === 'starred' ? rows.filter((r) => stars[r.id]) : [];
   const openPortal = () => { goTo('hr'); setPage('hr'); openWindow('browser'); };
   const visitSite = () => { setPage('home'); openWindow('browser'); };
+  const initial = (persona.name || 'J').trim().charAt(0).toUpperCase();
 
   return (
-    <div className="mailapp">
-      <aside className="mailapp__side" aria-label={OFFER.mailbox}>
-        <p className="mailapp__title">{OFFER.mailbox}</p>
-        <p className="mailapp__box"><span>{OFFER.inboxLabel}</span>{unread > 0 && <span className="mailapp__count">{unread === 1 ? OFFER.unread : `${unread} unread`}</span>}</p>
-        {record && (
-          <button type="button" className="mailapp__item" aria-current={showM ? 'true' : undefined} data-unread={record.seen ? undefined : 'true'} onClick={() => setSel('nd01')}>
-            <span className="mailapp__from">{m.author.name} (deactivated)</span>
-            <span className="mailapp__subject">{m.subject}</span>
+    <div className="mail">
+      <div className="mail__grid">
+      <header className="mail__top">
+        <span className="mail__brand">{OFFER.mailbox}</span>
+        <label className="mail__search">
+          <Icon name="search" />
+          <input type="search" placeholder={OFFER.search} aria-label={OFFER.search} onChange={() => undefined} />
+        </label>
+        <span className="mail__account" role="img" aria-label={OFFER.account}>{initial}</span>
+      </header>
+      <nav className="mail__rail" aria-label={OFFER.mailbox}>
+        <button type="button" className="mail__compose" aria-disabled="true"><Icon name="compose" /><span>{OFFER.compose}</span></button>
+        {FOLDERS.map((f) => (
+          <button key={f} type="button" className="mail__folder" aria-current={folder === f ? 'true' : undefined} onClick={() => setFolder(f)}>
+            <Icon name={f === 'starred' ? 'star' : f} /><span className="mail__folder-name">{OFFER.folders[f]}</span>
+            {f === 'inbox' && unread > 0 && <span className="mail__count" aria-label={unread === 1 ? OFFER.unread : `${unread} unread`}>{unread}</span>}
           </button>
+        ))}
+      </nav>
+      <section className="mail__list" aria-label={OFFER.folders[folder]}>
+        {shown.length === 0 ? <p className="mail__empty">{OFFER.empty}</p> : (
+          <ul>
+            {shown.map((r) => (
+              <li key={r.id} className="mail__row" data-unread={r.unread ? 'true' : undefined} data-selected={sel === r.id ? 'true' : undefined}>
+                <input type="checkbox" aria-label={r.from} checked={checked[r.id]} onChange={(e) => setChecked({ ...checked, [r.id]: e.target.checked })} />
+                <button type="button" className="mail__star" aria-pressed={stars[r.id]} aria-label={OFFER.star} onClick={() => setStars({ ...stars, [r.id]: !stars[r.id] })}><Icon name="star" filled={stars[r.id]} /></button>
+                <button type="button" className="mail__open" aria-current={sel === r.id ? 'true' : undefined} onClick={() => setSel(r.id)}>
+                  <span className="mail__from">{r.from}</span>
+                  <span className="mail__line"><span className="mail__subject">{r.subject}</span><span className="mail__snippet"> - {r.snippet}</span></span>
+                  <time className="mail__time">{r.time}</time>
+                </button>
+              </li>
+            ))}
+          </ul>
         )}
-        <button type="button" className="mailapp__item" aria-current={showM ? undefined : 'true'} onClick={() => setSel('offer')}>
-          <span className="mailapp__from">{OFFER.from}</span>
-          <span className="mailapp__subject">{OFFER.subject}</span>
-          <span className="mailapp__preview">{OFFER.preview}</span>
-        </button>
-      </aside>
-      {showM ? (
-        <article className="mailapp__read" tabIndex={0} aria-label={m.subject}>
-          <h1 className="mailapp__heading">{m.subject}</h1>
-          <dl className="mailapp__meta">
-            <div><dt>{OFFER.labels.from}</dt><dd>{m.author.name} (deactivated)</dd></div>
-            <div><dt>{OFFER.labels.to}</dt><dd>{m.forCode}</dd></div>
-            <div><dt>{OFFER.labels.sent}</dt><dd>{m.changed}</dd></div>
-          </dl>
-          <div className="mailapp__body">
+      </section>
+      <article className="mail__read" tabIndex={0} aria-label={showM ? m.subject : OFFER.subject}>
+        <h1 className="mail__heading">{showM ? m.subject : OFFER.subject}</h1>
+        <div className="mail__head">
+          <span className="mail__avatar" aria-hidden="true">{(showM ? m.author.name : OFFER.from).charAt(0)}</span>
+          <div className="mail__who">
+            <p><strong>{showM ? mFrom : OFFER.from}</strong>{!showM && <span className="mail__addr"> &lt;{OFFER.fromAddress}&gt;</span>}</p>
+            <p className="mail__to">{OFFER.toMe}{showM && <span> ({m.forCode})</span>}</p>
+          </div>
+          <time className="mail__sent">{showM ? m.changed : OFFER.sent}</time>
+        </div>
+        {showM ? (
+          <div className="mail__body">
             {m.lines.map((l) => (
               <p key={l.id}>{l.hidden ? <RevealLine id={l.id} surface={fill(l.text, persona)} hidden={fill(l.hidden, persona)} /> : fill(l.text, persona)}</p>
             ))}
           </div>
-        </article>
-      ) : (
-        <article className="mailapp__read" tabIndex={0} aria-label={OFFER.subject}>
-          <h1 className="mailapp__heading">{OFFER.subject}</h1>
-          <dl className="mailapp__meta">
-            <div><dt>{OFFER.labels.from}</dt><dd>{OFFER.from} <span className="mailapp__addr">&lt;{OFFER.fromAddress}&gt;</span></dd></div>
-            <div><dt>{OFFER.labels.to}</dt><dd>{OFFER.to}</dd></div>
-            <div><dt>{OFFER.labels.sent}</dt><dd>{OFFER.sent}</dd></div>
-          </dl>
-          <div className="mailapp__body">
-            {OFFER.body.map((p, i) => <p key={i}>{p.replace('{desk}', desk)}</p>)}
-            <p className="mailapp__sig">{OFFER.signature.map((l, i) => <span key={i}>{l}</span>)}</p>
+        ) : (
+          <>
+            <div className="mail__body">
+              {OFFER.body.map((p, i) => <p key={i}>{p.replace('{desk}', desk)}</p>)}
+              <p className="mail__sig">{OFFER.signature.map((l, i) => <span key={i}>{l}</span>)}</p>
+            </div>
+          </>
+        )}
+        <div className="mail__foot">
+          {!showM && (
+            <div className="mail__actions">
+              {shift ? <span className="mail__plain">{OFFER.openPortal}</span> : <button type="button" className="pub-btn" onClick={openPortal}>{OFFER.openPortal}</button>}
+              <button type="button" className="pub-link" onClick={visitSite}>{OFFER.visitSite}</button>
+            </div>
+          )}
+          <div className="mail__reply">
+            <button type="button" aria-disabled="true">{OFFER.reply}</button>
+            <button type="button" aria-disabled="true">{OFFER.forward}</button>
           </div>
-          <div className="mailapp__actions">
-            {shift ? <span className="mailapp__plain">{OFFER.openPortal}</span> : <button type="button" className="pub-btn" onClick={openPortal}>{OFFER.openPortal}</button>}
-            <button type="button" className="pub-link" onClick={visitSite}>{OFFER.visitSite}</button>
-          </div>
-        </article>
-      )}
+        </div>
+      </article>
+      </div>
     </div>
   );
 }

@@ -91,7 +91,7 @@ Chat messages do not produce banners; they only light the Chat badge. The one ex
 
 | App | Window | What it is for | Content |
 |---|---|---|---|
-| Mail | Mail | The offer email on the first screen. Later, one note from M. (section 8) | Offer email; one mail from M. (deactivated). During the shift the "Open the staff portal" line is plain text |
+| Mail | Mail | A plain webmail client: top bar with a search field and an account circle (persona initial), a rail (Compose, Inbox with unread count, Starred, Sent, Drafts, Trash), a message list (checkbox, star, sender, subject and snippet, time) and a reading view (subject, sender circle, name and address, "to me", time, Reply and Forward). The offer email is open on the first screen; later M.'s "For J." joins as a second unread row (section 8) | Compose, Reply, Forward and search do nothing. Only Inbox and Starred hold mail; Sent, Drafts and Trash are empty. During the shift the "Open the staff portal" line is plain text. Narrow window: the rail keeps icons only. Eras recolour it: grey bevelled list (1998), amber text list (1986), red (1974) |
 | Browser | Browser, with an address bar (read-only text) | Station site, staff portal, desk sign-in, the Team page | `nightsignal.fm` (Home, Archive, Send a letter), `staff.nightsignal.fm` (HR portal, Team), `desk.nightsignal.fm/sign-in` |
 | Desk | Desk | The job: inbox, letter, Next-on-air slot, shift clock | Section 5 |
 | Chat | Chat, #night-desk | Dana, Theo, Vic, and messages from deactivated users | Section 6 |

@@ -29,7 +29,7 @@ describe('offer email (first screen)', () => {
   });
 
   it('keeps the fourth wall and has no exclamation marks', () => {
-    const all = [OFFER.subject, OFFER.preview, OFFER.openPortal, OFFER.visitSite, ...OFFER.body, ...OFFER.signature];
+    const all = [OFFER.subject, OFFER.preview, OFFER.compose, OFFER.search, OFFER.empty, OFFER.toMe, OFFER.reply, OFFER.forward, ...Object.values(OFFER.folders), OFFER.openPortal, OFFER.visitSite, ...OFFER.body, ...OFFER.signature];
     for (const s of all) {
       expect(s, s).not.toMatch(BANNED);
       expect(s, s).not.toContain('!');
