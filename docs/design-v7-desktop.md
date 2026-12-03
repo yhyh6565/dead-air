@@ -25,7 +25,7 @@ Desk, Chat, the inbox and every mechanic keep their code. They move into windows
 <App>                                   src/App.tsx (A)
   <Desktop data-desktop data-era data-glitch>      src/shell/Desktop.tsx (A): root attributes, startTicker(), useNoise(), skip link
     <svg era-crush filter/>
-    <MenuBar/>                          src/shell/MenuBar.tsx (A): logo, "Night Signal", app name, labels, MicMeter, OnAir, Listeners, SoundToggle inline, desk code, MenuClock
+    <MenuBar/>                          src/shell/MenuBar.tsx (A): logo, "Night Signal", app name, labels, SoundToggle inline (speaker icon), MenuClock. ON AIR, listeners and the mic meter are in the Desk header (src/desk/Desk.tsx)
     <Wallpaper/>                        src/shell/Wallpaper.tsx (A)
     <WindowLayer>                       src/shell/WindowLayer.tsx (A)
       <WindowFrame id="desk"><Desk/></WindowFrame>              src/desk/Desk.tsx (B)
@@ -183,7 +183,7 @@ export const preludeClock = (elapsedMs: number): string => `00:${String(Math.min
 | `src/desk/era.css`: rules for `.desk-*`, `.pub-*` classes | Stay in `src/desk/era.css` (B), selectors `.desktop[data-era="n"] .desk-...`, using tokens only. B owns every class it creates, A owns every class A creates |
 | Era break (650 ms) in `Desk.tsx` | `useEraBreak` in `Desktop.tsx` (A), same `ERA_GLITCH_MS`; none under reduced motion |
 | Era 3 heading crush filter in `Desk.tsx` | `Desktop.tsx` (A) |
-| `.desk-top__onair`, `html[data-vu]`, `html[data-echo]` rules in `src/effects/effects.css` | A renames them to `.menubar__onair` and points the desk shake at `.window-layer` |
+| `.desk-top__onair`, `html[data-vu]`, `html[data-echo]` rules in `src/effects/effects.css` | A renames them to `.desk-onair` (in the Desk header) and points the desk shake at `.window-layer` |
 
 Dock era variants (A): era 1 flat strip; era 2 text row (`1 Mail  2 Browser ...`); era 3 hides Mail and Browser (`opacity: 0`, back on `:hover`, `:focus-visible`, and under the spotlight mask). Files and Trash never hide. Item order and `tabindex` never change. Wallpaper: one element with a gradient per era; era 3 adds one inline SVG of a lit window.
 
@@ -296,16 +296,16 @@ Content tests (C, `tests/content/content.test.ts`): no note contains `!`, a bann
 | `tests/state/url.test.ts` | Unchanged (game state only); window assertions are in `judge.test.tsx` | C |
 | `tests/state/store.test.ts`, `v6store.test.ts` | New `scrollUps` and `noteScrollBack` | C |
 | `tests/desk/desk.test.tsx` | Top bar items are not in the Desk; shift clock is in the Desk header (`shift-clock`) | B |
-| `tests/desk/listeners.test.tsx` | Deleted. `listeners` is tested in `tests/state/format.test.ts`; the menu bar shows it (A's menu bar test) | B |
+| `tests/desk/listeners.test.tsx` | Deleted. `listeners` is tested in `tests/state/format.test.ts`; the Desk header shows it (tests/desk/radio.test.tsx) | B |
 | `tests/desk/panels.test.tsx` | Staff tab and notes-panel tests removed; notes tests move to `tests/apps/notes.test.tsx` | B |
 | `tests/desk/contamination.test.tsx` | Staff rows become Team page rows in the Browser | B |
 | `tests/desk/era.test.tsx` | Selectors move to `[data-desktop][data-era]`; add menu bar, Dock and wallpaper tokens per era | A |
 | `tests/effects/flood.test.tsx` | Capture root `[data-desktop]`; menu bar and Dock fill; banner layer skipped; node cap test (below) | A |
-| `tests/effects/noise.test.tsx`, `echo.test.tsx` | ON AIR and meter selectors point at the menu bar; `--noise` steps of 0.1 | A |
+| `tests/effects/noise.test.tsx`, `echo.test.tsx` | ON AIR and meter selectors point at the Desk header; `--noise` steps of 0.1 | A |
 | `tests/endings/endings.test.tsx` | Endings render inside the Browser after the silence; windows close first | B |
 | `tests/public/public.test.tsx`, `offer.test.tsx` | `PublicSite` becomes Mail (offer) and Browser pages. Same copy assertions, new containers | B |
 | `tests/a11y/a11y.test.tsx` | Axe on the whole `App` in each era, with every window open; Dock keyboard | A |
-| `tests/audio/audio.test.tsx` | The toggle is in the menu bar | A |
+| `tests/audio/audio.test.tsx` | The toggle is a speaker icon in the menu bar | A |
 | `tests/smoke.test.ts` | Renders `App`; unchanged expectations | A |
 | `tests/content/content.test.ts` | Notes lint (7.3); Canal Row letter; `Need one more.`; `staff` kind removed; Team logs end `04:45 File changed.` | C |
 | `tests/sim/balance.test.ts` | No change expected. Run to confirm | C |
@@ -385,7 +385,7 @@ The parent writes the contract first. After it, no agent edits a file it does no
 
 ### 11.3 Agent A: shell (about 8.25 h)
 
-Desktop root, MenuBar (MicMeter, OnAir, Listeners, MenuClock), Dock (dimming, badges, dots, era variants), WindowFrame and WindowLayer (focus-within, covered inert, Escape, F6, "Not now."), BannerHost, SoundPrompt sheet, Wallpaper, icons, era CSS for the root, flood root and effects selectors, `useNoise` quantisation, a11y and judge tests. `main.tsx` calls `startDesktopBridge()`. `Desktop.tsx` calls `startTicker()`.
+Desktop root, MenuBar (SoundToggle, MenuClock), Dock (dimming, badges, dots, era variants), WindowFrame and WindowLayer (focus-within, covered inert, Escape, F6, "Not now."), BannerHost, SoundPrompt sheet, Wallpaper, icons, era CSS for the root, flood root and effects selectors, `useNoise` quantisation, a11y and judge tests. `main.tsx` calls `startDesktopBridge()`. `Desktop.tsx` calls `startTicker()`.
 
 ### 11.4 Agent B: apps and desk (about 9 h)
 
@@ -448,7 +448,7 @@ Do not touch them now. Each is rewritten in full (no appended history) by the ag
 | `.kiro/specs/desk` | R1 layout (Desk window, no top bar, no Staff tab, shift clock in the header); R19 to R21 (R.'s file: Downloads and Trash path, one counter, other files refused while it is shown); R22 to R25 chat plus K.'s file; tasks 1, 7, 8, 14 replaced |
 | `.kiro/specs/public-site` | Pages become Browser pages with an address bar; offer email becomes the Mail app; Team page and Team link rule; sign-in page and sound sheet; Browser opens on home during the shift |
 | `.kiro/specs/game-state` | Add `scrollUps`; note signals and `notesDue` with N1 to N8; `menuClockMin`; `retry` keeps notes; the bridge; exposure shows three ways |
-| `.kiro/specs/text-effects` | Flood captures the desktop root; echo and VU target the menu bar; spotlight works in any window and in Notes; `--noise` steps |
+| `.kiro/specs/text-effects` | Flood captures the desktop root; echo and VU target the Desk header; spotlight works in any window and in Notes; `--noise` steps |
 | `.kiro/specs/audio` | The toggle is in the menu bar; sound card is a sheet; stings unchanged |
 | `.kiro/specs/endings` | Endings render in the Browser after the silence and after windows close; the era stays; "Missing" flips ND-07 on the Team page |
 | `.kiro/specs/desktop` (new) | Shell: menu bar, Dock, windows, banners, era on the whole desktop, notes arrival, judge paths, accessibility and performance limits from `docs/game-design.md` sections 15 and 16 |

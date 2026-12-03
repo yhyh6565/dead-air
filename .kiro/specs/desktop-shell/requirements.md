@@ -9,9 +9,9 @@ R3. When the page loads without parameters, the system shall open the Mail windo
 R4. The system shall run one clock loop (`startTicker`) for the shift. A second caller shall not start a second loop.
 
 ## Menu bar
-R5. The menu bar shall show the logo, "Night Signal", the name of the window on top (or "Desktop"), the labels File, View and Help (not interactive), the sound toggle and the clock.
-R6. From sign-in on, the menu bar shall also show the desk-mic meter (12 segments), the ON AIR light, and the desk code. The ON AIR light shall be lit from Act 2 on. At an ending the meter shall go and the light shall be unlit.
-R7. From Act 2 until an ending, the menu bar shall show the live listener count: a slow drift around 1,284 plus one per exposure.
+R5. The menu bar shall show the logo, "Night Signal", the name of the window on top (or "Desktop"), the labels File, View and Help (not interactive), the sound toggle (a speaker icon button, crossed when off, accessible name "Sound on" or "Sound off", with a title tooltip) and the clock. The menu bar shall hold only the computer's own things.
+R6. The menu bar shall not show the ON AIR light, the listener count, the desk-mic meter or the desk code. These are station state and live in the Desk window header (desk R1).
+R7. The menu clock shall be the computer's own clock (prelude clock before sign-in, then the shift-based menu clock; 04:45 at every ending). It may disagree with the Desk's "Shift" clock.
 R8. Before sign-in the clock shall show the workstation time, 00:52 at load, one minute per 20 s, never past 00:59.
 R9. After sign-in the menu clock shall equal the shift clock at exposure 0 and 1, run 7 minutes ahead at exposure 2 (never past 04:45), and read 04:45 from exposure 3. The shift clock shall always be shown in the Desk window header. At an ending the menu clock shall read 04:45.
 

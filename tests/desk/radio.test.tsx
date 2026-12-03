@@ -106,3 +106,16 @@ describe('studio identity', () => {
     expect(words).not.toContain('!');
   });
 });
+
+describe('Desk header: station state', () => {
+  it('ON AIR is off before 02:00 and lit in Act 2; the listener count appears from Act 2; the mic meter is there', () => {
+    const { container } = render(<Desk />);
+    const onair = () => container.querySelector('.desk-head .desk-onair')!;
+    expect(onair().textContent).toMatch(/ON AIR: off/);
+    expect(screen.queryByTestId('listeners')).toBeNull();
+    expect(screen.getByTestId('vu').textContent).toMatch(/Desk mic/);
+    act(() => useGame.getState().jumpTo(2, 0));
+    expect(onair().getAttribute('data-lit')).toBe('true');
+    expect(screen.getByTestId('listeners').getAttribute('aria-label')).toMatch(/^Listening [\d,]+$/);
+  });
+});

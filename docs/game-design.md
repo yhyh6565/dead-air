@@ -34,7 +34,7 @@ The whole game happens on one computer: the night-desk workstation of Night Sign
 
 ```
 +-------------------------------------------------------------------------------------+
-| (o) Desk   File View Help          [mic ||||] ON AIR (*)  Listening 1,279  snd ND-07 Thu 02:00 |  menu bar
+| (o) Night Signal  Desk  File View Help                                  (speaker)  Thu 02:00 |  menu bar
 +-------------------------------------------------------------------------------------+
 |  +--------------------------------+                       +-------------------+     |
 |  | Desk                  o o o    |                       | banner (top right)|     |
@@ -54,14 +54,12 @@ The whole game happens on one computer: the night-desk workstation of Night Sign
 
 ### 3.2 Menu bar
 
+The menu bar holds only the computer's own things. Station state (ON AIR, listeners, the desk mic meter, the desk code) belongs to the Desk window header (section 5).
+
 | Item | Shows |
 |---|---|
 | Left | Ring logo, the name "Night Signal" and the focused app (bold), then File, View, Help as plain labels (not interactive) |
-| Mic | The desk-mic meter (12 segments, green, amber, red). It is the "microphone in use" mark of this computer. Visible from sign-in until an ending |
-| ON AIR | A light and the words ON AIR. Off until 02:00. Lit during Acts 2 and 3. Off again at every ending |
-| Listening | The live listener count. Shown from 02:00 until an ending |
-| Sound | The sound toggle (a small speaker button) |
-| Desk code | ND-07 (next code after each Missing) |
+| Sound | The sound toggle: a small speaker icon button, crossed when sound is off. Accessible name "Sound on" or "Sound off", with the same text as a tooltip |
 | Clock | Weekday and time, for example "Thu 02:00". This is the workstation clock. It is not the shift clock (section 9.3). The shift clock is always shown in the Desk window header as "Shift 02:14". At an ending it reads 04:45, the time the shift ended, in all three endings |
 
 ### 3.3 Dock
@@ -115,7 +113,7 @@ Real time, computed from `ACTS` in `src/data/timings.ts`: Act 2 runs 230 s for 6
 | 1:20 | 01:00 | Browser and Mail close. Desk and Chat open | Menu clock changes to the shift time. The dimmed Dock items light up. Dock dots under Desk and Chat. Dana says hello |
 | 1:22 | 01:00 | Banner: Chat, R. (deactivated), handoff-notes.txt, 1 file | The first message in Chat, time 04:44. Dock badge on Chat |
 | 1:30 to 4:00 | 01:00 to 02:00 | Act 1, off air | Press the file: a 0.9 s download, then it opens in Notes. Read it. Five letters at your own pace; the clock moves one step per finished letter. The slot is shown grey with no bar. Dana: "Keep that filled when we go live." Theo and Vic say hello. Teaches hover reading and rule R2. No exposure is possible |
-| 4:00 | 02:00 | Act 2, on air | The ON AIR light lights in the menu bar. Chime. The inbox scrolls by itself. The slot bar (25 s) drains. The listener count appears. The mic meter matters now |
+| 4:00 | 02:00 | Act 2, on air | The ON AIR light lights in the Desk window header. Chime. The inbox scrolls by itself. The slot bar (25 s) drains. The listener count appears. The mic meter matters now |
 | 4:57 | 02:15 | Act 2 | M.'s mail arrives if it has not already (banner) |
 | 6:14 | 02:35 | Act 2 | K.'s file arrives in Chat if it has not already (banner) |
 | 7:12 | 02:50 | Act 2 | J.'s file arrives in Downloads if it has not already (banner) |
@@ -132,7 +130,7 @@ If the shift ends in Missing, the next desk code signs in at the start of the sa
 
 ## 5. The Desk app
 
-One window, built to read as radio studio software (a playout log), not as an email client. The title bar reads "Studio B · Letter desk · ND-07" (the desk code follows the shift: ND-08 after a retry). Inside: the letter log on the left, letter in the centre, Next-on-air slot above the letter. The window header shows the studio name and desk code, a small clock wheel and "Shift 02:14". The ON AIR light, mic meter and listener count live in the menu bar.
+One window, built to read as radio studio software (a playout log), not as an email client. The title bar reads "Studio B · Letter desk · ND-07" (the desk code follows the shift: ND-08 after a retry). Inside: the letter log on the left, letter in the centre, Next-on-air slot above the letter. The window header shows, left to right: the studio name and desk code, the ON AIR light (off until 02:00, lit during Acts 2 and 3, off at every ending), the listener count (from 02:00 until an ending; the word "Listening" is read by screen readers only), the desk-mic meter (12 segments, green, amber, red; there from sign-in until an ending), a small clock wheel and "Shift 02:14". The menu bar has none of these.
 
 - **Header and clock wheel.** The wheel is a dial for the whole 01:00 to 05:00 shift. A hand sits at the shift clock, an arc fills as time passes, and the 04:45 mark is red. It is decoration; the "Shift hh:mm" text carries the time for screen readers.
 - **Letter log.** Each row is a log line: a hard sent time in monospace, a read length (m:ss, estimated from the line count), the sender, a status chip, and the first line. Newest sent time on top. Chips: New (waiting in the log), Next (in the slot), Aired (read on air, red-marked), Held (rejected or pulled back). Under the feed a short fixed list shows the slot letter and the last three aired or held letters; those rows are plain text, not controls. The chips never say which letters are wrong. While on air the feed scrolls by itself, and letters that pass the bottom edge are handled and cannot be scrolled back to. Scrolling up at the edge does not move and is counted. The top letter has a faint highlight (Vic's pick if the slot runs empty).
@@ -332,7 +330,7 @@ Also: the listener count rises by 1 per exposure.
 |---|---|---|
 | Contamination | A wrong letter read from the slot garbles Dana, then Theo, for about 6 s. Each is then deactivated like R. and added to the Team page as Missing. Vic never | Chat window. A banner, Directory: "PR-02 is no longer active." about 1.5 s after the burst |
 | Hidden-line flood | Approving a letter whose hidden line was never revealed fills every character on the whole desktop (menu bar, Dock, every window) with that line, then restores. Max 3 per shift, no exposure. Input locks and the shift clock pauses | The whole screen. Banners wait until it ends |
-| Broadcast delay (echo) | Presses and keys during a red mic meter replay 7 s later on the mic meter and the ON AIR light (and sound if on). Theo notices. Max 3 per shift, no exposure | The menu bar. Theo in Chat |
+| Broadcast delay (echo) | Presses and keys during a red mic meter replay 7 s later on the mic meter and the ON AIR light (and sound if on). Theo notices. Max 3 per shift, no exposure | The Desk header. Theo in Chat |
 
 Details of timing and limits are in `src/data/timings.ts`. Reduced motion: flood swaps once and holds 2 s; echo changes with no flicker; contamination has no animation.
 
@@ -395,7 +393,7 @@ No copyrighted audio. Hold shots 1 and 4 for 3 seconds. Check every frame for an
 | 1 | 0:00 to 0:20 | The bare desktop. Mail badge. The offer email. Move to "Open the staff portal". Hold on the whole desktop first |
 | 2 | 0:20 to 0:45 | Browser: confirm address, bus, cat, coat. Sign in, press "Keep it quiet" |
 | 3 | 0:45 to 1:15 | Desk and Chat open. Banner from R. Press the file, 0.9 s download, Notes opens. Hover shows a comment. In a letter, the spotlight shows a hidden line |
-| 4 | 1:15 to 1:50 | On air: ON AIR lights in the menu bar, inbox scrolls, the mic meter goes red, text breaks. The desktop falls to 1998 with the 650 ms break. Hold |
+| 4 | 1:15 to 1:50 | On air: ON AIR lights in the Desk header, inbox scrolls, the mic meter goes red, text breaks. The desktop falls to 1998 with the 650 ms break. Hold |
 | 5 | 1:50 to 2:25 | 1986, then 1974. The menu clock reads 04:45 while the Desk header reads "Shift 03:10". The Trash icon turns full: a note arrived there. Open it |
 | 6 | 2:25 to 2:50 | The 4B letter, Vic reads it, the Browser opens the Team page, ND-07 changes to Missing |
 

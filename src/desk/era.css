@@ -11,7 +11,7 @@
   border: 0;
   box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #ffffff, inset -2px -2px #808080, inset 2px 2px #dfdfdf;
 }
-.desktop[data-era="1"] :is(.desk-btn, .pub-btn, .files__folder, .mailapp__item) {
+.desktop[data-era="1"] :is(.desk-btn, .pub-btn, .files__folder) {
   border: 0;
   box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #ffffff, inset -2px -2px #808080, inset 2px 2px #dfdfdf;
 }

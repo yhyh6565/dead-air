@@ -20,7 +20,7 @@ describe('desk', () => {
     expect(screen.getByTestId('shift-clock').textContent).toMatch(/^Shift \d\d:\d\d$/);
     expect(container.querySelector('.desk-top, .desk-tabs, .desk-panel')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Staff' })).toBeNull();
-    expect(screen.queryByTestId('vu')).toBeNull();
+    expect(screen.getByTestId('vu')).toBeTruthy(); // the mic meter lives in the Desk header, not the menu bar
   });
 
   it('shows a letter when its row is selected', () => {
