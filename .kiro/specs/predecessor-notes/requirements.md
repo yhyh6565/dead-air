@@ -10,9 +10,9 @@ R5. Triggers shall be:
 
 | Note | From | For | Place | Any one of |
 |---|---|---|---|---|
-| nd06 | R. | ND-07 | Chat file | Sign-in (bridge, after 1.2 s) |
+| nd06 | R. | ND-07 | Chat file (R. room) | Sign-in (bridge, after 1.2 s) |
 | nd01 | M. | ND-02 | Mail "For J." | Exposure 2, or 02:15 |
-| nd05 | K. | ND-06 | Chat file | First loud spell, first replayed echo, or 02:35 |
+| nd05 | K. | ND-06 | Chat file (K. room) | First loud spell, first replayed echo, or 02:35 |
 | nd02 | J. | ND-03 | Downloads | First screen flood, first wrong letter aired, or 02:50 |
 | nd03 | S. | ND-04 | Downloads | Exposure 1, or 02:58 |
 | nd04 | D. | ND-05 | Trash | Two scroll-up attempts, or 03:40 |

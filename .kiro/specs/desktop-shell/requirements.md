@@ -18,7 +18,7 @@ R9. After sign-in the menu clock shall equal the shift clock at exposure 0 and 1
 ## Dock
 R10. The Dock shall hold, in this order and in every era: Mail, Browser, Desk, Chat, Notes, a divider, Files, Trash. It shall be a toolbar: arrow keys, Home and End move between items, one item is in the tab order, Enter or Space opens the window and moves focus into it.
 R11. Before sign-in the Desk, Chat, Notes, Files and Trash items shall be dimmed (`aria-disabled`) and shall not open. Mail and Browser shall open.
-R12. A Dock item shall show a dot while its window is open. Mail shall show a badge for unread mail, Chat for messages that arrived while its window was closed, Files for new files in Downloads. Trash shall report full or empty.
+R12. A Dock item shall show a dot while its window is open. Mail shall show a badge for unread mail, Chat for the total of unread lines over all its rooms (the open room counts as read), Files for new files in Downloads. Trash shall report full or empty.
 R13. Trash shall open the Files window on the Trash folder. Files shall open it on Downloads.
 
 ## Windows
@@ -35,7 +35,7 @@ R23. Where the viewport is under 1100 px wide, the system shall show one window 
 
 ## Banners
 R24. A banner shall show at most one at a time at the top right: the app name, an optional sender, one line of text. It shall stay 6 s (10 s under reduced motion), or until pressed, and shall never take keyboard focus.
-R25. Pressing a banner shall bring its window forward, with its folder or page, or open its note in Notes. If R.'s file is on screen in Notes, a banner for another note shall point to Files instead.
+R25. Pressing a banner shall bring its window forward, with its folder or page, or open its note in Notes. A Chat banner for a file shall open Chat on that room (R. or K.). If R.'s file is on screen in Notes, a banner for another note shall point to Files instead.
 R26. While the screen is locked by a flood, a new banner shall wait. The banner layer shall be a polite live region.
 R27. From Act 3 on, only Directory banners shall show; notes and file moves shall give a badge only. The queue shall hold at most three banners.
 R28. When Dana or Theo is deactivated, a Directory banner "PR-02 is no longer active." or "EN-01 is no longer active." shall show and open the Team page on press.

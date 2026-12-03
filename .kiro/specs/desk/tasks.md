@@ -7,7 +7,7 @@
 - [x] 5. Inbox on air with CSS-variable scroll and handled edge. Test: `tests/desk/inbox.test.tsx`; wheel-up ignored and counted.
 - [x] 6. Reduced-motion inbox. Test: `tests/desk/inbox.test.tsx`.
 - [x] 7. R.'s page with comments on hover and focus (in Notes). Test: `tests/apps/notes.test.tsx`.
-- [x] 8. Chat script player and file cards. Test: `tests/desk/desk.test.tsx`, `tests/desk/panels.test.tsx`.
+- [x] 8. Chat script player, file cards, messenger rooms with unread counts. Test: `tests/desk/desk.test.tsx`, `tests/desk/panels.test.tsx`, `tests/desk/chatRooms.test.tsx`.
 - [x] 9. Act 3 name question. Test: reply with the name adds exposure; no reply costs nothing.
 - [x] 10. Ladder insertion by exposure. Test: `tests/state/ladder.test.ts`.
 - [x] 11. Acts 2-3 letter data. Test: content lint, all rules.

@@ -6,6 +6,9 @@ export type NoteId = 'nd01' | 'nd02' | 'nd03' | 'nd04' | 'nd05' | 'nd06' | 'nd07
 export type NotePlace = 'mail' | 'chat' | 'downloads' | 'trash';
 export type BrowserPage = 'home' | 'archive' | 'send' | 'hr' | 'team' | 'signin';
 export type Folder = 'downloads' | 'trash';
+/** Chat rooms: the channel, two deactivated senders' files, Vic's direct messages and a colleague's burst room. */
+export type RoomId = 'night-desk' | 'R' | 'K' | 'Vic' | 'Dana' | 'Theo';
+export const ROOMS: readonly RoomId[] = ['night-desk', 'R', 'K', 'Vic', 'Dana', 'Theo'];
 
 /** at = shift minute it arrived. empty = 0 KB (R.'s file after it was deleted). */
 export interface NoteRecord { at: number; place: NotePlace; seen: boolean; empty?: boolean }
@@ -22,6 +25,8 @@ export interface Banner {
   page?: BrowserPage;
   /** Open this note in Notes on press. Becomes a Files banner while R.'s page is on screen. */
   note?: NoteId;
+  /** Chat banners: the room to open. */
+  room?: RoomId;
 }
 
 export interface DesktopState {
@@ -38,6 +43,9 @@ export interface DesktopState {
   handoff: { opens: number; closes: number; gone: boolean };
   /** Queue; the first one is shown. */
   banners: Banner[];
+  /** The room open in Chat, and how many lines of each room have been read. */
+  chatRoom: RoomId;
+  chatRead: Partial<Record<RoomId, number>>;
 
   openWindow(id: WindowId): boolean;
   focusWindow(id: WindowId): void;
@@ -45,6 +53,9 @@ export interface DesktopState {
   closeWindow(id: WindowId, era: Era): boolean;
   setFolder(f: Folder): void;
   setPage(p: BrowserPage): void;
+  setChatRoom(r: RoomId): void;
+  /** Mark a room read up to `n` lines. */
+  markChatRead(r: RoomId, n: number): void;
   /** False when refused or not allowed yet. `now` is for tests. */
   openNote(id: NoteId, now?: number): boolean;
   deliverNote(id: NoteId, opts?: { silent?: boolean }): void;

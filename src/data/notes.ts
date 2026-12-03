@@ -39,7 +39,7 @@ export const NOTES: Note[] = [
     file: 'handoff-notes.txt',
     changed: '04:44',
     triggers: [{ kind: 'signin' }],
-    banner: { app: 'Chat', from: 'R. (deactivated)', text: 'handoff-notes.txt, 1 file', target: 'chat' },
+    banner: { app: 'Chat', from: 'R. (deactivated)', text: 'handoff-notes.txt, 1 file', target: 'chat', room: 'R' },
     lines: [], // R.'s page lives in src/data/handoff.ts
   },
   {
@@ -69,7 +69,7 @@ export const NOTES: Note[] = [
     file: 'handoff-ND-05.txt',
     changed: '04:45',
     triggers: [{ kind: 'count', signal: 'loud', atLeast: 1 }, { kind: 'count', signal: 'echo', atLeast: 1 }, { kind: 'clock', min: 95 }],
-    banner: { app: 'Chat', from: 'K. (deactivated)', text: 'handoff-ND-05.txt, 1 file', target: 'chat' },
+    banner: { app: 'Chat', from: 'K. (deactivated)', text: 'handoff-ND-05.txt, 1 file', target: 'chat', room: 'K' },
     lines: [
       { id: 'nd05-1', text: 'R.,' },
       { id: 'nd05-2', text: 'The desk mic is always open. Theo calls it a hum. It is not a hum.' },

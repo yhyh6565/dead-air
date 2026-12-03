@@ -27,7 +27,7 @@ Note {
 `deliverNote(id, { silent })` writes `notes[id] = { at: clock, place, seen: false }` once and pushes the note's banner unless silent. `pushBanner` drops it from Act 3. Chat file cards join the feed when their note exists (`Chat.tsx`), so `chatFeed` keeps file lines out. Mail lists nd01 once it exists. Files lists by place.
 
 ## Where each note shows
-Chat: nd06, nd05 (cards). Mail: nd01. Downloads: nd02, nd03, nd07 (and nd06 once opened). Trash: nd04 (and nd06 after deletion).
+Chat: nd06 (R. room), nd05 (K. room) as attachment bubbles; their banners carry `room` so a press opens that room. Mail: nd01. Downloads: nd02, nd03, nd07 (and nd06 once opened). Trash: nd04 (and nd06 after deletion).
 
 ## Tests
 `tests/state/notes.property.test.ts` (N1 monotone, N2 fallback by 03:40, N3 desk phase only, N4 no repeats, N5 quiet start, N6 nd07 by desk code, N7 events beat the clock, N8 order), `tests/state/desktopBridge.test.ts`, `tests/state/desktop.test.ts`, `tests/content/content.test.ts` (note lint, chain of authors and recipients, Team logs end `04:45 File changed.`, the Canal Row letter).

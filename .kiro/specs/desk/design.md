@@ -7,7 +7,7 @@
 - `log.ts`: `mmss`, `readLength` (3 s + 4 s per line), `backTimer`, `logEntries`.
 - `LetterView`: header (sender, sent time, sent from), body lines; the hidden line uses `RevealLine`. Approve / Reject buttons.
 - `Slot`: one slot, bar (`--bar` 0..1), back-timer (`slot-count`, written from the store subscription when the second changes; `data-hot` for 5 s or less, red plate on tokens), shake on a refused Approve.
-- `Chat`: message list from `chatFeed` plus file cards for delivered notes; one input for the Act 3 name question.
+- `Chat` (`src/desk/Chat.tsx`): room list and one open room. `roomOf(key)` in `chatFeed.ts` sorts every line into a room; `useRoomCounts` (`src/desk/chat/`) gives lines per room. The open room and the read count per room live in `useDesktop` (`chatRoom`, `chatRead`) so the Dock can total them. File cards for delivered notes sit in the R. and K. rooms; the Act 3 name question and its reply box sit in the Vic room.
 - `HandoffDoc`: rules and comments for R.'s page; rendered by `NotesApp`. Comments use a focusable rule (not `RevealLine`, which clips one nowrap line).
 - `SoundPrompt`: the sound sheet (see `desktop-shell`).
 - `labels.ts`: interface words. `desk.css`: styles for the `desk-*` classes with tokens. `era.css`: era rules for the `desk-*` classes.

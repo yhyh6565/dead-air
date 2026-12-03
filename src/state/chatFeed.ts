@@ -5,6 +5,7 @@ import { ACT1_LETTERS } from '../data/letters';
 import { NOT_REAL } from '../data/lookup';
 import { burstShown } from './rules';
 import type { GameStore } from './store';
+import { ROOMS, type NoteId, type RoomId } from './desktopTypes';
 
 const ACT1_IDS = new Set(ACT1_LETTERS.map((l) => l.id));
 
@@ -53,3 +54,23 @@ export function feedKey(g: Src & Pick<GameStore, 'gone' | 'contam' | 'echoLines'
 }
 
 export const echoText = (i: number) => ECHO_LINES[Math.min(i, ECHO_LINES.length - 1)]!;
+
+/** Which room a feed key belongs to. Bursts go to their sender's room, R.'s and K.'s files to theirs, Vic's name question and any DM to Vic; the rest is the channel. */
+export function roomOf(key: string): RoomId {
+  const b = /^B-(Dana|Theo)-/.exec(key);
+  if (b) return b[1] as RoomId;
+  const l = CHAT.find((x) => x.id === key);
+  if (l?.file) return l.file === 'nd05' ? 'K' : 'R';
+  return l && (l.dm || l.asksName) ? 'Vic' : 'night-desk';
+}
+
+/** Keys of the file cards whose notes have been delivered (they are not in feedKey). */
+export const fileKeys = (delivered: Partial<Record<NoteId, unknown>>): string[] => CHAT.filter((l) => l.file && delivered[l.file]).map((l) => l.id);
+
+/** Line count per room for the feed (without files), in ROOMS order, as one string so selectors re-render only when a count changes. */
+export function roomCountKey(g: Parameters<typeof feedKey>[0]): string {
+  const n: Record<RoomId, number> = { 'night-desk': 0, R: 0, K: 0, Vic: 0, Dana: 0, Theo: 0 };
+  const k = feedKey(g);
+  if (k) for (const x of k.split('|')) n[roomOf(x)]++;
+  return ROOMS.map((r) => n[r]).join(',');
+}

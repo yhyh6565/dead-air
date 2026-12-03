@@ -27,3 +27,15 @@
 /* Pixels crush only where nothing needs reading: panel headings. Letters and the clock stay legible.
    The filter (#era-crush) is defined by the desktop root. */
 .desktop[data-era="3"] :is(.desk-h, .desk-slot__label) { filter: url('#era-crush'); }
+
+/* Chat as a messenger, per era. 1998: square bubbles, bevels. 1986: no bubbles, amber lines with a '>' prefix. 1974: square, red tokens. */
+.desktop[data-era="1"] :is(.desk-bubble, .desk-avatar, .desk-room__badge, .desk-composer input) { border-radius: 0; }
+.desktop[data-era="1"] .desk-bubble { border: 0; box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #ffffff, inset -2px -2px #808080, inset 2px 2px #dfdfdf; }
+.desktop[data-era="1"] .desk-avatar { border-radius: 0; }
+.desktop[data-era="2"] :is(.desk-bubble, .desk-msg--you .desk-bubble) { background: transparent; border: 0; border-radius: 0; padding-left: 0; font-family: var(--font-mono); max-width: 100%; }
+.desktop[data-era="2"] .desk-bubble__text::before { content: '> '; }
+.desktop[data-era="2"] .desk-msg--you .desk-bubble__text::before { content: '< '; }
+.desktop[data-era="2"] .desk-msg--you { justify-content: flex-start; }
+.desktop[data-era="2"] :is(.desk-avatar, .desk-room__badge, .desk-composer input, .desk-composer__send) { border-radius: 0; }
+.desktop[data-era="2"] .desk-bubble--file { background: transparent; }
+.desktop[data-era="3"] :is(.desk-bubble, .desk-avatar, .desk-room__badge, .desk-composer input, .desk-composer__send) { border-radius: 0; }

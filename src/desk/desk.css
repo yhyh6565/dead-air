@@ -82,19 +82,46 @@
 .desk-doc__by { font-style: normal; color: var(--color-text); }
 .desk-doc__final { margin-top: var(--space-5); }
 
-/* Chat: the column keeps the desk's height; the lines scroll inside it. */
-.desk-chat { display: flex; flex-direction: column; height: 100%; min-height: 0; position: relative; }
-.desk-chat__scroll { flex: 1; min-height: 0; overflow-y: auto; }
+/* Chat: a messenger. Room list on the left, the open room on the right; the lines scroll inside the pane. Colours are tokens only, so every era restyles it. */
+.desk-chat { display: grid; grid-template-columns: minmax(8.75rem, 38%) minmax(0, 1fr); height: 100%; min-height: 0; position: relative; padding: 0; overflow: hidden; }
+.desk-avatar { flex: none; display: inline-grid; place-items: center; width: 1.875rem; height: 1.875rem; border-radius: var(--radius-pill); background: var(--color-raised); border: 1px solid var(--color-border-strong); color: var(--color-text); font-size: var(--font-size-2); font-weight: 700; }
+.desk-avatar[data-off="true"] { color: var(--color-text-muted); border-style: dashed; }
+.desk-rooms { min-height: 0; overflow-y: auto; border-right: 1px solid var(--color-border); background: var(--color-surface); }
+.desk-rooms ul { list-style: none; margin: 0; padding: 0; }
+.desk-room { display: flex; align-items: center; gap: var(--space-1); width: 100%; padding: var(--space-2) var(--space-1) var(--space-2) var(--space-2); text-align: left; background: transparent; border: 0; border-bottom: 1px solid var(--color-border); color: var(--color-text); }
+.desk-room:hover { background: var(--color-raised); }
+.desk-room[aria-current="true"] { background: var(--color-raised); box-shadow: inset 3px 0 var(--color-accent-focus); }
+.desk-room[data-off="true"] .desk-room__name, .desk-room[data-off="true"] .desk-room__preview { color: var(--color-text-muted); }
+.desk-room__main { display: grid; min-width: 0; flex: 1; }
+.desk-room__name { font-size: var(--font-size-1); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.desk-room__preview { font-size: var(--font-size-1); color: var(--color-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.desk-room__meta { flex: none; display: grid; justify-items: end; gap: var(--space-1); font-size: 0.6875rem; }
+.desk-room__badge { min-width: 1.25rem; padding: 0 var(--space-1); text-align: center; border-radius: var(--radius-pill); background: var(--color-accent-onair); color: var(--color-on-accent); font-size: 0.6875rem; font-weight: 700; line-height: 1.25rem; }
+.desk-pane { display: flex; flex-direction: column; min-width: 0; min-height: 0; position: relative; }
+.desk-pane__head { flex: none; display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--color-border); background: var(--color-surface); }
+.desk-pane__name { margin: 0; font-size: var(--font-size-3); font-weight: 600; }
+.desk-pane__status { margin: 0; font-size: var(--font-size-1); color: var(--color-text-muted); }
+.desk-chat__scroll { flex: 1; min-height: 0; overflow-y: auto; padding: var(--space-2) var(--space-3); background: var(--color-bg); }
 .desk-chat__new { align-self: center; margin-bottom: var(--space-2); font-size: var(--font-size-1); }
-.desk-chat__list { list-style: none; margin: 0 0 var(--space-3); padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
-.desk-chat__line { font-size: var(--font-size-2); animation: desk-chat-in var(--motion-base) var(--ease) 1; }
-.desk-chat__line[data-deactivated="true"] { color: var(--color-text-muted); }
-.desk-chat__from { font-weight: 600; }
-.desk-chat__you { margin-top: var(--space-1); }
-.desk-chat__form { display: flex; gap: var(--space-2); }
-.desk-chat__form input { flex: 1; min-width: 0; padding: var(--space-2); border: 1px solid var(--color-border-strong); border-radius: var(--radius-2); background: var(--color-raised); color: var(--color-text); }
+.desk-chat__day { display: block; width: max-content; margin: 0 auto var(--space-2); }
+.desk-chat__list { list-style: none; margin: 0 0 var(--space-2); padding: 0; display: flex; flex-direction: column; }
+.desk-msg { display: flex; justify-content: flex-start; margin-top: var(--space-1); animation: desk-chat-in var(--motion-base) var(--ease) 1; }
+.desk-msg--first { margin-top: var(--space-2); }
+.desk-msg--you { justify-content: flex-end; }
+.desk-bubble { position: relative; max-width: 85%; padding: var(--space-1) var(--space-2); border: 1px solid var(--color-border); border-radius: var(--radius-3); background: var(--color-raised); color: var(--color-text); font-size: var(--font-size-2); overflow-wrap: anywhere; }
+.desk-msg--first:not(.desk-msg--you) .desk-bubble { border-top-left-radius: var(--radius-1); }
+.desk-msg--you .desk-bubble { background: color-mix(in srgb, var(--color-accent-focus) 24%, var(--color-surface)); border-color: var(--color-accent-focus); border-top-right-radius: var(--radius-1); }
+.desk-msg[data-deactivated="true"] .desk-bubble { color: var(--color-text-muted); }
+.desk-chat__from { display: block; font-size: var(--font-size-1); font-weight: 700; }
+.desk-msg[data-deactivated="true"] .desk-chat__from { color: var(--color-text-muted); }
+.desk-bubble__time { display: block; text-align: right; font-size: 0.6875rem; color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+.desk-bubble--file { width: 85%; }
+.desk-composer { flex: none; display: flex; gap: var(--space-2); margin: 0; padding: var(--space-2) var(--space-3); border-top: 1px solid var(--color-border); background: var(--color-surface); }
+.desk-composer input { flex: 1; min-width: 0; padding: var(--space-2) var(--space-3); border: 1px solid var(--color-border-strong); border-radius: var(--radius-pill); background: var(--color-raised); color: var(--color-text); }
+.desk-composer--off { justify-content: center; font-size: var(--font-size-1); color: var(--color-text-muted); }
+.desk-composer__send { border-radius: var(--radius-pill); }
 @keyframes desk-chat-in { from { opacity: 0; transform: translateY(var(--space-2)); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .desk-chat__line { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .desk-msg { animation: none; } }
 
 /* Review 2 polish: Act 4. The room darkens at the edges and the ON AIR light breathes.
    Everything else on the desk stays calm; this is the one moment the screen changes mood. */
@@ -138,7 +165,7 @@
 .desk-file__icon { flex: none; width: 1.5rem; height: 1.9rem; background: var(--color-surface); border: 1px solid var(--color-border-strong); border-radius: 2px; clip-path: polygon(0 0, 70% 0, 100% 22%, 100% 100%, 0 100%);
   background-image: repeating-linear-gradient(to bottom, transparent 0 5px, var(--color-border) 5px 6px); background-position: 0 8px; }
 .desk-file__text { display: grid; min-width: 0; }
-.desk-file__name { font-size: var(--font-size-2); font-family: var(--font-mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.desk-file__name { font-size: var(--font-size-1); font-family: var(--font-mono); overflow-wrap: anywhere; }
 .desk-file__meta { font-size: var(--font-size-1); color: var(--color-text-muted); }
 .desk-file__bar { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--color-accent-focus); transform-origin: left; animation: desk-file-load 900ms linear forwards; }
 @keyframes desk-file-load { from { transform: scaleX(0); } to { transform: scaleX(1); } }

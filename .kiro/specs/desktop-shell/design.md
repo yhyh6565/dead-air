@@ -3,7 +3,7 @@
 ## Files (`src/shell/`)
 - `Desktop.tsx`: the root `<div className="desktop" data-desktop data-era data-glitch>`. Starts `startTicker()` and `useNoise()`, opens Mail for the first screen and the Browser for the staff portal and after the ending silence, holds the skip link, the era crush filter, `MenuBar`, `Wallpaper`, `Dock`, `WindowLayer`, `BannerHost`, `SoundPrompt`.
 - `MenuBar.tsx`: logo, system name, top window name, labels, mic meter, ON AIR, listeners, sound toggle, desk code, `MenuClock` (prelude clock before sign-in, `menuClockMin` after).
-- `Dock.tsx`: `DOCK_ORDER`, `dockEnabled(id, phase)`, roving tabindex, badges (Mail: unread, Chat: lines since the window was last open, Files: unseen Downloads, Trash: full or empty), icons from `icons.tsx`.
+- `Dock.tsx`: `DOCK_ORDER`, `dockEnabled(id, phase)`, roving tabindex, badges (Mail: unread, Chat: unread lines over all rooms, from `useRoomCounts` and `chatRead`, Files: unseen Downloads, Trash: full or empty), icons from `icons.tsx`.
 - `WindowFrame.tsx`: one frame per window id. Reads `LAYOUT` (`pre` before sign-in, `shift` on the desk), `coveredWindows` for `inert`, raises on press and focus-capture, Escape closes, "Not now." from `useDesktop.refused`, small-screen rule (`useSmallScreen`, `smallScreenWindow`).
 - `WindowLayer.tsx`: holds the frames, the F6 ring, the small-screen note. `focusFrame(id)` moves focus to a frame after render.
 - `BannerHost.tsx`: shows `banners[0]`; timer 6 s or 10 s; waits on `useGame.locked`; press handler.
