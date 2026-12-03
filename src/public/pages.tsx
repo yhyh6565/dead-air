@@ -223,7 +223,11 @@ export function HrPage({ values, setValues }: { values: HrValues; setValues: Rea
           key={f.id}
           {...f}
           confirmed={f.id in values}
-          onConfirm={(v) => { setValues((s) => ({ ...s, [f.id]: v })); return true; }}
+          onConfirm={(v) => {
+            setValues((s) => ({ ...s, [f.id]: v }));
+            if (f.id === 'address') useDesktop.getState().darken4B();
+            return true;
+          }}
           onEdit={() => unconfirm(f.id)}
         />
       ))}

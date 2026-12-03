@@ -40,4 +40,5 @@ R23. In the Missing ending this desk's row shall change from "On shift" to "Miss
 ## Staff portal and sign-in
 R24. The staff portal shall show each persona field from `src/data/persona.ts` with its own Confirm control. Name and cat shall be editable (1 to 20 characters). Continue shall be enabled when every field is confirmed.
 R25. Sign in shall show the desk code prefilled and start Act 1. Persona values shall stay in memory and localStorage.
+R25a. When a shift ends, localStorage `deadair.last` shall keep the ending and desk code. On a later visit the offer email reads as a follow-up ("Re: Your first night shift", sent 23:52, details already confirmed, one line about the last night desk by ending). A first visit and `?press=1` show the original. Only `?forget=1` clears it; newShift and retry never do.
 R26. All text on these pages shall follow copy.md.

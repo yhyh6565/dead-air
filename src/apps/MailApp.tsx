@@ -2,7 +2,8 @@
 // During the shift "Open the staff portal" is plain text, not a link. Rail, list and reading view follow
 // common webmail conventions; Compose, Reply, Forward and the search field do nothing.
 import { useEffect, useState } from 'react';
-import { OFFER } from '../data/offer';
+import { OFFER, OFFER_RETURN } from '../data/offer';
+import { readLastShift } from '../state/persist';
 import { NOTE_BY_ID } from '../data/notes';
 import { PERSONA_FIELDS } from '../data/persona';
 import { fill } from '../data/fill';
@@ -25,6 +26,8 @@ export function MailApp() {
   const record = useDesktop((d) => d.notes.nd01);
   const openWindow = useDesktop((d) => d.openWindow);
   const setPage = useDesktop((d) => d.setPage);
+  // A shift ended here before: the offer reads a little differently. Read once per mount.
+  const [last] = useState(() => readLastShift());
   const [sel, setSel] = useState<MailId>('offer');
   const [folder, setFolder] = useState<Folder>('inbox');
   const [stars, setStars] = useState<Record<MailId, boolean>>({ offer: false, nd01: false });
@@ -32,6 +35,10 @@ export function MailApp() {
   const desk = PERSONA_FIELDS.find((f) => f.id === 'desk')?.value ?? '';
   const shift = phase === 'desk';
   const m = NOTE_BY_ID.nd01;
+  const offer = last
+    ? { ...OFFER, subject: OFFER_RETURN.subject, preview: OFFER_RETURN.preview, time: OFFER_RETURN.time, sent: OFFER_RETURN.sent,
+        body: OFFER_RETURN.body.map((p) => p.replace('{last}', OFFER_RETURN.last[last.ending])) }
+    : OFFER;
   const showM = sel === 'nd01' && !!record;
 
   // Reading M.'s mail marks it seen. shortcut: setState on the store, there is no markSeen action in the contract.
@@ -46,7 +53,7 @@ export function MailApp() {
   const mFrom = `${m.author.name} (${OFFER.deactivated})`;
   const rows: Row[] = [
     ...(record ? [{ id: 'nd01' as const, from: mFrom, subject: m.subject ?? '', snippet: m.lines[0]?.text ?? '', time: m.changed, unread: !record.seen }] : []),
-    { id: 'offer', from: OFFER.from, subject: OFFER.subject, snippet: OFFER.preview, time: OFFER.time, unread: !shift },
+    { id: 'offer', from: OFFER.from, subject: offer.subject, snippet: offer.preview, time: offer.time, unread: !shift },
   ];
   const unread = rows.filter((r) => r.unread).length;
   const shown = folder === 'inbox' ? rows : folder === 'starred' ? rows.filter((r) => stars[r.id]) : [];
@@ -91,15 +98,15 @@ export function MailApp() {
           </ul>
         )}
       </section>
-      <article className="mail__read" tabIndex={0} aria-label={showM ? m.subject : OFFER.subject}>
-        <h1 className="mail__heading">{showM ? m.subject : OFFER.subject}</h1>
+      <article className="mail__read" tabIndex={0} aria-label={showM ? m.subject : offer.subject}>
+        <h1 className="mail__heading">{showM ? m.subject : offer.subject}</h1>
         <div className="mail__head">
           <span className="mail__avatar" aria-hidden="true">{(showM ? m.author.name : OFFER.from).charAt(0)}</span>
           <div className="mail__who">
             <p><strong>{showM ? mFrom : OFFER.from}</strong>{!showM && <span className="mail__addr"> &lt;{OFFER.fromAddress}&gt;</span>}</p>
             <p className="mail__to">{OFFER.toMe}{showM && <span> ({m.forCode})</span>}</p>
           </div>
-          <time className="mail__sent">{showM ? m.changed : OFFER.sent}</time>
+          <time className="mail__sent">{showM ? m.changed : offer.sent}</time>
         </div>
         {showM ? (
           <div className="mail__body">
@@ -110,7 +117,7 @@ export function MailApp() {
         ) : (
           <>
             <div className="mail__body">
-              {OFFER.body.map((p, i) => <p key={i}>{p.replace('{desk}', desk)}</p>)}
+              {offer.body.map((p, i) => <p key={i}>{p.replace('{desk}', desk)}</p>)}
               <p className="mail__sig">{OFFER.signature.map((l, i) => <span key={i}>{l}</span>)}</p>
             </div>
           </>
