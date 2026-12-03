@@ -1,0 +1,62 @@
+/* The night window: flat 4B from the street. Colours are the wallpaper's own (src/shell/Wallpaper.tsx), per era.
+   No .desktop around it (the Home ending) means the era 0 look. Motion is opt-in, keep that block last. */
+.night-window {
+  --nw-wall: #0a121c; --nw-mortar: #14212f; --nw-stone: #1b2a3a; --nw-line: #2b3d52; --nw-lw: 1;
+  --nw-room: #c98a2c; --nw-lit: #ffc25a; --nw-curtain: #6a3a30; --nw-fold: #4a2822;
+  --nw-shade: #ffe29a; --nw-pole: #3a2c1c; --nw-cat: #3a424e; --nw-eye: #fff1b8; --nw-person: #1a1f27;
+  display: block; height: auto; overflow: visible;
+}
+.desktop[data-era="1"] .night-window {
+  --nw-wall: #0c1520; --nw-mortar: #101c2b; --nw-stone: #1a2636; --nw-line: #04070c; --nw-lw: 2;
+  --nw-room: #b88414; --nw-lit: #ffd23c; --nw-curtain: #4c2b24; --nw-fold: #331c17;
+  --nw-shade: #ffd23c; --nw-pole: #2a2012; --nw-cat: #2a3442; --nw-eye: #ffffff; --nw-person: #1a1f27;
+  shape-rendering: crispEdges;
+}
+.desktop[data-era="2"] .night-window {
+  --nw-wall: #0d0700; --nw-mortar: #ffb43a; --nw-stone: #0d0700; --nw-line: #ffb43a; --nw-lw: 1.5;
+  --nw-room: #0d0700; --nw-lit: #ffb43a; --nw-curtain: #0d0700; --nw-fold: #ffb43a;
+  --nw-shade: #0d0700; --nw-pole: #ffb43a; --nw-cat: #0d0700; --nw-eye: #ffb43a; --nw-person: #0d0700;
+}
+.desktop[data-era="3"] .night-window {
+  --nw-wall: #0c0101; --nw-mortar: #1d0605; --nw-stone: #180404; --nw-line: #4a1210; --nw-lw: 1;
+  --nw-room: #e2552f; --nw-lit: #ff8a5a; --nw-curtain: #3a0a07; --nw-fold: #240504;
+  --nw-shade: #ffb07a; --nw-pole: #120000; --nw-cat: #120000; --nw-eye: #ffd2a8; --nw-person: #120000;
+}
+
+.night-window .nw-wall { fill: var(--nw-wall); }
+.night-window .nw-brick { fill: none; stroke: var(--nw-mortar); stroke-width: 0.8; }
+.night-window .nw-stone { fill: var(--nw-stone); stroke: var(--nw-line); stroke-width: var(--nw-lw); }
+.night-window .nw-frame { fill: var(--nw-stone); stroke: var(--nw-line); stroke-width: var(--nw-lw); }
+.night-window .nw-room { fill: var(--nw-room); }
+.night-window .nw-stop { stop-color: var(--nw-lit); }
+.night-window .nw-dither, .night-window .nw-hatch { display: none; }
+.night-window .nw-dither-dot { fill: var(--nw-lit); }
+.night-window .nw-hatch { fill: none; stroke: var(--nw-lit); stroke-width: 0.8; opacity: 0.5; }
+.night-window .nw-curtain { fill: var(--nw-curtain); stroke: var(--nw-line); stroke-width: var(--nw-lw); }
+.night-window .nw-fold { fill: none; stroke: var(--nw-fold); stroke-width: 1; }
+.night-window .nw-shade { fill: var(--nw-shade); stroke: var(--nw-line); stroke-width: var(--nw-lw); stroke-linejoin: round; }
+.night-window .nw-pole { fill: none; stroke: var(--nw-pole); stroke-width: 2; stroke-linecap: round; }
+.night-window .nw-person { display: none; fill: var(--nw-person); stroke: var(--nw-line); stroke-width: var(--nw-lw); }
+.night-window .nw-cat { fill: var(--nw-cat); stroke: var(--nw-line); stroke-width: var(--nw-lw); stroke-linejoin: round; }
+.night-window .nw-tail { fill: none; stroke: var(--nw-cat); stroke-width: 4.5; stroke-linecap: round; transform-box: fill-box; transform-origin: 0 100%; }
+.night-window .nw-eyes { fill: var(--nw-eye); opacity: 0.75; }
+.night-window .nw-bars { fill: none; stroke: var(--nw-stone); stroke-width: 3.5; }
+
+.desktop[data-era="1"] .night-window .nw-soft { display: none; }
+.desktop[data-era="1"] .night-window .nw-dither { display: inline; opacity: 0.45; }
+.desktop[data-era="2"] .night-window .nw-soft { display: none; }
+.desktop[data-era="2"] .night-window .nw-hatch { display: inline; }
+.desktop[data-era="2"] .night-window .nw-tail { stroke: var(--nw-line); stroke-width: 1.5; }
+.desktop[data-era="2"] .night-window .nw-bars { stroke: var(--nw-line); stroke-width: 1.5; }
+.desktop[data-era="2"] .night-window .nw-brick { opacity: 0.18; }
+.desktop[data-era="3"] .night-window .nw-person { display: inline; }
+.desktop[data-era="3"] .night-window .nw-bars { stroke: #120000; }
+
+/* Motion is opt-in: under reduced motion the lamp holds still and the tail stays down. Keep this block last. */
+@media (prefers-reduced-motion: no-preference) {
+  .night-window .nw-glow { animation: nw-breathe 11s ease-in-out infinite; }
+  .night-window .nw-tail { animation: nw-tail 8s ease-in-out infinite; }
+  .desktop[data-era="1"] .night-window .nw-glow { animation-timing-function: steps(1, end); }
+  @keyframes nw-breathe { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
+  @keyframes nw-tail { 0%, 82%, 100% { transform: rotate(0); } 88% { transform: rotate(-9deg); } 94% { transform: rotate(4deg); } }
+}

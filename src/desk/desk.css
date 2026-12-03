@@ -145,8 +145,8 @@
 @keyframes desk-dim { to { opacity: 0.6; } }
 .desk-final { flex: 1; min-height: 0; display: flex; gap: var(--space-5); align-items: center; }
 .desk-final .desk-letter { align-self: stretch; }
-.desk-final__window { flex: none; width: 9rem; opacity: 0.4; animation: desk-window-in var(--motion-slow) var(--ease) 1; }
-@keyframes desk-window-in { from { opacity: 0; } to { opacity: 0.4; } }
+.desk-final__window { flex: none; width: 12rem; animation: desk-window-in var(--motion-slow) var(--ease) 1; }
+@keyframes desk-window-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes onair-breathe { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-accent-onair) 25%, transparent); filter: brightness(1.15); } }
 @media (prefers-reduced-motion: reduce) {
   .desk-grid[data-final="true"]::after { animation: none; opacity: 0.6; }

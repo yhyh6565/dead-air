@@ -124,6 +124,8 @@ Real time, computed from `ACTS` in `src/data/timings.ts`: Act 2 runs 230 s for 6
 | 9:14 | 03:40 | Act 3 | D.'s file reaches the Trash if it has not already (badge only: the Trash icon turns full) |
 | 9:35 | 03:50 | Act 3 | The duplicate letter arrives. Its second copy has a different "sent from" |
 | 11:00 | 04:30 | Act 4 | The inbox, slot and bar stop. One letter, from 4B. Vic: "This one's for you." Dana: "Need one more." R. (deactivated): "If it's read, there are two of you." Two choices: Reject, then Sign out, or Approve |
+
+Beside the 4B letter (and on the Home ending page) sits the night window: the flat's lit window seen from the street, as the wallpaper draws it up close. Brick wall, sash window with cross bars, curtain edge, a floor lamp, and grey Miso on the sill with two faint eye glints. The lamp glow breathes very slowly and Miso's tail moves once about every 8 s (none under reduced motion). It follows the desktop era: 2026 clean, 1998 dithered and blocky, 1986 amber outline only, 1974 red with a standing person behind the cat. Without a desktop around it (the Home ending) it shows the 2026 look. Inline SVG and CSS only (`src/ui/NightWindow.tsx`, `src/ui/nightWindow.css`).
 | 12:00 to 12:45 | 04:44 | Ending | Section 11 |
 
 If the shift ends in Missing, the next desk code signs in at the start of the same act (section 12).
