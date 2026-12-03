@@ -1,23 +1,31 @@
-# Demo video script (target 2:45, hard limit 3:00)
+# Demo video: storyboard and recording
 
-Record the live site in Chrome at 1440x900, full screen (View > Enter Full Screen), browser bars hidden.
-Sound: game sound only. Turn it on in the menu bar after shot 2. No music, no voice-over needed; the on-screen captions carry it.
-Captions: add them in the editor as plain white text, bottom left, 2-3 s each. Text is below in quotes.
-Before recording: open a private window so the game starts fresh (no saved sound choice, no persona).
+Length target 2:30-2:50 (hard limit 3:00). Recorded automatically: headless Chromium (Playwright `recordVideo`, 1440x900) plays the local build of the live code, then ffmpeg cuts and joins the shots.
 
-| # | Time | URL / action | What the viewer sees | Caption |
-|---|---|---|---|---|
-| 1 | 0:00-0:15 | https://yhyh6565.github.io/dead-air/ (private window). Wait 2 s on the bare desktop. Then read the offer email for 5 s. | A clean 2026 desktop, Mail with one unread email: "Your first night shift is tonight". | "Your first night on the radio station's night desk." |
-| 2 | 0:15-0:40 | Press "Open the staff portal". Confirm each detail slowly (name, address, bus, cat, coat). Sign in. Press "Turn sound on". | The Browser, HR portal, your address 212 Hale St Apt 4B, a grey cat, a yellow raincoat. Then the Desk and Chat windows open. | "The station wants to know where you live." |
-| 3 | 0:40-1:05 | Wait for the banner from "R. (deactivated)". Press handoff-notes.txt. Let the download bar fill. Scroll the notes slowly. | Notes window with R.'s rules R1-R9; R7 "Vic is nice." struck through. Hover R5 to show R.'s comment "Slow hands. I mean it." | "The last night desk left you rules. Then they stopped signing out." |
-| 4 | 1:05-1:25 | Open a letter in the inbox. Move the cursor slowly across its lines until one changes under the light. | Spotlight: only the words under the cursor change into what the letter really says. | "Some lines only say what they say when you're looking." |
-| 5 | 1:25-1:50 | Open https://yhyh6565.github.io/dead-air/?press=1&act=2 . Move the mouse fast for 2 s. Let the slot run empty once. | ON AIR lights, the inbox scrolls, the mic meter goes red, text shakes. Dead air: the desktop breaks for 0.65 s and falls back to 1998 (grey bevels, teal desktop). | "Every mistake pushes the machine back in time." |
-| 6 | 1:50-2:15 | Same tab. Let the slot run empty again, then approve a wrong letter. Wait for the next falls. | 1986 amber terminal, then 1974: red, broken pixels. The menu clock reads 04:45 while the Desk says an earlier time. A second Browser opens by itself with your details and "Last confirmed 04:45." | "It knows the address. It knows the cat." |
-| 7 | 2:15-2:40 | Open https://yhyh6565.github.io/dead-air/?press=1&act=4 . Open the letter from 212 Hale St, Apt 4B. Press Approve. | Vic reads the letter signed with your name. Silence. The Team page: "ND-07 ... Missing" at the top. The "ND-08 sign in" button. | "Don't approve the letter from your own address." |
-| 8 | 2:40-2:50 | Hold on the Team page, then cut to black with the title. | Title card. | "Dead Air. Built with Kiro. yhyh6565.github.io/dead-air" |
+The recorder adds two things in the recording only, as a page overlay (`data-rec`): a drawn mouse cursor (headless video has none, and the spotlight needs one to read) and the captions. The game itself is not changed. Headless video has no sound, so the video is silent. That also keeps it free of music. No voice-over.
 
-Tips
-- If a take runs long, cut shot 4 to 10 s and shot 6 to 15 s. Shots 1, 3, 5 and 7 carry the story.
-- Shot 6 depends on timing. If it does not reach 1974 in time, use `?press=1&act=2&exposure=3` for the 1974 look and skip scene B.
-- Keep the mouse slow in every shot except the fast spell in shot 5.
-- Upload to YouTube as Public (not Unlisted) the same day. Title: "Dead Air - Kiroween 2026 (Costume Contest)".
+## Storyboard
+
+| # | Time | Start | Action (what the script does) | On screen | Caption |
+|---|---|---|---|---|---|
+| 1 | 0:00-0:10 | `/` fresh context | Hold on the desktop, the cursor drifts over the email, presses "Open the staff portal" | 2026 desktop, Mail with the offer email | "Your first night on the radio station's night desk." |
+| 2 | 0:10-0:35 | `/` then the portal | Confirms each detail in turn, Continue, Sign in, "Turn sound on" | HR portal: 212 Hale St 4B, bus, cat, coat. Then Desk and Chat open | "The station wants to know where you live." |
+| 3 | 0:35-0:55 | `?press=1` | Waits for R.'s file, presses it (0.9 s download), scrolls Notes, rests on R5 to show the comment | Notes with R1-R9, R7 struck out, "Slow hands. I mean it." | "The last night desk left you rules. Then they stopped signing out." |
+| 4 | 0:55-1:05 | `?press=1` | Opens the first letter with a hidden line, reads down, sweeps the spotlight across it | Words change only inside the light | "Some lines only say what they say when you're looking." |
+| 5 | 1:05-1:25 | `?press=1&act=2` | Waits, then a fast mouse spell until the desk is loud | ON AIR, mic meter red, text shakes, the 0.65 s break, the desktop falls to 1998 | "Keep the desk quiet. The mic is on." then "Every mistake pushes the machine back in time." |
+| 6 | 1:25-1:45 | `?press=1&act=2&exposure=2` | Fast spell again: falls from 1986 to 1974; the second Browser opens by itself; the cursor rests on "Last confirmed 04:45." | Amber, then red and broken; your own details | "It knows the address. It knows the cat." |
+| 7 | 1:45-2:15 | `?press=1&act=4` | Reads the letter from 212 Hale St, Apt 4B, presses Approve, waits for the Team page | Vic reads it, silence, "ND-07 ... Missing" at the top, "ND-08 sign in" | "If a letter comes from your address, it isn't from you." then "Don't approve it." |
+| 8 | 2:15-2:20 | title card | Black card | "Dead Air / Built with Kiro / yhyh6565.github.io/dead-air" | - |
+
+## How to record
+
+1. `cd /Users/yeonhee/.kiro/crew/workspace/dead-air && npm run build`
+2. `node /Users/yeonhee/.kiro/crew/workspace/.era-shots/video/record.cjs` (all shots; about 4 minutes)
+3. Retake one shot: `node .../record.cjs 6` (the join step always uses every shot recorded so far).
+4. Output: `/Users/yeonhee/.kiro/crew/workspace/.era-shots/video/out/dead-air-demo.mp4`. The script prints the length and warns if it is over 3:00.
+5. Check frames: `ffmpeg -ss <s> -i out/dead-air-demo.mp4 -frames:v 1 frame.png`.
+
+The recorder script lives outside the repo because it points at a machine-specific Playwright path.
+
+## Upload (a person)
+YouTube, visibility Public. Title "Dead Air - Kiroween 2026 (Costume Contest)". Description: the live link, the `?press=1` judge link and the repo link.
