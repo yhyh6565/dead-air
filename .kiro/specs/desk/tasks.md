@@ -16,3 +16,4 @@
 - [x] 14. Colleague contamination in Chat. Test: `tests/desk/contamination.test.tsx`.
 - [x] 16. Radio-software look: log rows with chips, slot back-timer, studio title and clock wheel. Test: `tests/desk/radio.test.tsx`.
 - [x] 15. End-to-end by the qa-player agent. Test: one run reaches each ending.
+- [x] Station state in the Desk header: ON AIR, listener count, mic meter (moved from the menu bar). Test: `tests/desk/radio.test.tsx`, `tests/shell/qafixes.test.tsx`, `tests/shell/menubar.test.tsx` (menu bar holds none of them).

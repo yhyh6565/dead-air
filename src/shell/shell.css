@@ -29,12 +29,8 @@
 .menubar__app { font-weight: 700; }
 .menubar__labels { display: flex; gap: var(--space-3); }
 .menubar__spacer { flex: 1 1 auto; }
-.menubar__onair { padding: 0 var(--space-2); border: 1px solid var(--color-border-strong); border-radius: var(--radius-pill); color: var(--color-text-muted); }
-.menubar__onair[data-lit="true"] { background: var(--color-accent-onair); border-color: var(--color-accent-onair); color: var(--color-on-accent); }
-.menubar__sound { padding: 0 var(--space-3); font-size: var(--font-size-1); }
+.menubar__sound { display: inline-grid; place-items: center; width: 1.75rem; height: 1.5rem; padding: 0; }
 .menubar__clock { min-width: 5.5em; text-align: right; }
-.menubar .vu { height: var(--space-3); }
-.menubar .vu__segs { width: 6rem; }
 
 /* ---------- Dock ---------- */
 .dock { display: flex; align-items: flex-end; gap: var(--space-1); padding: var(--space-1) var(--space-2); max-width: 100%; overflow-x: auto; }
@@ -86,5 +82,5 @@
 /* Below the small-screen width the Dock is hidden and one window fills the stage (WindowFrame). */
 @media (max-width: 1099px) {
   .dock-wrap { display: none; }
-  .menubar__labels, .menubar .vu { display: none; }
+  .menubar__labels { display: none; }
 }

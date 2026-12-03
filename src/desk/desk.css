@@ -2,6 +2,12 @@
 .desk-head { flex: none; display: flex; align-items: center; gap: var(--space-3); padding: var(--space-1) var(--space-4); background: var(--color-surface); border-bottom: 1px solid var(--color-border); }
 .desk-head__id { margin: 0 auto 0 0; display: flex; align-items: center; gap: var(--space-2); font-size: var(--font-size-1); letter-spacing: 0.08em; text-transform: uppercase; }
 .desk-head__code { padding: 0 var(--space-2); border: 1px solid var(--color-border-strong); border-radius: var(--radius-1); letter-spacing: 0.04em; }
+.desk-onair { flex: none; padding: 0 var(--space-2); font-size: var(--font-size-1); letter-spacing: 0.08em; border: 1px solid var(--color-border-strong); border-radius: var(--radius-pill); color: var(--color-text-muted); white-space: nowrap; }
+.desk-onair[data-lit="true"] { background: var(--color-accent-onair); border-color: var(--color-accent-onair); color: var(--color-on-accent); }
+.desk-listeners { flex: none; display: flex; align-items: baseline; gap: var(--space-1); font-size: var(--font-size-1); white-space: nowrap; }
+/* Compact header at 1366x768: the word 'Listening' is read by screen readers only, the number stays. */
+.desk-listeners .vu-label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); }
+.desk-head .vu__segs { width: 4.5rem; }
 .desk-wheel { flex: none; display: block; }
 .desk-head__clock { margin: 0; font-size: var(--font-size-4); font-variant-numeric: tabular-nums; }
 .desk-grid { flex: 1; display: grid; grid-template-columns: 18.5rem minmax(0, 1fr); min-height: 0; gap: var(--space-3); padding: var(--space-3); }

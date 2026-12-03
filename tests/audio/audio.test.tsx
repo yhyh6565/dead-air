@@ -96,6 +96,20 @@ describe('SoundToggle', () => {
   });
 });
 
+describe('SoundToggle inline (menu bar speaker)', () => {
+  it('toggles its accessible name and title between Sound off and Sound on', () => {
+    const e = createEngine();
+    render(<SoundToggle engine={e} inline />);
+    fireEvent.click(screen.getByRole('button', { name: 'Sound off' }));
+    const on = screen.getByRole('button', { name: 'Sound on' });
+    expect(on.getAttribute('title')).toBe('Sound on');
+    expect(on.getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(on);
+    expect(screen.getByRole('button', { name: 'Sound off' })).toBeTruthy();
+    e.dispose();
+  });
+});
+
 describe('bridge', () => {
   const fake = () => ({
     setMode: vi.fn(), chime: vi.fn(), sting: vi.fn(), deadAirCut: vi.fn(), speak: vi.fn((_t: string) => true), cancelSpeech: vi.fn(),

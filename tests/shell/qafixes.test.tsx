@@ -84,17 +84,18 @@ describe('?press=1 focus', () => {
   });
 });
 
-describe('menu bar at an ending', () => {
-  it('ON AIR is off, no listener count, no mic meter, and the clock reads 04:45 (the end of the shift)', () => {
+describe('Desk header at an ending', () => {
+  it('ON AIR is off, no listener count, no mic meter; the menu clock reads 04:45 (the end of the shift)', () => {
     g().signIn();
     act(() => g().jumpTo(2, 0));
-    const { container } = render(<MenuBar />);
-    expect(container.querySelector('.menubar__onair')!.getAttribute('data-lit')).toBe('true');
+    const { container } = render(<><MenuBar /><Desk /></>);
+    const onair = () => container.querySelector('.desk-head .desk-onair')!;
+    expect(onair().getAttribute('data-lit')).toBe('true');
     expect(screen.getByTestId('listeners')).toBeTruthy();
     expect(screen.getByTestId('vu')).toBeTruthy();
     act(() => useGame.setState({ phase: 'ending', ending: 'deadair', clock: 211 }));
-    expect(container.querySelector('.menubar__onair')!.getAttribute('data-lit')).toBe('false');
-    expect(container.querySelector('.menubar__onair')!.textContent).toMatch(/ON AIR: off/);
+    expect(onair().getAttribute('data-lit')).toBe('false');
+    expect(onair().textContent).toMatch(/ON AIR: off/);
     expect(screen.queryByTestId('listeners')).toBeNull();
     expect(screen.queryByTestId('vu')).toBeNull();
     expect(screen.getByTestId('menu-clock').textContent).toBe('Thu 04:45');

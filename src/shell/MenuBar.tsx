@@ -1,12 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { useGame } from '../state/store';
 import { useDesktop } from '../state/desktop';
-import { formatClock, listeners, menuClockMin, preludeClock } from '../state/format';
+import { formatClock, menuClockMin, preludeClock } from '../state/format';
 import { SoundToggle } from '../audio/SoundToggle';
 import { APP_NAME, SHELL } from './labels';
 import '../effects/effects.css';
-
-const VU_SEGMENTS = Array.from({ length: 12 }, (_, i) => i);
 
 function Logo() {
   return (
@@ -38,14 +36,8 @@ function MenuClock() {
   );
 }
 
+/** The computer's own things only: app name, menus, sound, clock. Station state (ON AIR, listeners, mic) is in the Desk window header. */
 export function MenuBar() {
-  const phase = useGame((g) => g.phase);
-  const onDesk = phase === 'desk' || phase === 'ending';
-  const ended = phase === 'ending';
-  // The desk is off air at an ending: ON AIR unlit, no listener count, no mic meter.
-  const onAir = useGame((g) => g.phase === 'desk' && g.act >= 2);
-  const deskCode = useGame((g) => g.deskCode);
-  const count = useGame((g) => (g.phase === 'desk' && g.act >= 2 ? listeners(g.clock, g.exposure) : null));
   const app = useDesktop((d) => {
     const top = [...d.z].reverse().find((id) => d.open.includes(id));
     return top ? APP_NAME[top] : SHELL.desktop;
@@ -59,27 +51,7 @@ export function MenuBar() {
         {SHELL.menuLabels.map((l) => <span key={l}>{l}</span>)}
       </span>
       <span className="menubar__spacer" />
-      {onDesk && (
-        <>
-          {!ended && <span className="vu" data-testid="vu">
-            <span className="vu-label">{SHELL.mic}</span>
-            <span className="vu__segs" aria-hidden="true">
-              {VU_SEGMENTS.map((i) => <span key={i} className="vu__seg" style={{ '--i': i } as React.CSSProperties} />)}
-            </span>
-          </span>}
-          <span className="menubar__onair" data-lit={onAir ? 'true' : 'false'}>
-            {SHELL.onAir}<span className="sr-only">: {onAir ? SHELL.live : SHELL.off}</span>
-          </span>
-          {count !== null && (
-            <span className="menubar__listeners" data-testid="listeners">
-              <span className="vu-label">{SHELL.listening}</span>{' '}
-              <span className="mono">{count.toLocaleString('en-US')}</span>
-            </span>
-          )}
-        </>
-      )}
       <SoundToggle inline />
-      {onDesk && <span className="menubar__code mono">ND-0{deskCode}</span>}
       <MenuClock />
     </header>
   );

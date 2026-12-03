@@ -2,7 +2,7 @@
 
 ## Files (`src/shell/`)
 - `Desktop.tsx`: the root `<div className="desktop" data-desktop data-era data-glitch>`. Starts `startTicker()` and `useNoise()`, opens Mail for the first screen and the Browser for the staff portal and after the ending silence, holds the skip link, the era crush filter, `MenuBar`, `Wallpaper`, `Dock`, `WindowLayer`, `BannerHost`, `SoundPrompt`.
-- `MenuBar.tsx`: logo, system name, top window name, labels, mic meter, ON AIR, listeners, sound toggle, desk code, `MenuClock` (prelude clock before sign-in, `menuClockMin` after).
+- `MenuBar.tsx`: logo, system name, top window name, labels, sound toggle (`SoundToggle inline`, a speaker SVG), `MenuClock` (prelude clock before sign-in, `menuClockMin` after).
 - `Dock.tsx`: `DOCK_ORDER`, `dockEnabled(id, phase)`, roving tabindex, badges (Mail: unread, Chat: unread lines over all rooms, from `useRoomCounts` and `chatRead`, Files: unseen Downloads, Trash: full or empty), icons from `icons.tsx`.
 - `WindowFrame.tsx`: one frame per window id. Reads `LAYOUT` (`pre` before sign-in, `shift` on the desk), `coveredWindows` for `inert`, raises on press and focus-capture, Escape closes, "Not now." from `useDesktop.refused`, small-screen rule (`useSmallScreen`, `smallScreenWindow`).
 - `WindowLayer.tsx`: holds the frames, the F6 ring, the small-screen note. `focusFrame(id)` moves focus to a frame after render.
@@ -40,10 +40,10 @@ Tokens (`--color-*`, `--shell-*`) change on `.desktop[data-era]`; classes read t
 - `BrowserApp.tsx`: `data-changing` after a page change. `DetailsPage.tsx`: the read-only page of the second Browser.
 - `desktopBridge.ts`: opens `browser2` once per shift on a rise of exposure to 3 in the desk phase. `Desktop.tsx` focuses it once unless a text field has focus.
 - `layout.ts`: `browser2` rect x 66, y 6, w 31, h 86 in both layouts, right of the Desk window.
-- Endings and focus: `MenuBar` shows ON AIR unlit, no listener count and no mic meter at an ending, and the clock reads 04:45. `Desktop.tsx` (`useFocusDeskOnce`) focuses the Desk frame once on entering the desk. `LetterView.settleFocus` moves focus to the next inbox row (else the letter view) after Approve or Reject drops it to the page. `EndingScreen` pins "ND-08 sign in" in `.end-footer` (sticky) and focuses it. `TeamPage` renders one status for this desk. `.browser` fills the window body (`position: absolute; inset: 0`) so the page scrolls inside the Browser, not the window.
+- Endings and focus: The Desk header shows ON AIR unlit, no listener count and no mic meter at an ending; the menu clock reads 04:45. `Desktop.tsx` (`useFocusDeskOnce`) focuses the Desk frame once on entering the desk. `LetterView.settleFocus` moves focus to the next inbox row (else the letter view) after Approve or Reject drops it to the page. `EndingScreen` pins "ND-08 sign in" in `.end-footer` (sticky) and focuses it. `TeamPage` renders one status for this desk. `.browser` fills the window body (`position: absolute; inset: 0`) so the page scrolls inside the Browser, not the window.
 
 ## Flood and noise
-The flood clones `[data-desktop]`, drops the banner layer, and fills text nodes up to `FLOOD_NODE_CAP` (2,500). `useNoise` writes `--noise` in steps of 0.1; the loud shake targets `.window-layer`; echo lights `.menubar__onair`.
+The flood clones `[data-desktop]`, drops the banner layer, and fills text nodes up to `FLOOD_NODE_CAP` (2,500). `useNoise` writes `--noise` in steps of 0.1; the loud shake targets `.window-layer`; echo lights `.desk-onair` and the VU in the Desk header.
 
 ## Tests
 `tests/shell/{dock,windows,banner,menubar,judge,motion,sceneB,qafixes}.test.tsx`, `tests/shell/eraCss.ts` and `helpers.tsx`, `tests/desk/era.test.tsx`, `tests/a11y/a11y.test.tsx` (axe in every era), `tests/effects/floodNodes.test.tsx`, `tests/state/{desktop,desktopBridge,format,ticker}.test.ts`.
