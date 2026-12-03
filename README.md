@@ -20,7 +20,7 @@ git clone https://github.com/yhyh6565/dead-air.git
 cd dead-air
 npm ci
 npm run dev      # open the URL Vite prints, then /dead-air/
-npm test         # 206 tests (Vitest + fast-check)
+npm test         # 450 tests (Vitest + fast-check)
 npm run build    # static site in dist/
 ```
 
