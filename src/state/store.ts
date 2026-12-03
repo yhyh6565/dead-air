@@ -46,6 +46,7 @@ export interface GameStore extends State {
   floodCount: number;
   /** v6 M2: input locked and the shift clock paused. */
   locked: boolean;
+  chatReplies: Record<string, string>;
   /** v6 M3: replayed spells this shift, and Theo lines posted for them. */
   echoes: number;
   echoLines: number;
@@ -69,6 +70,8 @@ export interface GameStore extends State {
   noise(): void;
   /** The player sent a chat reply. Contains the persona name -> exposure (rule R6). */
   answerChat(text: string): void;
+  /** Remember the reply shown under a chat line (one per line). */
+  recordReply(key: string, text: string): void;
   /** v6 M2: the player saw this hidden line. */
   markRevealed(lineId: string): void;
   /** v6 M2: a flood starts (lock + count) / ends (unlock). */
@@ -102,6 +105,8 @@ function fresh(persona: Persona = defaultPersona()) {
     locked: false,
     echoes: 0,
     echoLines: 0,
+    /** Chat replies by line key. In the store so closing Chat cannot ask (and count) the name twice. */
+    chatReplies: {} as Record<string, string>,
     scrollUps: 0,
   };
 }
@@ -274,6 +279,10 @@ export const useGame = create<GameStore>()((set, get) => {
       if (g.locked) return;
       const name = g.persona.name.trim().toLowerCase();
       if (name && text.toLowerCase().includes(name)) apply(R.addExposure(g, 'name'));
+    },
+
+    recordReply: (key, text) => {
+      if (get().chatReplies[key] === undefined) set((g) => ({ chatReplies: { ...g.chatReplies, [key]: text } }));
     },
 
     markRevealed: (lineId) => {
