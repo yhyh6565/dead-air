@@ -3,8 +3,8 @@
 Source: docs/game-design.md v7, sections 3.6, 7, 8, 11. Code: `src/apps/`, `src/public/pages.tsx`, `src/endings/EndingScreen.tsx`.
 
 ## Mail
-R1. The Mail window shall list the offer email and, once M.'s note has arrived, one mail from "M. (deactivated)" with the subject "For J.". Opening M.'s mail shall mark it seen.
-R2. The offer email shall show From, To and Sent, the body from `src/data/offer.ts` with `{desk}` filled, and two actions: "Open the staff portal" and "Visit the station site first".
+R1. The Mail window shall read as a webmail client: a top bar with a search field and an account circle, a rail (Compose, Inbox with unread count, Starred, Sent, Drafts, Trash), a message list and a reading view. The list shall show the offer email and, once M.'s note has arrived, a second row from "M. (deactivated)" with the subject "For J.". Unread rows shall be bold. Opening M.'s row shall mark it seen. Compose, Reply, Forward and search shall do nothing.
+R2. The offer email shall show the sender name and address, "to me" and the time, the body from `src/data/offer.ts` with `{desk}` filled, and two actions: "Open the staff portal" and "Visit the station site first".
 R3. Before the desk opens, "Open the staff portal" shall be a button that opens the Browser on the staff portal. While the desk is open it shall be plain text.
 R4. The Mail unread count shall be 1 before the desk opens, plus one for unread mail from M.
 
