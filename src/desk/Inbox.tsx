@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { logEntries, readLength, type ChipStatus } from './log';
 import { useGame } from '../state/store';
 import { getLetter } from '../data/lookup';
 import { fill } from '../data/fill';
@@ -12,12 +13,20 @@ const FALLBACK_ROW_PX = 64;
 const noteScrollBack = () => useGame.getState().noteScrollBack();
 const UP_KEYS = new Set(['ArrowUp', 'PageUp', 'Home']);
 
+const CHIP_TEXT: Record<ChipStatus, string> = { new: LABELS.chipNew, next: LABELS.chipNext, aired: LABELS.chipAired, held: LABELS.chipHeld };
+const Chip = ({ status }: { status: ChipStatus }) => <span className="desk-chip" data-status={status}>{CHIP_TEXT[status]}</span>;
+
 export function Inbox() {
   const inbox = useGame((g) => g.inbox);
+  const slot = useGame((g) => g.slot);
+  const airedIds = useGame((g) => g.aired);
+  const rejectedIds = useGame((g) => g.rejected);
+
   const selected = useGame((g) => g.selected);
   const act = useGame((g) => g.act);
   const persona = useGame((g) => g.persona);
   const stamps = useGame((g) => g.stamps);
+  const log = useMemo(() => logEntries(slot, airedIds, rejectedIds, stamps), [slot, airedIds, rejectedIds, stamps]);
   const select = useGame((g) => g.select);
   const onAir = act === 2 || act === 3;
   const reduced = useReducedMotion();
@@ -135,7 +144,9 @@ export function Inbox() {
                   onClick={() => select(id)}
                 >
                   <span className="mono desk-row__time">{stamps[id] ?? l.sentAt}</span>{' '}
+                  <span className="mono desk-row__len" title={LABELS.readLength}>{readLength(l.lines.length)}</span>{' '}
                   <span className="desk-row__sender">{fill(l.sender, persona)}</span>{' '}
+                  <Chip status="new" />{' '}
                   <span className="desk-row__line">{fill(l.lines[0]?.text ?? '', persona)}</span>
                 </button>
               </li>
@@ -143,6 +154,21 @@ export function Inbox() {
           })}
         </ul>
       </div>
+      {log.length > 0 && (
+        <ul className="desk-log" aria-label={LABELS.played}>
+          {log.map(({ id, status }) => {
+            const l = getLetter(id);
+            if (!l) return null;
+            return (
+              <li key={id} className="desk-log__row" data-status={status}>
+                <span className="mono desk-log__time">{stamps[id] ?? l.sentAt}</span>{' '}
+                <span className="desk-log__sender">{fill(l.sender, persona)}</span>{' '}
+                <Chip status={status} />
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </nav>
   );
 }

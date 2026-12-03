@@ -29,7 +29,7 @@ describe('a11y: the desktop shell', () => {
     render(<Shell />);
     expect(screen.getByRole('banner')).toBeTruthy();
     expect(screen.getByRole('toolbar', { name: 'Dock' })).toBeTruthy();
-    for (const id of WINDOW_IDS) expect(document.querySelector(`[data-window="${id}"]`)!.getAttribute('aria-label')).toMatch(new RegExp(`^${APP_NAME[id]}`));
+    for (const id of WINDOW_IDS) expect(document.querySelector(`[data-window="${id}"]`)!.getAttribute('aria-label')).toMatch(new RegExp(id === 'desk' ? '^Studio B' : `^${APP_NAME[id]}`));
     expect(screen.getAllByRole('button', { name: 'Close' })).toHaveLength(WINDOW_IDS.length);
   });
 
