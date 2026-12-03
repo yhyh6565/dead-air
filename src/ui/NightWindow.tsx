@@ -52,16 +52,18 @@ const SILL_CHIPS =
   'M350 684C376 676 420 682 436 698C420 706 388 704 364 702C346 698 340 690 350 684Z' +
   'M452 674C468 672 484 678 480 688C470 692 458 690 452 674Z';
 
-// Scroll corbel under the lintel, drawn at the left (x 86-134); the right one is the same shape flipped.
-const CORBEL = 'M90 66H132V96C132 104 128 108 124 112C128 124 128 136 124 144C120 152 112 154 104 150C98 146 94 138 94 128C94 112 90 100 90 90Z';
-const CORBEL_GROOVES = 'M100 70V136M108 70V140M116 70V138M124 70V120';
+// Carved corbel under the lintel (left one, x 80-133): cap block, three stacked scrolls, shaft, ring and three drops. The right one is mirrored.
+const CORBEL_SHAFT = 'M88 76H126L124 132H90Z';
+const CORBEL_SCROLLS = 'M88 80C88 74 100 74 100 80V96C100 100 88 100 88 96ZM101 80C101 74 113 74 113 80V96C113 100 101 100 101 96ZM114 80C114 74 126 74 126 80V96C126 100 114 100 114 96Z';
+const CORBEL_DROPS = 'M90 140H100V150C100 155 90 155 90 150ZM103 140H113V150C113 155 103 155 103 150ZM116 140H126V150C126 155 116 155 116 150Z';
+const CORBEL_GROOVES = 'M101 100V131M113 100V131M88 112H126M89 122H125';
 
 // The figure: one silhouette, head to hem (soft rounded hair tufts, natural neck, sloped shoulders). Centre line x = 358.
 const BODY =
   'M343 258C337 250 334 242 334 232C333 222 338 212 346 211C348 206 356 203 361 207C366 203 375 205 378 212C383 218 384 228 381 239C380 247 378 254 374 259L373 272' +
-  'C390 280 408 288 413 300C419 322 423 350 425 380C427 408 430 428 432 442L433 458C431 476 429 494 424 504C419 509 413 506 412 498L411 478' +
-  'C412 520 414 560 418 590C422 606 426 620 429 632H288C291 620 296 604 299 590C303 560 304 520 305 478L304 498C303 506 297 509 292 504C287 494 285 476 283 458L284 442' +
-  'C286 428 289 408 291 380C293 350 297 322 303 300C308 288 326 280 343 272Z';
+  'C388 279 402 285 410 297C415 330 420 380 423 420L426 442L427 458C426 476 425 494 421 504C417 509 412 507 411 499L410 478' +
+  'C412 520 414 560 418 590C422 606 426 620 429 632H288C291 620 296 604 299 590C303 560 304 520 305 478L305 499C304 507 299 509 295 504C291 494 290 476 289 458L290 442' +
+  'L293 420C296 380 301 330 306 297C314 285 328 279 343 272Z';
 const LAPEL = 'M343 270L320 288L318 296L330 300L340 340L352 392L359 392L359 292Z';
 const LAPEL_EDGE = 'M332 300L342 340L352 390M343 272L322 290';
 
@@ -106,16 +108,16 @@ export function NightWindow({ label, className }: { label: string; className?: s
       <rect className="nw-dark nw-o" x="154" y="120" width="290" height="518" />
 
       {/* scroll corbels under the lintel */}
-      <g>
-        <path className="nw-stone nw-o" d={CORBEL} />
-        <path className="nw-groove" d={CORBEL_GROOVES} />
-        <rect className="nw-stone2 nw-o" x="84" y="60" width="52" height="8" />
-      </g>
-      <g transform="translate(613 0) scale(-1 1)">
-        <path className="nw-stone nw-o" d={CORBEL} />
-        <path className="nw-groove" d={CORBEL_GROOVES} />
-        <rect className="nw-stone2 nw-o" x="84" y="60" width="52" height="8" />
-      </g>
+      {[0, 1].map((k) => (
+        <g key={k} transform={k ? 'translate(608 0) scale(-1 1)' : undefined}>
+          <rect className="nw-stone2 nw-o" x="80" y="63" width="53" height="9" />
+          <path className="nw-stone nw-o" d={CORBEL_SHAFT} />
+          <path className="nw-stone2 nw-o" d={CORBEL_SCROLLS} />
+          <path className="nw-groove" d={CORBEL_GROOVES} />
+          <rect className="nw-stone2 nw-o" x="86" y="132" width="42" height="8" />
+          <path className="nw-stone2 nw-o" d={CORBEL_DROPS} />
+        </g>
+      ))}
 
       <g clipPath={ref('glass')}>
         {/* the room: ceiling, wall, crown molding, door frame */}
@@ -152,9 +154,9 @@ export function NightWindow({ label, className }: { label: string; className?: s
           <path className="nw-collar nw-o" d={LAPEL} transform={mirror} />
           <path className="nw-edge" d={LAPEL_EDGE} />
           <path className="nw-edge" d={LAPEL_EDGE} transform={mirror} />
-          <path className="nw-edge" d="M358 392V630M301 318C298 370 292 410 288 440M415 318C418 370 424 410 428 440M304 478C302 540 296 600 292 628M412 478C414 540 420 600 424 628M335 214C340 210 346 211 349 216M362 210C368 208 373 210 376 215" />
+          <path className="nw-edge" d="M358 392V630M308 318C304 370 298 410 294 440M408 318C412 370 418 410 422 440M304 478C302 540 296 600 292 628M412 478C414 540 420 600 424 628M335 214C340 210 346 211 349 216M362 210C368 208 373 210 376 215" />
           <path className="nw-edge" d="M304 466Q358 474 412 466" />
-          <path className="nw-cuff nw-o" d="M279 442H298L299 458H280ZM418 442H437L436 458H417Z" />
+          <path className="nw-cuff nw-o" d="M284 442H302L303 458H285ZM414 442H432L431 458H413Z" />
           <circle className="nw-btn" cx="348" cy="396" r="3" /><circle className="nw-btn" cx="368" cy="396" r="3" />
           <circle className="nw-btn" cx="348" cy="430" r="3" /><circle className="nw-btn" cx="368" cy="430" r="3" />
         </g>
@@ -166,11 +168,11 @@ export function NightWindow({ label, className }: { label: string; className?: s
 
         {/* inner sill, then Miso */}
         <rect className="nw-isill nw-o" x="154" y="632" width="290" height="8" />
-        <path className="nw-tail" d="M186 630C176 637 200 641 224 639C238 638 244 634 240 629" />
-        <path className="nw-cat nw-o" d="M228 548C214 556 196 576 188 600C184 614 182 624 184 632H244C246 620 248 600 246 580C246 566 246 556 248 548Z" />
+        <path className="nw-tail" d="M186 629C174 633 182 637 206 637C232 637 254 636 258 628" />
+        <path className="nw-cat nw-o" d="M226 550C206 556 188 572 182 596C178 612 180 624 184 632H252C252 620 252 604 251 588C250 572 250 560 249 550Z" />
         <path className="nw-cat nw-o" d="M223 522L226 510L235 518C239 517 244 517 248 518L257 510L260 522C262 534 257 546 249 551C241 554 231 552 227 546C222 540 221 530 223 522Z" />
         <path className="nw-ear" d="M227 516L230 513L233 519ZM256 516L253 513L250 519Z" />
-        <path className="nw-leg" d="M232 564V632M244 564V632M192 598C204 596 216 606 220 622C221 628 222 630 224 632" />
+        <path className="nw-leg" d="M229 574V632M245 570V632M192 596C204 594 218 606 222 622C223 628 224 630 226 632" />
         <g className="nw-eyes"><ellipse cx="232" cy="534" rx="3.6" ry="2.6" /><ellipse cx="251" cy="534" rx="3.6" ry="2.6" /></g>
         <path className="nw-nose" d="M239.5 541H244L241.8 544Z" />
         <path className="nw-whisk" d="M236 543L214 540M236 545L214 548M236 546L216 556M247 543L269 540M247 545L269 548M247 546L267 556" />
