@@ -27,5 +27,5 @@
 .end-footer { position: sticky; bottom: 0; z-index: 1; padding: var(--space-3) 0; background: var(--color-bg); border-top: 1px solid var(--color-border); }
 
 /* Review 3: the lamp and the cat, above the Home ending's thanks. */
-.end-window { display: block; width: 8rem; margin: var(--space-4) 0; color: var(--color-text); animation: end-in var(--motion-slow) var(--ease) both; }
+.end-window { display: block; width: 12rem; margin: var(--space-4) 0; animation: end-in var(--motion-slow) var(--ease) both; }
 @media (prefers-reduced-motion: reduce) { .end-window { animation: none; } }
