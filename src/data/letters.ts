@@ -590,6 +590,20 @@ export const ACT3_LETTERS: Letter[] = [
     rules: [],
   },
   {
+    id: 'A3-weather',
+    act: 3,
+    kind: 'wrong',
+    sender: 'Aldous P.',
+    sentAt: '04:11',
+    sentFrom: 'Eastfield',
+    lines: [
+      { id: 'A3-weather-1', text: 'I only write to say thank you for the weather.' },
+      { id: 'A3-weather-2', text: 'Clear, 4 degrees, light wind from the north.' },
+      { id: 'A3-weather-3', text: 'I wrote it down as you read it.', hidden: 'I wrote it down on the ninth of November, as you read it.' },
+    ],
+    rules: ['R1'],
+  },
+  {
     id: 'A3-feed',
     act: 3,
     kind: 'real',

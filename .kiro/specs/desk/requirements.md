@@ -28,6 +28,8 @@ R12. Real letters shall never mention the station, the desk or staff, and shall 
 R13. Every ladder letter L0 to L4 shall mention the station or the desk.
 R14. Between 03:00 and 03:33, at least one in three letters shall be a real listener sent outside that window.
 R15. Exactly one duplicate letter shall arrive at about 03:50, outside the 03:00-03:33 window; the second copy shall have a different "sent from".
+R16a. One Act 3 wrong letter (Aldous P., tag R1) shall pass every handoff rule; its visible weather line repeats an archive transcript line word for word and its hidden line gives the date.
+R16b. Contamination bursts shall have no laughter or pleading and shall call the reader by {name}; {name} is allowed there.
 R16. In Acts 2-3, no more than two wrong letters shall be next to each other at the top of the inbox.
 R17. When the reader first rejects a letter on air, the next arriving letter shall be "Thank you for reading me."
 R18. When exposure rises, the next ladder letter (L1-L4) shall be placed in the inbox within the next three arrivals.

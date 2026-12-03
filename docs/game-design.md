@@ -153,6 +153,7 @@ When the bar runs out Vic reads whatever is in the slot. An empty slot is dead a
 - Between 03:00 and 03:33, at least 1 in 3 letters is a real listener sent outside that window.
 - Exactly one duplicate, at 03:50, outside the window, so R4 alone decides it. No other duplicates.
 - At most 2 wrong letters in a row at the top of the inbox in Acts 2 and 3.
+- One Act 3 wrong letter passes every rule R2 to R9 (Aldous P., Eastfield, sent 04:11, tagged R1): its weather line repeats the 9 Nov archive transcript word for word, and its hidden line gives the date. Airing it counts as any wrong letter.
 - No letter in the inbox comes from a former night-desk worker. They speak only in their notes (section 8). The 02:27 letter from Canal Row is from "Anonymous". It says "It is the same at the desk, I think. The lamp, the chair, the mic." (this line mentions the desk, so R2 applies), has the hidden line behind "Keep your hands slow.", and ends "I only wanted someone to know it is lit."
 - After your first rejection on air, one letter arrives: "Thank you for reading me."
 
@@ -173,7 +174,7 @@ Chat is a messenger: a room list on the left (round initial avatar, room name, l
 | R. (deactivated) | R.'s `handoff-notes.txt` card (0.9 s download, opens Notes, loses R7 then R4 on reopen, "This message was deleted." after the third close) | When the note is delivered |
 | K. (deactivated) | K.'s `handoff-ND-05.txt` card | When that note is delivered |
 | Vic | Direct messages to the reader only: Vic's name question (rule R6) and the reply box | When its first line arrives (Act 3, 03:30) |
-| Dana, Theo | The contamination burst lines of that colleague. Once they are deactivated the room is greyed and named "(deactivated)"; in # night-desk their name turns grey and their earlier lines stay (the replaced line is unchanged) | When their burst starts |
+| Dana, Theo | The contamination burst lines of that colleague (restrained, run-together and wrong-fact lines; no laughter; the burst calls the reader by {name}, the first time anyone at the station does). Once they are deactivated the room is greyed and named "(deactivated)"; in # night-desk their name turns grey and their earlier lines stay (the replaced line is unchanged) | When their burst starts |
 
 Unread: each room shows a count of lines not yet read; opening a room marks it read; the Dock Chat badge is the total. Nothing switches rooms by itself, not even Vic's question: the Vic room gets a badge and the Dock lights. A banner about a chat file (R., K.) opens Chat on that room. Only the open room is a polite live region. The room list is a list of buttons; the open one has `aria-current`. The reply box exists only in the Vic room while a question is waiting; other rooms show "Read only". Era decay follows the tokens: 2026 round bubbles, 1998 square bevelled bubbles, 1986 amber lines with a ">" prefix and no bubble, 1974 red and square.
 
@@ -215,7 +216,7 @@ Reduced motion: the download is instant; nothing else changes.
 ### The page
 **Night desk handoff, from R. (ND-06)**
 
-Shift 01:00-04:44. Approve sends a letter to the slot. Reject archives it. Vic needs a letter in the slot when the bar runs out. If it is empty, he picks one himself. He never picks a good one. Dana produces. Theo is engineering. The desk mic is always on (Theo can't fix it).
+Shift 01:00-04:44. Approve sends a letter to the slot. Reject archives it. Vic needs a letter in the slot when the bar runs out. If it is empty, he picks one himself. Dana produces. Theo is engineering. The desk mic is always on (Theo can't fix it).
 
 Stuff the manual doesn't cover:
 
@@ -227,7 +228,7 @@ Stuff the manual doesn't cover:
 | R4 | Don't go back up the inbox. If you see the same letter twice, the second one isn't the same letter. | |
 | R5 | Keep the desk quiet. They listen to the show, and the mic is on. | R.: "Slow hands. I mean it." |
 | R6 | Nobody at the station will ask your name in chat. They know it. If someone asks, don't answer. | |
-| R7 | ~~Vic is nice.~~ | R.: "Vic reads whatever you give him. He likes the wrong ones better." |
+| R7 | ~~Vic is nice.~~ | R.: "Vic reads whatever you give him." |
 | R8 | If a letter comes from your address, it isn't from you. Don't approve it. | |
 | R9 | Sign out before 04:45. | |
 
@@ -342,7 +343,7 @@ Checked in this order. After the last choice every window closes, the Dock dots 
 |---|---|---|
 | Missing | Exposure reached 5, or you approved the 4B letter, or the shift clock reached 04:45 | Vic reads the letter. After the silence, the Browser opens the Team page. ND-07 reads Missing. A button "ND-08 sign in" is pinned to the bottom of the Browser window, always in view, and takes keyboard focus when the page appears |
 | Home | Rejected the 4B letter, signed out, exposure 2 to 4 | Silence. Browser on Send a letter: "Thanks for your letter, {name}. We'll read it tomorrow night. Tell {cat} goodnight." Button: "Start a new shift" |
-| Dead Air | Rejected the 4B letter, signed out, exposure 0 or 1 | Silence. Browser on the Archive: "04:44 [dead air]" then "04:45 [listener count: 1]". Button: "Start a new shift" |
+| Dead Air | Rejected the 4B letter, signed out, exposure 0 or 1 | Silence. Browser on the Archive: "04:44 [dead air]" then "04:45 [listener count: 1]". 12 s after the Archive appears, one more line is added to tonight's transcript: "04:46 Letter from the desk: "Good morning, {name}."" (it fades in; under reduced motion it just appears). Button: "Start a new shift" |
 
 ## 12. Retry, in the world
 

@@ -5,7 +5,7 @@ export const HANDOFF: HandoffDoc = {
   normal: [
     'Shift 01:00-04:44.',
     'Approve sends a letter to the slot. Reject archives it.',
-    'Vic needs a letter in the slot when the bar runs out. If it is empty, he picks one himself. He never picks a good one.',
+    'Vic needs a letter in the slot when the bar runs out. If it is empty, he picks one himself.',
     'Dana produces. Theo is engineering. The desk mic is always on (Theo can\'t fix it).',
   ],
   rulesHeading: "Stuff the manual doesn't cover",
@@ -28,7 +28,7 @@ export const HANDOFF: HandoffDoc = {
       id: 'R7',
       text: 'Vic is nice.',
       struck: true,
-      comment: { by: 'R.', text: 'Vic reads whatever you give him. He likes the wrong ones better.', stamp: 'last-shift' },
+      comment: { by: 'R.', text: 'Vic reads whatever you give him.', stamp: 'last-shift' },
     },
     { id: 'R8', text: "If a letter comes from your address, it isn't from you. Don't approve it." },
     { id: 'R9', text: 'Sign out before 04:45.' },

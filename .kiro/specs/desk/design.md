@@ -35,6 +35,6 @@ Letter {
 - Real letters: no "station", "desk", "staff", "night desk"; no `sentFrom` containing "Hale".
 - Ladder letters contain "station" or "desk".
 - 03:00-03:33 ratio (R14), one duplicate (R15), no three wrong in a row (R16), fair supply of real letters.
-- `{name}` only in L5, the final letter, chat and portal text.
+- `{name}` only in L5, the final letter, contamination bursts, chat and portal text.
 - No banned in-world words (player, level, game, retry, click, save, exposure, quota, segment, act) and no `!`.
 - Predecessor notes follow `predecessor-notes` R5 to R9.

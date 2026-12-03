@@ -67,6 +67,26 @@ describe('letters: shape', () => {
   });
 });
 
+describe('the rule-proof letter (A3-weather)', () => {
+  const l = LETTERS.find((x) => x.id === 'A3-weather')!;
+  const text = l.lines.map((x) => x.text).join(' ');
+
+  it('is wrong, tagged R1, and breaks no rule the sheet can check', () => {
+    expect([l.kind, l.rules, l.act]).toEqual(['wrong', ['R1'], 3]);
+    expect(text).not.toMatch(STAFF_WORDS);
+    expect(l.sentFrom).not.toMatch(/hale/i);
+    expect(minutes(l.sentAt) > 213 || minutes(l.sentAt) < 180).toBe(true);
+    const sameVisible = LETTERS.filter((x) => x.id !== l.id && x.lines[0]?.text === l.lines[0]!.text);
+    expect(sameVisible).toEqual([]);
+  });
+
+  it('repeats a weather line of an old archive transcript word for word, and its hidden line gives the date', () => {
+    const archived = ARCHIVE.flatMap((t) => t.lines.map((x) => x.text));
+    expect(archived.some((a) => a.toLowerCase().endsWith(l.lines[1]!.text.toLowerCase()))).toBe(true);
+    expect(l.lines.find((x) => x.hidden)!.hidden).toContain('ninth of November');
+  });
+});
+
 describe('letters: fairness rules (desk R12-R16)', () => {
   it('R12: real letters never mention the station, desk or staff, and never come from Hale St', () => {
     for (const l of LETTERS.filter((x) => x.kind === 'real')) {
@@ -168,18 +188,31 @@ describe('fourth wall (copy.md)', () => {
     }
   });
 
-  it('v6 chat text has no exclamation marks and no {name}', () => {
-    for (const s of stringsOf([CONTAMINATION, ECHO_LINES])) {
-      expect(s, s).not.toContain('!');
-      expect(s, s).not.toMatch(NAME_SLOT);
+  it('v6 chat text has no exclamation marks; {name} only in contamination bursts, never in echo lines', () => {
+    for (const s of stringsOf([CONTAMINATION, ECHO_LINES])) expect(s, s).not.toContain('!');
+    for (const s of stringsOf(ECHO_LINES)) expect(s, s).not.toMatch(NAME_SLOT);
+    for (const c of Object.values(CONTAMINATION)) {
+      for (const s of [c.normal, c.replaces.text]) expect(s, s).not.toMatch(NAME_SLOT);
     }
+  });
+
+  it('contamination bursts have no laughter or pleading, and call the reader by name', () => {
+    for (const [who, c] of Object.entries(CONTAMINATION)) {
+      for (const s of c.burst) expect(s, `${who}: ${s}`).not.toMatch(/ha(ha|aa)|helpme|plea+se{3,}|pleeease/i);
+      expect(c.burst.some((s) => NAME_SLOT.test(s)), who).toBe(true);
+    }
+  });
+
+  it('Vic is called bad once: R7 keeps its struck rule and comment, nothing else says so', () => {
+    const all = stringsOf([HANDOFF]).join(' ');
+    expect(all).not.toMatch(/never picks a good one|likes the wrong ones/i);
   });
 
   it('notes and chat have no exclamation marks', () => {
     for (const s of stringsOf([NOTES.map((n) => [n.subject, n.banner, n.lines]), CHAT])) expect(s, s).not.toContain('!');
   });
 
-  it('uses {name} only in L5 and the final letter', () => {
+  it('uses {name} only in L5, the final letter and contamination bursts', () => {
     for (const l of LETTERS.filter((x) => x.kind !== 'final')) {
       for (const s of letterStrings(l)) expect(s, l.id).not.toMatch(NAME_SLOT);
     }
