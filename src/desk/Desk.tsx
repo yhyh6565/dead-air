@@ -5,6 +5,7 @@ import { formatClock, listeners } from '../state/format';
 import { Inbox } from './Inbox';
 import { LetterView } from './LetterView';
 import { Slot } from './Slot';
+import { OnAirCaption } from './OnAirCaption';
 import { ClockWheel } from './ClockWheel';
 import { LABELS } from './labels';
 import { SHELL } from '../shell/labels';
@@ -61,6 +62,7 @@ export function Desk() {
         {!final && <Inbox />}
         <div className="desk-centre">
           {!final && <Slot />}
+          {!final && <OnAirCaption />}
           <LetterView />
         </div>
       </div>

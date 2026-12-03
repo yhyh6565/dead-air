@@ -3,10 +3,10 @@ import { render, screen, fireEvent, cleanup, renderHook, act } from '@testing-li
 import fc from 'fast-check';
 import { createEngine, noiseToGain, clampMaster } from '../../src/audio/engine';
 import { SoundToggle } from '../../src/audio/SoundToggle';
-import { useAudioBridge, modeFor } from '../../src/audio/useAudioBridge';
+import { useAudioBridge, modeFor, inPre4bSilence } from '../../src/audio/useAudioBridge';
 import { useGame } from '../../src/state/store';
 import { NOT_REAL } from '../../src/data/lookup';
-import { AUDIO_STATIC_MAX, AUDIO_STATIC_MIN, AUDIO_WRONG_DETUNE_CENTS, MASTER_MAX } from '../../src/data/timings';
+import { ACTS, AUDIO_PRE4B_SILENCE_MS, AUDIO_ROOM_GAIN, AUDIO_STATIC_MAX, AUDIO_STATIC_MIN, AUDIO_WRONG_DETUNE_CENTS, MASTER_MAX } from '../../src/data/timings';
 
 class FakeParam {
   value = 0;
@@ -112,7 +112,7 @@ describe('SoundToggle inline (menu bar speaker)', () => {
 
 describe('bridge', () => {
   const fake = () => ({
-    setMode: vi.fn(), chime: vi.fn(), sting: vi.fn(), deadAirCut: vi.fn(), speak: vi.fn((_t: string) => true), cancelSpeech: vi.fn(),
+    setMode: vi.fn(), setSilenced: vi.fn(), chime: vi.fn(), sting: vi.fn(), deadAirCut: vi.fn(), speak: vi.fn((_t: string) => true), cancelSpeech: vi.fn(),
     isEnabled: vi.fn(() => true), onEnabledChange: vi.fn(() => () => {}),
   });
   const wrong = [...NOT_REAL][0]!;
@@ -155,7 +155,7 @@ describe('bridge', () => {
 
   it('maps screens to bed modes', () => {
     expect(modeFor({ phase: 'public', act: 1, ending: null })).toBe('off');
-    expect(modeFor({ phase: 'desk', act: 1, ending: null })).toBe('off');
+    expect(modeFor({ phase: 'desk', act: 1, ending: null })).toBe('room');
     expect(modeFor({ phase: 'desk', act: 2, ending: null })).toBe('bed');
     expect(modeFor({ phase: 'desk', act: 4, ending: null })).toBe('quiet');
     expect(modeFor({ phase: 'ending', act: 4, ending: 'home' })).toBe('ending');
@@ -291,5 +291,74 @@ describe('SoundPrompt', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Keep it quiet' }));
     expect(contexts.length).toBe(0);
     expect(localStorage.getItem('deadair.sound')).toBe('off');
+  });
+});
+
+describe('room tone and the pre-4B silence', () => {
+  const fake = () => ({
+    setMode: vi.fn(), setSilenced: vi.fn(), chime: vi.fn(), sting: vi.fn(), deadAirCut: vi.fn(), speak: vi.fn((_t: string) => true), cancelSpeech: vi.fn(),
+    isEnabled: vi.fn(() => true), onEnabledChange: vi.fn(() => () => {}),
+  });
+  const gains = (c: FakeCtx) => c.masters.map((n) => n.gain.value);
+
+  it('Act 1 on the desk is the only room-tone screen', () => {
+    expect(modeFor({ phase: 'desk', act: 1, ending: null })).toBe('room');
+    for (const a of [0, 2, 3, 4]) expect(modeFor({ phase: 'desk', act: a, ending: null })).not.toBe('room');
+    expect(modeFor({ phase: 'public', act: 1, ending: null })).toBe('off');
+  });
+
+  it('sound off: no AudioContext and no tone; sound on in Act 1: the room gain rises; leaving Act 1 drops it', () => {
+    const e = createEngine();
+    e.setMode('room');
+    expect(contexts.length).toBe(0);
+    e.setEnabled(true);
+    expect(gains(contexts[0]!)).toContain(AUDIO_ROOM_GAIN);
+    e.setMode('bed');
+    expect(gains(contexts[0]!)).not.toContain(AUDIO_ROOM_GAIN);
+    e.dispose();
+  });
+
+  it('silence starts 8 s of Act 3 real time before its end, and only in Act 3 on the desk', () => {
+    const a = ACTS[3];
+    const per = (a.endMin - a.startMin) / a.realMs;
+    const from = a.endMin - AUDIO_PRE4B_SILENCE_MS * per;
+    expect(inPre4bSilence({ phase: 'desk', act: 3, clock: from - 0.01 })).toBe(false);
+    expect(inPre4bSilence({ phase: 'desk', act: 3, clock: from + 0.01 })).toBe(true);
+    expect(inPre4bSilence({ phase: 'desk', act: 4, clock: a.endMin })).toBe(false);
+    expect(inPre4bSilence({ phase: 'desk', act: 2, clock: 119 })).toBe(false);
+    expect(inPre4bSilence({ phase: 'ending', act: 3, clock: 209 })).toBe(false);
+  });
+
+  it('the engine mutes the master and refuses stings while silenced, and restores it after', () => {
+    const e = createEngine();
+    e.setEnabled(true);
+    e.setMode('bed');
+    const c = contexts[0]!;
+    const master = c.masters[0]!;
+    expect(master.gain.value).toBe(MASTER_MAX);
+    e.setSilenced(true);
+    expect(master.gain.value).toBe(0);
+    const before = c.oscillators.length;
+    e.sting('wrong');
+    e.chime(false);
+    expect(c.oscillators.length).toBe(before + 1); // the chime is the only new tone; it feeds the muted master
+    e.deadAirCut();
+    expect(master.gain.value).toBe(0);
+    e.setSilenced(false);
+    expect(master.gain.value).toBe(MASTER_MAX);
+    e.dispose();
+  });
+
+  it('the bridge silences in the last 8 s of Act 3 and lifts it before the 4B sting', () => {
+    const f = fake();
+    renderHook(() => useAudioBridge(f as never));
+    act(() => useGame.getState().jumpTo(3, 0));
+    expect(f.setSilenced).toHaveBeenLastCalledWith(false);
+    act(() => useGame.setState({ clock: ACTS[3].endMin - 1 }));
+    expect(f.setSilenced).toHaveBeenLastCalledWith(true);
+    f.sting.mockClear();
+    act(() => useGame.getState().jumpTo(4, 0));
+    expect(f.setSilenced).toHaveBeenLastCalledWith(false);
+    expect(f.sting).toHaveBeenCalledWith('letter4b');
   });
 });

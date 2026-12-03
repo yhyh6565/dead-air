@@ -1,11 +1,16 @@
 /* The wallpaper SVG fills the desktop behind the windows. Slice + bottom-centre keeps the tower and 4B in view. */
 .wallpaper .wp { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 
+/* The 4B light-off (Address row confirmed): the lit window and what is in it hide, the unlit window under it shows. */
+[data-wp="4b"] > :not([data-wp="4b-dark"]) { opacity: 1; }
+.wallpaper[data-dark4b="true"] [data-wp="4b"] > :not([data-wp="4b-dark"]) { opacity: 0; }
+
 /* Motion is opt-in: with reduced motion the tower light stays on and the stars stay still. Keep this block last. */
 @media (prefers-reduced-motion: no-preference) {
   .wp-light { animation: wp-blink 2.4s ease-in-out infinite; }
   .wp[data-wp-era="1"] .wp-light, .wp[data-wp-era="2"] .wp-light { animation-timing-function: steps(1, end); }
   .wp-tw { animation: wp-twinkle var(--d, 9s) ease-in-out infinite; animation-delay: var(--dl, 0s); }
+  [data-wp="4b"] > :not([data-wp="4b-dark"]) { transition: opacity 0.25s ease-out; }
   @keyframes wp-blink { 0% { opacity: 0.1; } 12%, 38% { opacity: 1; } 55%, 100% { opacity: 0.1; } }
   @keyframes wp-twinkle { 0%, 100% { opacity: 0.2; } 50% { opacity: 0.95; } }
 }

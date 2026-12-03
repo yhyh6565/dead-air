@@ -35,13 +35,11 @@
 /* Status chips: broadcast colours on tokens only, so every era keeps >= 4.5:1. */
 .desk-chip { display: inline-block; padding: 0 var(--space-2); font-size: 0.6875rem; line-height: 1.5; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; border: 1px solid var(--color-border-strong); border-radius: var(--radius-1); color: var(--color-text); background: var(--color-raised); white-space: nowrap; }
 .desk-chip[data-status="next"] { background: var(--color-accent-onair); border-color: var(--color-accent-onair); color: var(--color-on-accent); }
-.desk-chip[data-status="aired"] { background: var(--color-danger-subtle); border-color: var(--color-accent-onair); color: var(--color-text); }
 .desk-chip[data-status="held"] { background: transparent; border-style: dashed; color: var(--color-text-muted); }
 /* The played log: fixed under the feed, so the drift and R4 are untouched. */
 .desk-log { flex: none; list-style: none; margin: var(--space-2) 0 0; padding: var(--space-2) 0 0; border-top: 1px solid var(--color-border-strong); }
 .desk-log__row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; gap: 0 var(--space-2); padding: 2px var(--space-2); border-left: 3px solid transparent; font-size: var(--font-size-1); }
-.desk-log__row[data-status="aired"], .desk-log__row[data-status="next"] { border-left-color: var(--color-accent-onair); }
-.desk-log__row[data-status="aired"] { background: var(--color-danger-subtle); }
+.desk-log__row[data-status="next"] { border-left-color: var(--color-accent-onair); }
 .desk-log__row[data-status="held"] { color: var(--color-text-muted); }
 .desk-log__sender { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .desk-row__line { grid-column: 1 / -1; font-size: var(--font-size-1); color: var(--color-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -61,6 +59,13 @@
 .desk-slot[data-low="true"] .desk-slot__bar { animation: desk-bar-pulse 1s ease-in-out infinite; }
 @keyframes desk-bar-pulse { 50% { opacity: 0.35; } }
 @keyframes desk-shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(4px); } }
+/* Act 3: the back-timer changes colour in the last five seconds but does not pulse. */
+.desk-slot[data-act="3"] .desk-slot__bar, .desk-slot[data-act="3"] .desk-slot__count { animation: none !important; }
+/* On-air caption: what Vic reads, under the slot. Fixed height, so the letter below does not jump while it types. */
+.desk-caption { flex: none; max-width: 44rem; width: 100%; display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-2) var(--space-4); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-3); }
+.desk-caption__label { font-size: var(--font-size-1); color: var(--color-text-muted); }
+.desk-caption__lines { display: flex; flex-direction: column; justify-content: flex-end; height: 4.5em; overflow: hidden; font-size: var(--font-size-2); line-height: 1.5; }
+.desk-caption__lines p { margin: 0; flex: none; min-height: 1.5em; }
 @media (prefers-reduced-motion: reduce) { .desk-slot__inner { animation: none !important; } .desk-slot[data-low="true"] .desk-slot__bar { animation: none; } .desk-slot__count[data-hot="true"] { animation: none; } }
 
 .desk-letter { flex: 1; min-height: 0; max-width: 44rem; width: 100%; overflow: auto; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-3); padding: var(--space-5); box-shadow: var(--shadow-1); }

@@ -3,7 +3,7 @@ export type Colleague = 'Dana' | 'Theo';
 export const COLLEAGUES: readonly Colleague[] = ['Dana', 'Theo'];
 
 export interface Contamination {
-  /** Burst lines, 4-6. The last one is always `normal`, intact. */
+  /** Burst lines, 4-6. The last one is always `normal`, intact. {name} is allowed here: the first time anyone at the station says it. */
   burst: string[];
   normal: string;
   /** An earlier scripted line that is replaced by words they never wrote once they are deactivated. */
@@ -17,22 +17,20 @@ export const CONTAMINATION: Record<Colleague, Contamination> = {
   Dana: {
     normal: DANA_NORMAL,
     burst: [
-      `${DANA_NORMAL} Slot'sempty needonemore pleaseplease youputitonair youputitonairyoudid`,
-      'whyyouletitin whydidyouletitin pleeeease youdidthis',
-      `${DANA_NORMAL} hahahahaaa helpme helpmeitsintheslot`,
-      'slotsfull slotsfullnow itsnotlateyet itsnotlate haaaahaha',
-      `${DANA_NORMAL}`,
+      `${DANA_NORMAL} Needonemore. Needonemore. Need`,
+      "Slot'sfull. Slot'sfull. It was empty a moment ago.",
+      '{name}?',
+      'Good morning, {name}.',
+      DANA_NORMAL,
     ],
     replaces: { lineId: 'C1-dana-slot', text: "Come home when you're done." },
   },
   Theo: {
     normal: THEO_NORMAL,
     burst: [
-      `${THEO_NORMAL} Carrieris steady steadysteady youputitonair`,
-      'itsonthemeter itsonthemeter youletitin yousawthemeter haaaaa',
-      `${THEO_NORMAL} hahahahaaa helpme carriersquiet quietquiet`,
-      'nobodysonair nobodysonairtonight nobodyslistening pleeease',
-      'nohonestly nothingtoreport nothingtoreport haaaahaha',
+      `${THEO_NORMAL} Carrieris steady. Steadysteady. One more on the meter.`,
+      '{name}? You are on the meter.',
+      'Nobodysonair. Nobodysonair tonight. Somebody is listening.',
       THEO_NORMAL,
     ],
     replaces: { lineId: 'C1-theo-signal', text: '{cat} is waiting by the door.' },

@@ -35,6 +35,9 @@ Letter {
 - Real letters: no "station", "desk", "staff", "night desk"; no `sentFrom` containing "Hale".
 - Ladder letters contain "station" or "desk".
 - 03:00-03:33 ratio (R14), one duplicate (R15), no three wrong in a row (R16), fair supply of real letters.
-- `{name}` only in L5, the final letter, chat and portal text.
+- `{name}` only in L5, the final letter, contamination bursts, chat and portal text.
 - No banned in-world words (player, level, game, retry, click, save, exposure, quota, segment, act) and no `!`.
 - Predecessor notes follow `predecessor-notes` R5 to R9.
+
+- `OnAirCaption` (`src/desk/OnAirCaption.tsx`): under `Slot`. Watches `aired` grow in Acts 2 and 3, then steps a 40 ms timer; `captionAt(lines, t, typed)` gives the visible text. Lines are `hidden ?? text`, filled with the persona. `useReducedMotion` turns typing off. A screen-reader line announces each finished line once.
+- Wrong-letter chat reaction: `ChatLine.delayMin` (chat.ts) plus `wrongAiredAt` (store, set when a wrong letter first airs, reset by retry) delay the `firstWrongAired` line by 10 shift minutes. `Slot` sets `data-act`; desk.css drops the pulse in Act 3.

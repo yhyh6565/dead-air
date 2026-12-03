@@ -6,7 +6,8 @@ R1. The system shall make all sound in the browser with Web Audio. It shall load
 R2. When the page loads, the system shall have sound off, and sound shall stay off until the reader chooses. The first time the desk opens (Act 1), the system shall show a sheet under the menu bar, "This shift is easier with headphones.", with two buttons, "Turn sound on" and "Keep it quiet". When the reader presses "Turn sound on", the system shall enable audio from that press. The system shall store the choice in localStorage and shall not ask again. The sound toggle shall keep working.
 R3. The system shall show a sound toggle in the menu bar (and a small fixed button where there is no menu bar), reachable by keyboard, with a text label.
 R4. When the reader turns sound on, the system shall start the audio context from that action.
-R5. While on air and sound is on, the system shall play a quiet broadcast bed (low drone and soft static).
+R5. While on air and sound is on, the system shall play a quiet broadcast bed (low drone and soft static). In Act 1, with sound on, it shall play only a very quiet room tone (low-passed noise, Web Audio, no oscillator).
+R5a. For the last 8 s of Act 3 (real time), right before the 4B letter appears, the system shall mute all game audio (master, stings, speech). The menu-bar clock keeps running. Reduced motion does not affect audio.
 R6. While the desk is loud, the static shall rise with `--noise`.
 R7. When a letter is aired, the system shall play a short on-air chime; when a wrong letter is aired, the chime shall be slightly detuned.
 R8. When dead air happens, the system shall drop the bed to silence for 2 s, then resume.

@@ -11,6 +11,7 @@ import { WindowLayer, focusFrame } from './WindowLayer';
 import { Dock } from './Dock';
 import { BannerHost } from './BannerHost';
 import { useEraBreak } from './useEraBreak';
+import { useTabWatch } from './useTabWatch';
 import { ENDING_SILENCE_MS, SHELL } from './labels';
 import './era.css';
 import './shell.css';
@@ -67,6 +68,7 @@ export function Desktop({ children }: { children?: ReactNode }) {
   const glitch = useEraBreak();
   useEffect(() => startTicker(), []);
   useNoise();
+  useTabWatch();
   useOpenForPhase();
   useSceneBFocus();
   useFocusDeskOnce();
@@ -79,7 +81,7 @@ export function Desktop({ children }: { children?: ReactNode }) {
   };
 
   return (
-    <div className="desktop" data-desktop data-era={era} data-glitch={glitch ? 'true' : undefined}>
+    <div className="desktop" data-desktop data-era={era} data-glitch={glitch}>
       <a className="skip-link" href="#window-layer" onClick={skip}>{onDesk ? SHELL.skipDesk : SHELL.skipWindows}</a>
       {/* Era 3 crushes some labels into coarse pixels (era.css). */}
       <svg width="0" height="0" aria-hidden="true" focusable="false" style={{ position: 'absolute' }}>

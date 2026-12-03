@@ -232,7 +232,13 @@
   50% { transform: translateY(18%); opacity: 0.8; }
   100% { transform: translateY(-12%); opacity: 0; }
 }
+/* The 1974 fall is different: a hard cut to black for 400 ms. Nothing moves, nothing tears. */
+.desktop[data-era="3"][data-glitch="cut"]::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none; z-index: calc(var(--z-modal) + 1);
+  background: #000; animation: none;
+}
 @media (prefers-reduced-motion: reduce) {
+  .desktop[data-glitch="cut"]::before { display: none; }
   .desktop[data-glitch="true"], .desktop[data-glitch="true"]::before { animation: none; }
   .desktop[data-glitch="true"]::before { display: none; }
 }

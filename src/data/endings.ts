@@ -51,7 +51,8 @@ export const ARCHIVE: Transcript[] = [
 export interface EndingCopy {
   missing: { staffStatus: string; continueLabel: string }; // continueLabel e.g. '{desk} sign in'
   home: { lines: string[]; newShiftLabel: string };
-  deadair: { transcript: Transcript; newShiftLabel: string };
+  /** `late` is added to tonight's transcript some time after the page appears. */
+  deadair: { transcript: Transcript; late: TranscriptLine; newShiftLabel: string };
 }
 
 export const ENDINGS: EndingCopy = {
@@ -69,6 +70,7 @@ export const ENDINGS: EndingCopy = {
         { at: '04:45', text: '[listener count: 1]' },
       ],
     },
+    late: { at: '04:46', text: 'Letter from the desk: "Good morning, {name}."' },
     newShiftLabel: 'Start a new shift',
   },
 };

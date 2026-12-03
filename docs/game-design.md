@@ -133,9 +133,10 @@ If the shift ends in Missing, the next desk code signs in at the start of the sa
 One window, built to read as radio studio software (a playout log), not as an email client. The title bar reads "Studio B · Letter desk · ND-07" (the desk code follows the shift: ND-08 after a retry). Inside: the letter log on the left, letter in the centre, Next-on-air slot above the letter. The window header shows, left to right: the studio name and desk code, the ON AIR light (off until 02:00, lit during Acts 2 and 3, off at every ending), the listener count (from 02:00 until an ending; the word "Listening" is read by screen readers only), the desk-mic meter (12 segments, green, amber, red; there from sign-in until an ending), a small clock wheel and "Shift 02:14". The menu bar has none of these.
 
 - **Header and clock wheel.** The wheel is a dial for the whole 01:00 to 05:00 shift. A hand sits at the shift clock, an arc fills as time passes, and the 04:45 mark is red. It is decoration; the "Shift hh:mm" text carries the time for screen readers.
-- **Letter log.** Each row is a log line: a hard sent time in monospace, a read length (m:ss, estimated from the line count), the sender, a status chip, and the first line. Newest sent time on top. Chips: New (waiting in the log), Next (in the slot), Aired (read on air, red-marked), Held (rejected or pulled back). Under the feed a short fixed list shows the slot letter and the last three aired or held letters; those rows are plain text, not controls. The chips never say which letters are wrong. While on air the feed scrolls by itself, and letters that pass the bottom edge are handled and cannot be scrolled back to. Scrolling up at the edge does not move and is counted. The top letter has a faint highlight (Vic's pick if the slot runs empty).
+- **Letter log.** Each row is a log line: a hard sent time in monospace, a read length (m:ss, estimated from the line count), the sender, a status chip, and the first line. Newest sent time on top. Chips: New (waiting in the log), Next (in the slot), Aired (read on air, neutral like the other chips), Held (rejected or pulled back). Under the feed a short fixed list shows the slot letter and the last three aired or held letters; those rows are plain text, not controls. The chips never say which letters are wrong. While on air the feed scrolls by itself, and letters that pass the bottom edge are handled and cannot be scrolled back to. Scrolling up at the edge does not move and is counted. The top letter has a faint highlight (Vic's pick if the slot runs empty).
 - **Letter.** Sender, sent time (24 h), sent from, body. Lines with hidden text look like every other line. A small spotlight at the cursor shows the hidden words only where it falls. At most one hidden line per letter. Approve and Reject below.
-- **Next-on-air slot.** One slot, a draining bar, and the bar's remaining seconds as a large monospace back-timer (0:24, 0:23 ...). In the last five seconds the timer turns into a red plate and pulses (no pulse with reduced motion). Approve puts a letter in the slot; a second Approve while it is full is refused with a short shake. Reject on the slot pulls the letter back until 3 s before the bar ends. In Act 1 the slot is grey, no bar.
+- **Now reading (on-air caption).** In Acts 2 and 3, when a letter airs from the slot, or Vic picks one on dead air, a caption strip under the slot types out what Vic reads, one line about every 3 s. For a line with a hidden text he reads the hidden text, not the surface text, so the reader finds out afterwards what went on air. {name} and {cat} are filled. With reduced motion each line appears whole. It takes no focus and blocks nothing. No sound reading. Act 4 has its own reading and no caption.
+- **Next-on-air slot.** One slot, a draining bar, and the bar's remaining seconds as a large monospace back-timer (0:24, 0:23 ...). In the last five seconds the timer turns into a red plate; it pulses in Act 2 only (never with reduced motion), and in Act 3 it does not pulse. Approve puts a letter in the slot; a second Approve while it is full is refused with a short shake. Reject on the slot pulls the letter back until 3 s before the bar ends. In Act 1 the slot is grey, no bar.
 - **Core loop.** Read a letter with the cursor on it, check it against R.'s notes, Approve or Reject, next.
 
 ### Pressure 1: the slot
@@ -153,6 +154,7 @@ When the bar runs out Vic reads whatever is in the slot. An empty slot is dead a
 - Between 03:00 and 03:33, at least 1 in 3 letters is a real listener sent outside that window.
 - Exactly one duplicate, at 03:50, outside the window, so R4 alone decides it. No other duplicates.
 - At most 2 wrong letters in a row at the top of the inbox in Acts 2 and 3.
+- One Act 3 wrong letter passes every rule R2 to R9 (Aldous P., Eastfield, sent 04:11, tagged R1): its weather line repeats the 9 Nov archive transcript word for word, and its hidden line gives the date. Airing it counts as any wrong letter.
 - No letter in the inbox comes from a former night-desk worker. They speak only in their notes (section 8). The 02:27 letter from Canal Row is from "Anonymous". It says "It is the same at the desk, I think. The lamp, the chair, the mic." (this line mentions the desk, so R2 applies), has the hidden line behind "Keep your hands slow.", and ends "I only wanted someone to know it is lit."
 - After your first rejection on air, one letter arrives: "Thank you for reading me."
 
@@ -173,7 +175,7 @@ Chat is a messenger: a room list on the left (round initial avatar, room name, l
 | R. (deactivated) | R.'s `handoff-notes.txt` card (0.9 s download, opens Notes, loses R7 then R4 on reopen, "This message was deleted." after the third close) | When the note is delivered |
 | K. (deactivated) | K.'s `handoff-ND-05.txt` card | When that note is delivered |
 | Vic | Direct messages to the reader only: Vic's name question (rule R6) and the reply box | When its first line arrives (Act 3, 03:30) |
-| Dana, Theo | The contamination burst lines of that colleague. Once they are deactivated the room is greyed and named "(deactivated)"; in # night-desk their name turns grey and their earlier lines stay (the replaced line is unchanged) | When their burst starts |
+| Dana, Theo | The contamination burst lines of that colleague (restrained, run-together and wrong-fact lines; no laughter; the burst calls the reader by {name}, the first time anyone at the station does). Once they are deactivated the room is greyed and named "(deactivated)"; in # night-desk their name turns grey and their earlier lines stay (the replaced line is unchanged) | When their burst starts |
 
 Unread: each room shows a count of lines not yet read; opening a room marks it read; the Dock Chat badge is the total. Nothing switches rooms by itself, not even Vic's question: the Vic room gets a badge and the Dock lights. A banner about a chat file (R., K.) opens Chat on that room. Only the open room is a polite live region. The room list is a list of buttons; the open one has `aria-current`. The reply box exists only in the Vic room while a question is waiting; other rooms show "Read only". Era decay follows the tokens: 2026 round bubbles, 1998 square bevelled bubbles, 1986 amber lines with a ">" prefix and no bubble, 1974 red and square.
 
@@ -188,7 +190,7 @@ Unread: each room shows a count of lines not yet read; opening a room marks it r
 | 01:38 | Theo | "Odd. The meter says we have one more listener than the transmitter does." |
 | 02:00 | Dana | "We're live. Keep it moving." |
 | First dead air | Dana | "That happens. Nobody noticed. Try to keep the slot filled, that's all." |
-| First wrong letter on air | Vic | "Oh, that was a nice one. Thank you. More like that, if you have them." |
+| First wrong letter on air, about 20 to 40 s later (10 shift minutes), once | Vic | "Oh, that was a nice one. Thank you. More like that, if you have them." |
 | 02:22 | Theo | "Carrier has a hiss on it I did not put there. It is gone when I check." |
 | 02:44 | Theo | "Listener count just went up by one and I can't find where it came from." |
 | 03:00 | Dana | "Can't talk, the phones are lit. Slot, please." |
@@ -215,7 +217,7 @@ Reduced motion: the download is instant; nothing else changes.
 ### The page
 **Night desk handoff, from R. (ND-06)**
 
-Shift 01:00-04:44. Approve sends a letter to the slot. Reject archives it. Vic needs a letter in the slot when the bar runs out. If it is empty, he picks one himself. He never picks a good one. Dana produces. Theo is engineering. The desk mic is always on (Theo can't fix it).
+Shift 01:00-04:44. Approve sends a letter to the slot. Reject archives it. Vic needs a letter in the slot when the bar runs out. If it is empty, he picks one himself. Dana produces. Theo is engineering. The desk mic is always on (Theo can't fix it).
 
 Stuff the manual doesn't cover:
 
@@ -227,7 +229,7 @@ Stuff the manual doesn't cover:
 | R4 | Don't go back up the inbox. If you see the same letter twice, the second one isn't the same letter. | |
 | R5 | Keep the desk quiet. They listen to the show, and the mic is on. | R.: "Slow hands. I mean it." |
 | R6 | Nobody at the station will ask your name in chat. They know it. If someone asks, don't answer. | |
-| R7 | ~~Vic is nice.~~ | R.: "Vic reads whatever you give him. He likes the wrong ones better." |
+| R7 | ~~Vic is nice.~~ | R.: "Vic reads whatever you give him." |
 | R8 | If a letter comes from your address, it isn't from you. Don't approve it. | |
 | R9 | Sign out before 04:45. | |
 
@@ -285,7 +287,7 @@ Every ladder letter mentions the station or the desk, so R2 always applies.
 | 5 | "Hi Vic. It's {name}, from 4B. I got home early tonight. {cat} was waiting by the door. I think I'll stay in. You can tell the desk they don't need to come back." Sent now, signed {name}. Vic reads it at once. Missing | 212 Hale St, Apt 4B |
 
 ### 9.2 Era decay of the whole desktop
-Each exposure moves the whole desktop one era back: menu bar, Dock, wallpaper and window frames. It never comes forward in a shift. Each fall plays a 650 ms break (red bands, shake, colour tear). Under reduced motion the era swaps with no break. A new desk code starts at the era of the act's starting exposure.
+Each exposure moves the whole desktop one era back: menu bar, Dock, wallpaper and window frames. It never comes forward in a shift. The falls to 1998 and 1986 play a 650 ms break (red bands, shake, colour tear); the fall to 1974 is a hard cut to black for 400 ms. Under reduced motion the era swaps with no break. A new desk code starts at the era of the act's starting exposure.
 
 | Exposure | Era | Menu bar | Dock | Wallpaper | Window frames and buttons |
 |---|---|---|---|---|---|
@@ -342,7 +344,7 @@ Checked in this order. After the last choice every window closes, the Dock dots 
 |---|---|---|
 | Missing | Exposure reached 5, or you approved the 4B letter, or the shift clock reached 04:45 | Vic reads the letter. After the silence, the Browser opens the Team page. ND-07 reads Missing. A button "ND-08 sign in" is pinned to the bottom of the Browser window, always in view, and takes keyboard focus when the page appears |
 | Home | Rejected the 4B letter, signed out, exposure 2 to 4 | Silence. Browser on Send a letter: "Thanks for your letter, {name}. We'll read it tomorrow night. Tell {cat} goodnight." Button: "Start a new shift" |
-| Dead Air | Rejected the 4B letter, signed out, exposure 0 or 1 | Silence. Browser on the Archive: "04:44 [dead air]" then "04:45 [listener count: 1]". Button: "Start a new shift" |
+| Dead Air | Rejected the 4B letter, signed out, exposure 0 or 1 | Silence. Browser on the Archive: "04:44 [dead air]" then "04:45 [listener count: 1]". 12 s after the Archive appears, one more line is added to tonight's transcript: "04:46 Letter from the desk: "Good morning, {name}."" (it fades in; under reduced motion it just appears). Button: "Start a new shift" |
 
 ## 12. Retry, in the world
 
@@ -400,3 +402,10 @@ No copyrighted audio. Hold shots 1 and 4 for 3 seconds. Check every frame for an
 ## 18. Scope
 
 Everything in this document is built. Nothing is cut in advance. If the 12/3 00:00 check fails (Desk and Chat running inside window frames on the agents' branches), the fallback is to submit the live v6 build, which already has the offer email first.
+
+## The computer notices you (scare pass)
+
+- Tab title: "Night Signal FM"; while the tab is hidden during the shift it reads "Studio B - still on air". After 20 s or more hidden, one Directory banner from "ND-06 (deactivated)": "Desk idle 00:41. Nobody signed out." (the real hidden time). No game state changes; no permissions.
+- Return visit: localStorage `deadair.last` holds the last ending and desk code. The offer email becomes "Re: Your first night shift", sent 23:52, "Your details are already confirmed.", "Your desk code is ND-07. It is the same code as before.", then one line: Missing "The last night desk has not signed out." / Home "The last night desk signed out at 04:45." / Dead Air "The last night desk signed out. The slot was empty until morning." `?press=1` and a first visit show the original. `?forget=1` clears it. newShift and retry do not.
+- Sound: Act 1 room tone (sound on only); 8 s of total silence at the end of Act 3, before the 4B letter appears (the menu-bar clock keeps going).
+- Confirming the Address row on the staff portal darkens the lit 4B window for 1.5 s, once per shift (instant under reduced motion).

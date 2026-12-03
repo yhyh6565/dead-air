@@ -7,7 +7,7 @@ import { LADDER } from '../data/ladder';
 import { SITE } from '../data/site';
 import { fill } from '../data/fill';
 import { useReducedMotion } from '../effects/useReducedMotion';
-import { ENDING_LABELS as L, LINE_MS, SILENCE_MS } from './labels';
+import { ENDING_LABELS as L, LATE_LINE_MS, LINE_MS, SILENCE_MS } from './labels';
 import { NightWindow } from '../ui/NightWindow';
 import { Shell, Transcripts } from '../public/pages';
 import { TeamPage } from '../apps/TeamPage';
@@ -64,14 +64,25 @@ function Home() {
 }
 
 function DeadAir() {
+  const persona = useGame((g) => g.persona);
   const ready = useAfterSilence();
+  const [late, setLate] = useState(false);
   const h = useFocusOnMount<HTMLHeadingElement>();
+  useEffect(() => {
+    if (!ready) return;
+    const t = setTimeout(() => setLate(true), LATE_LINE_MS);
+    return () => clearTimeout(t);
+  }, [ready]);
   if (!ready) return <Silence />;
+  const { transcript, late: lateLine } = ENDINGS.deadair;
+  const tonight = late
+    ? { ...transcript, lines: [...transcript.lines, { ...lateLine, text: fill(lateLine.text, persona) }] }
+    : transcript;
   return (
     <Shell head={NoHead}>
       <section aria-labelledby="end-h" className="end-fade">
         <h2 id="end-h" ref={h} tabIndex={-1}>{SITE.archiveTitle}</h2>
-        <Transcripts items={[ENDINGS.deadair.transcript, ...ARCHIVE]} />
+        <div className={late ? 'end-late' : undefined}><Transcripts items={[tonight, ...ARCHIVE]} /></div>
         <NewShiftButton label={ENDINGS.deadair.newShiftLabel} focus={false} />
       </section>
     </Shell>

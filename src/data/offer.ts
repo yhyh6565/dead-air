@@ -34,3 +34,26 @@ export const OFFER = {
   openPortal: 'Open the staff portal',
   visitSite: 'Visit the station site first',
 } as const;
+
+/**
+ * The offer email on a return visit (a shift ended here before). Same sender, a later time, a reply-style subject,
+ * details already confirmed. One line about the last night desk depends on how that shift ended. Never shown on a first visit or with ?press=1.
+ */
+export const OFFER_RETURN = {
+  time: '23:52',
+  sent: 'Today, 23:52',
+  subject: 'Re: Your first night shift',
+  preview: 'Your details are already confirmed.',
+  body: [
+    'Hi,',
+    'You start tonight on the night desk, from 01:00 to 04:44. Your details are already confirmed.',
+    'Your desk code is {desk}. It is the same code as before.',
+    '{last}',
+    'See you on the air.',
+  ],
+  last: {
+    missing: 'The last night desk has not signed out.',
+    home: 'The last night desk signed out at 04:45.',
+    deadair: 'The last night desk signed out. The slot was empty until morning.',
+  },
+} as const;

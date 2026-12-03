@@ -52,7 +52,9 @@ R30. The menu bar, Dock, wallpaper and window frames shall all change with the e
 | 1974 | Red, broken | Mail and Browser hidden until hover or focus | Same scene in red with torn bands; 4B up close with a cat and a person | Torn bands |
 
 R30a. The wallpaper shall be one inline SVG from a fixed seed (same output every render), with no image files, `aria-hidden`. The tower light blinks about every 2.4 s and a few stars twinkle; under reduced motion neither animates. Exactly one window is lit in 2026, 1998 and 1986.
-R31. Each fall to a later era shall play a 650 ms break. Where the user prefers reduced motion, the era shall swap with no break.
+R31. Each fall to a later era shall play a break. The falls to 1998 and 1986 are the 650 ms red bands; the fall to 1974 is a hard cut to black for 400 ms. Where the user prefers reduced motion, the era shall swap with no break.
+R31a. While the tab is hidden during the shift, the document title shall read "Studio B - still on air" and shall return to "Night Signal FM" with the tab. After 20 s or more hidden, one Directory banner from "ND-06 (deactivated)" shall read "Desk idle mm:ss. Nobody signed out." It changes no game state and asks for no permission.
+R31b. When the Address row is confirmed on the staff portal, the lit 4B window in the wallpaper shall go dark for 1.5 s and come back, once per shift and nothing else. Reduced motion keeps it, with no fade.
 R32. Blur (`backdrop-filter`) shall be used only on the menu bar and Dock in the 2026 era.
 R33. Text and clocks shall keep at least 4.5:1 contrast in every era, in every window.
 

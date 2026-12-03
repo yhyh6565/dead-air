@@ -40,6 +40,7 @@ const initial = () => ({
   banners: [] as Banner[],
   chatRoom: 'night-desk' as RoomId,
   chatRead: {} as DesktopState['chatRead'],
+  dark4b: 'idle' as DesktopState['dark4b'],
 });
 
 export const useDesktop = create<DesktopState>()((set, get) => ({
@@ -131,6 +132,9 @@ export const useDesktop = create<DesktopState>()((set, get) => ({
     }
     set({ banners: [...d.banners, { ...banner, id: `b${++bannerSeq}` }] });
   },
+
+  darken4B: () => set((d) => (d.dark4b === 'idle' ? { dark4b: 'dark' } : d)),
+  relight4B: () => set((d) => (d.dark4b === 'dark' ? { dark4b: 'done' } : d)),
 
   dismissBanner: () => set((d) => ({ banners: d.banners.slice(1) })),
 

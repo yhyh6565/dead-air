@@ -17,7 +17,7 @@ export interface Letter {
   sentAt: string; // 'HH:MM', 24 h
   sentFrom: string;
   lines: LetterLine[];
-  rules: ('R2' | 'R3' | 'R4' | 'R8')[]; // why it is wrong; empty for real
+  rules: ('R1' | 'R2' | 'R3' | 'R4' | 'R8')[]; // why it is wrong; empty for real
   ladder?: 0 | 1 | 2 | 3 | 4;
 }
 

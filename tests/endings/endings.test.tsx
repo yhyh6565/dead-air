@@ -105,6 +105,31 @@ describe('Dead Air', () => {
     expect(useGame.getState().phase).toBe('public');
   });
 
+  it('adds one more line to tonight 12 s after the archive appears, with the name filled', () => {
+    set({ ending: 'deadair' });
+    render(<BrowserApp />);
+    wait(2500);
+    const line = 'Letter from the desk: "Good morning, Sam."';
+    expect(screen.queryByText(line)).toBeNull();
+    wait(11_900);
+    expect(screen.queryByText(line)).toBeNull();
+    wait(200);
+    expect(screen.getByText(line)).toBeTruthy();
+    expect(screen.getByText('04:46')).toBeTruthy();
+    expect(document.querySelector('.pub-transcript')!.textContent).toContain(line);
+    expect(document.body.textContent).not.toContain('{name}');
+    expect(screen.getAllByRole('article')).toHaveLength(ARCHIVE.length + 1);
+  });
+
+  it('reduced motion: the line still waits 12 s, then appears with no fade class on the page animation', () => {
+    reduced(true);
+    set({ ending: 'deadair' });
+    render(<BrowserApp />);
+    expect(screen.queryByText(/Good morning, Sam/)).toBeNull();
+    wait(12_000);
+    expect(screen.getByText('Letter from the desk: "Good morning, Sam."')).toBeTruthy();
+  });
+
   it('reduced motion shows the page at once', () => {
     reduced(true);
     set({ ending: 'deadair' });
