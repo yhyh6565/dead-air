@@ -79,7 +79,8 @@ export function Chat() {
   const setChatRoom = useDesktop((d) => d.setChatRoom);
   const markChatRead = useDesktop((d) => d.markChatRead);
   const counts = useRoomCounts();
-  const [replies, setReplies] = useState<Record<string, string>>({});
+  const replies = useGame((g) => g.chatReplies);
+  const recordReply = useGame((g) => g.recordReply);
   const [draft, setDraft] = useState('');
 
   // Lines keep the order they arrived in, so a burst sits between the lines before and after it.
@@ -152,7 +153,7 @@ export function Chat() {
     const t = draft.trim();
     if (!t || !asking) return;
     answerChat(t);
-    setReplies((r) => ({ ...r, [asking.key]: t }));
+    recordReply(asking.key, t);
     setDraft('');
   };
 
