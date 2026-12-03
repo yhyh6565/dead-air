@@ -6,8 +6,9 @@ import type { BrowserPage } from '../state/desktopTypes';
 import { SITE } from '../data/site';
 import { PERSONA_FIELDS } from '../data/persona';
 import { ARCHIVE } from '../data/endings';
-import { Wordmark } from '../ui/Wordmark';
+import { OnAirNow, Presenters, StaffHeader, StationBar, StudioBlock, WeekGrid } from './station';
 import './public.css';
+import './station.css';
 
 const NAME_MAX = 20;
 const clean = (v: string) => v.trim();
@@ -23,13 +24,11 @@ export const ADDRESS: Record<BrowserPage, string> = {
   signin: 'desk.nightsignal.fm/sign-in',
 };
 
-export function Shell({ head, foot, menu, children }: { head: React.ReactNode; foot?: React.ReactNode; menu?: boolean; children: React.ReactNode }) {
+/** `staff`: the internal admin header instead of the public station bar (HR, Team, sign-in). */
+export function Shell({ head, foot, menu, staff, children }: { head: React.ReactNode; foot?: React.ReactNode; menu?: boolean; staff?: boolean; children: React.ReactNode }) {
   return (
-    <div className="pub-wrap">
-      <div className="pub-brand">
-        <Wordmark />
-        <span className="pub-brand__meta">{SITE.brandMeta}</span>
-      </div>
+    <div className="pub-wrap" data-staff={staff ? 'true' : undefined}>
+      {staff ? <StaffHeader /> : <StationBar />}
       {menu && <SiteMenu />}
       {head}
       <main className="pub-main">{children}</main>
@@ -129,20 +128,14 @@ export function HomePage() {
       head={<header className="pub-head"><h1 className="sr-only">{SITE.station}</h1><p className="pub-lead">{SITE.tagline}</p></header>}
       foot={<footer><button type="button" className="pub-link" onClick={openStaff}>{SITE.staffLinkLabel}</button></footer>}
     >
-      <section aria-labelledby="sched-h">
-        <h2 id="sched-h">{SITE.scheduleTitle}</h2>
-        <table className="pub-sched">
-          <tbody>
-            {SITE.schedule.map((r, i) => (
-              <tr key={i}><th scope="row">{r.time}</th><td>{r.show}{r.note ? ` (${r.note})` : ''}</td></tr>
-            ))}
-          </tbody>
-        </table>
-      </section>
+      <OnAirNow />
+      <WeekGrid />
+      <Presenters />
       <section aria-labelledby="about-h">
         <h2 id="about-h">{SITE.aboutTitle}</h2>
         {SITE.about.map((p, i) => <p key={i}>{p}</p>)}
       </section>
+      <StudioBlock />
     </Shell>
   );
 }
@@ -223,7 +216,7 @@ export function HrPage({ values, setValues }: { values: HrValues; setValues: Rea
   const unconfirm = (id: string) => setValues((v) => { const { [id]: _, ...rest } = v; return rest; });
   const beforeShift = phase !== 'desk';
   return (
-    <Shell menu={!beforeShift} head={<header className="pub-head"><h1>{SITE.hrTitle}</h1></header>}>
+    <Shell staff menu={!beforeShift} head={<header className="pub-head"><h1>{SITE.hrTitle}</h1></header>}>
       {SITE.hrIntro && <p>{SITE.hrIntro}</p>}
       {PERSONA_FIELDS.map((f) => (
         <HrRow
@@ -259,7 +252,7 @@ export function SignInPage() {
   const signIn = useGame((g) => g.signIn);
   const desk = PERSONA_FIELDS.find((f) => f.id === 'desk')?.value ?? '';
   return (
-    <Shell head={<header className="pub-head"><h1>{SITE.signInTitle}</h1></header>}>
+    <Shell staff head={<header className="pub-head"><h1>{SITE.signInTitle}</h1></header>}>
       {SITE.signInHelp && <p>{SITE.signInHelp}</p>}
       <form
         onSubmit={(e) => { e.preventDefault(); signIn(); }}

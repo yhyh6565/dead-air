@@ -24,6 +24,9 @@ import {
   STING_WRONG,
 } from '../data/timings';
 
+/** Public site Listen live: carrier hiss (band-passed noise, well under the bed) and the slow replay of desk-noise clicks. */
+const LIVE_HISS = { hz: 3200, q: 0.7, gain: 0.05, replayMs: 6000, clickGapMs: 220, maxClicks: 3 };
+
 /** What the bed should be doing. 'ending' fades out; 'deadair' (the Dead Air ending) goes silent and stays silent. */
 export type StingKind = 'deadair' | 'wrong' | 'letter4b' | 'loud';
 
@@ -56,6 +59,8 @@ export function createEngine() {
   let enabled = false;
   let mode: AudioMode = 'off';
   let cutTimer: ReturnType<typeof setTimeout> | null = null;
+  let liveHiss: { src: AudioBufferSourceNode; gain: GainNode } | null = null;
+  let liveTimer: ReturnType<typeof setInterval> | null = null;
   let frame = 0;
   const listeners = new Set<() => void>();
 
@@ -133,6 +138,45 @@ export function createEngine() {
 
   const emit = () => listeners.forEach((f) => f());
 
+  const playEcho = () => {
+    if (!ctx || !enabled || mode === 'ending' || mode === 'deadair') return;
+    const e = ECHO_CLICK;
+    const t = now();
+    const n = ctx.createBuffer(1, Math.max(1, Math.floor(ctx.sampleRate * e.sec)), ctx.sampleRate);
+    const d = n.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+    const src = ctx.createBufferSource();
+    src.buffer = n;
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.value = e.hz;
+    bp.Q.value = e.q;
+    const shaper = ctx.createWaveShaper();
+    const curve = new Float32Array(256);
+    for (let i = 0; i < curve.length; i++) curve[i] = Math.tanh(((i / 255) * 2 - 1) * e.drive);
+    shaper.curve = curve;
+    const g = ctx.createGain();
+    g.gain.value = e.gain;
+    src.connect(bp).connect(shaper).connect(g).connect(master);
+    src.start(t);
+  };
+
+  /** Stop the live programme: hiss out, replay timer off. Safe to call at any time. */
+  const endLive = (): boolean => {
+    if (liveTimer) clearInterval(liveTimer);
+    liveTimer = null;
+    if (!liveHiss) return false;
+    const h = liveHiss;
+    liveHiss = null;
+    try {
+      h.gain.gain.setTargetAtTime(0, now(), 0.05);
+      h.src.stop(now() + 0.4);
+    } catch {
+      /* context already closed */
+    }
+    return true;
+  };
+
   return {
     isEnabled: () => enabled,
     /** True once an AudioContext exists (it never exists before the first toggle-on). */
@@ -160,6 +204,7 @@ export function createEngine() {
       } else {
         enabled = false;
         clearCut();
+        endLive();
         if (ctx) {
           ramp(master.gain, 0, 0.05);
           if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel();
@@ -171,8 +216,45 @@ export function createEngine() {
     setMode(m: AudioMode) {
       if (m === mode) return;
       mode = m;
+      if (m === 'ending' || m === 'deadair') {
+        if (endLive()) emit();
+      }
       applyMode();
     },
+
+    /** The public site's Listen live: a quiet carrier hiss, and `replays` desk-noise clicks echoed on a slow loop. False (nothing starts) while sound is off. */
+    listenLive(replays = 0): boolean {
+      if (!ctx || !enabled || mode === 'ending' || mode === 'deadair') return false;
+      if (liveHiss) return true;
+      const n = ctx.createBuffer(1, Math.max(1, Math.floor(ctx.sampleRate * 2)), ctx.sampleRate);
+      const d = n.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      const src = ctx.createBufferSource();
+      src.buffer = n;
+      src.loop = true;
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = LIVE_HISS.hz;
+      bp.Q.value = LIVE_HISS.q;
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0, now());
+      gain.gain.linearRampToValueAtTime(LIVE_HISS.gain, now() + 0.4);
+      src.connect(bp).connect(gain).connect(master);
+      src.start();
+      liveHiss = { src, gain };
+      if (replays > 0) {
+        const clicks = Math.min(replays, LIVE_HISS.maxClicks);
+        liveTimer = setInterval(() => {
+          for (let i = 0; i < clicks; i++) setTimeout(() => playEcho(), i * LIVE_HISS.clickGapMs);
+        }, LIVE_HISS.replayMs);
+      }
+      emit();
+      return true;
+    },
+    stopLive() {
+      if (endLive()) emit();
+    },
+    isLive: () => liveHiss !== null,
 
     /** Short on-air chime. Wrong letters are detuned +40 cents. No-op while sound is off. */
     chime(detuned: boolean) {
@@ -242,28 +324,7 @@ export function createEngine() {
     },
 
     /** v6 M3: one replayed desk click, heard on air: a noise burst through a radio bandpass and a soft clip. No-op while sound is off. */
-    echo() {
-      if (!ctx || !enabled || mode === 'ending' || mode === 'deadair') return;
-      const e = ECHO_CLICK;
-      const t = now();
-      const n = ctx.createBuffer(1, Math.max(1, Math.floor(ctx.sampleRate * e.sec)), ctx.sampleRate);
-      const d = n.getChannelData(0);
-      for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
-      const src = ctx.createBufferSource();
-      src.buffer = n;
-      const bp = ctx.createBiquadFilter();
-      bp.type = 'bandpass';
-      bp.frequency.value = e.hz;
-      bp.Q.value = e.q;
-      const shaper = ctx.createWaveShaper();
-      const curve = new Float32Array(256);
-      for (let i = 0; i < curve.length; i++) curve[i] = Math.tanh(((i / 255) * 2 - 1) * e.drive);
-      shaper.curve = curve;
-      const g = ctx.createGain();
-      g.gain.value = e.gain;
-      src.connect(bp).connect(shaper).connect(g).connect(master);
-      src.start(t);
-    },
+    echo: playEcho,
 
     /** Dead air: master to 0 in 50 ms, back after 2 s (unless an ending started meanwhile). */
     deadAirCut() {
@@ -302,6 +363,9 @@ export function createEngine() {
       ctx = null;
       enabled = false;
       mode = 'off';
+      liveHiss = null;
+      if (liveTimer) clearInterval(liveTimer);
+      liveTimer = null;
     },
   };
 }

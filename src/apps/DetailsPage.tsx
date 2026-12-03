@@ -3,6 +3,8 @@ import { useGame } from '../state/store';
 import { SITE } from '../data/site';
 import { PERSONA_FIELDS } from '../data/persona';
 import { ADDRESS } from '../public/pages';
+import { StaffHeader } from '../public/station';
+import '../public/station.css';
 import './apps.css';
 
 /** Shown for every field except the start time. The name and the cat are the ones the person confirmed. */
@@ -17,6 +19,7 @@ export function DetailsPage() {
         <input className="browser__address mono" readOnly aria-label={SITE.addressLabel} value={ADDRESS.hr} />
       </div>
       <div className="browser__view details" data-surface="public" tabIndex={0}>
+        <StaffHeader compact />
         <h1 className="details__title">{SITE.hrTitle}</h1>
         <dl className="details__list">
           {SHOWN.map((f) => (

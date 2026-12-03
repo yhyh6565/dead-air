@@ -1,0 +1,69 @@
+/* Radio-station chrome. Tokens only, so every era restyles it. */
+[data-surface="public"] .pub-station { align-items: flex-end; flex-wrap: wrap; }
+[data-surface="public"] .pub-station__id { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+[data-surface="public"] .pub-freq { font-family: var(--font-mono); font-size: var(--font-size-3); padding: 0 var(--space-2); border: 1px solid var(--color-border-strong); color: var(--color-text); letter-spacing: 0.06em; }
+
+.dial { position: relative; width: 20rem; max-width: 100%; color: var(--color-text-muted); border-top: 1px solid var(--color-border-strong); border-bottom: 1px solid var(--color-border-strong); background: var(--color-raised); }
+.dial svg { display: block; width: 100%; height: auto; }
+.dial__needle { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--color-accent-onair); }
+.desktop[data-era="3"] .dial__needle { animation: dial-drift 37s ease-in-out infinite alternate; }
+@keyframes dial-drift { from { transform: translateX(-14px); } 45% { transform: translateX(9px); } to { transform: translateX(-4px); } }
+@media (prefers-reduced-motion: reduce) { .desktop[data-era="3"] .dial__needle { animation: none; } }
+
+/* On air bar */
+.onair { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-4); padding: var(--space-3) var(--space-4); background: var(--color-raised); border: 1px solid var(--color-border-strong); border-left: 6px solid var(--color-accent-onair); border-radius: var(--radius-2); }
+.onair__lamp { width: 0.9rem; height: 0.9rem; border-radius: 50%; border: 2px solid var(--color-border-strong); background: transparent; align-self: center; }
+.onair[data-live="true"] .onair__lamp { background: var(--color-accent-onair); border-color: var(--color-accent-onair); }
+[data-surface="public"] .onair__label { font-family: var(--font-mono); font-size: var(--font-size-2); letter-spacing: 0.14em; text-transform: uppercase; margin: 0; color: var(--color-text-muted); }
+.onair[data-live="true"] .onair__label { color: var(--color-text); }
+.onair__show { margin: 0; font-size: var(--font-size-4); }
+.onair__slot { margin: 0; font-family: var(--font-mono); font-size: var(--font-size-2); color: var(--color-text-muted); }
+.onair__action { display: grid; gap: var(--space-1); justify-items: end; max-width: 18rem; }
+.onair__note { margin: 0; font-size: var(--font-size-1); color: var(--color-text-muted); text-align: right; }
+
+/* Week grid */
+.weekgrid__scroll { overflow-x: auto; }
+.weekgrid { width: 100%; border-collapse: collapse; font-size: var(--font-size-1); table-layout: fixed; }
+.weekgrid th, .weekgrid td { text-align: left; vertical-align: top; padding: var(--space-1) var(--space-2); border: 1px solid var(--color-border); font-weight: 400; overflow-wrap: anywhere; }
+.weekgrid thead th { font-family: var(--font-mono); color: var(--color-text-muted); }
+.weekgrid tbody th { width: 7rem; background: var(--color-raised); }
+.weekgrid__time { font-family: var(--font-mono); display: block; color: var(--color-text-muted); }
+.weekgrid tr[data-night="true"] td { background: var(--color-raised); }
+
+/* Presenters */
+.presenters { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: var(--space-3); }
+.presenter { display: grid; gap: var(--space-1); justify-items: start; padding: var(--space-3); }
+.presenter__photo { width: 4.5rem; height: 5.5rem; display: grid; place-items: center; border: 1px solid var(--color-border-strong); background: var(--color-raised); font-family: var(--font-display); font-size: var(--font-size-4); color: var(--color-text-muted); }
+.presenter__photo[data-empty="true"] { background: transparent; }
+.presenter__name { font-weight: 600; }
+.presenter__show { font-size: var(--font-size-1); color: var(--color-text-muted); }
+.presenter__time { font-family: var(--font-mono); }
+
+/* Studio line */
+.studio__row { display: flex; gap: var(--space-5); align-items: center; flex-wrap: wrap; }
+.studio__line { margin: 0; display: grid; }
+.studio__label { font-size: var(--font-size-1); color: var(--color-text-muted); text-transform: uppercase; letter-spacing: 0.1em; }
+.studio__number { font-family: var(--font-mono); font-size: var(--font-size-5); letter-spacing: 0.04em; }
+
+/* Staff header: internal admin chrome, not a public page. */
+.staffbar { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3); background: var(--color-raised); border: 1px solid var(--color-border-strong); border-top: 4px solid var(--color-border-strong); font-family: var(--font-mono); font-size: var(--font-size-1); text-transform: uppercase; letter-spacing: 0.08em; color: var(--color-text); }
+.staffbar__mark { width: 1.1rem; height: 1.1rem; color: var(--color-accent-onair); flex: none; }
+.staffbar__title { margin: 0; flex: 1 1 auto; min-width: 0; }
+.staffbar__tag { color: var(--color-text-muted); border: 1px solid var(--color-border); padding: 0 var(--space-2); white-space: nowrap; }
+.staffbar[data-compact="true"] { padding: var(--space-1) var(--space-2); letter-spacing: 0.02em; font-size: 0.7rem; text-transform: none; }
+[data-surface="public"] .pub-wrap[data-staff="true"] { gap: var(--space-4); }
+
+/* Roster */
+.roster { margin: 0; display: grid; gap: var(--space-2); }
+.roster__title { font-family: var(--font-mono); font-size: var(--font-size-1); text-transform: uppercase; letter-spacing: 0.1em; color: var(--color-text-muted); }
+.roster__grid { --lab: 3.5rem; --pad: 1.5rem; position: relative; display: grid; gap: 4px; padding-bottom: 1.1rem; }
+.roster__axis { position: relative; height: 1rem; margin-left: var(--lab); margin-right: var(--pad); }
+.roster__hour { position: absolute; transform: translateX(-50%); font-family: var(--font-mono); font-size: 0.7rem; color: var(--color-text-muted); }
+.roster__row { display: grid; grid-template-columns: var(--lab) minmax(0, 1fr); padding-right: var(--pad); align-items: center; }
+.roster__row::before { content: attr(data-code); font-family: var(--font-mono); font-size: var(--font-size-1); }
+.roster__track { position: relative; height: 0.9rem; background: repeating-linear-gradient(90deg, var(--color-border) 0 1px, transparent 1px 25%); }
+.roster__bar { position: absolute; left: 0; top: 2px; bottom: 2px; background: var(--color-border-strong); }
+.roster__tick { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--color-text); }
+.roster__cut { position: absolute; top: 0; bottom: 1.1rem; width: 0; border-left: 2px solid var(--color-accent-onair); }
+.roster__cutlabel { position: absolute; bottom: -1rem; left: -1.2rem; font-family: var(--font-mono); font-size: 0.7rem; color: var(--color-text); background: var(--color-surface); padding: 0 2px; bottom: -1.1rem; }
+.roster__cut { z-index: 1; }
