@@ -49,6 +49,7 @@ export function Slot() {
       ref={ref}
       className="desk-slot"
       data-greyed={live ? undefined : 'true'}
+      data-act={act}
       data-shake={refusedAt ? refusedAt : undefined}
     >
       {/* key restarts the shake animation each time refusedAt changes */}
