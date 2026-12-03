@@ -7,7 +7,7 @@
 - `WindowFrame.tsx`: one frame per window id. Reads `LAYOUT` (`pre` before sign-in, `shift` on the desk), `coveredWindows` for `inert`, raises on press and focus-capture, Escape closes, "Not now." from `useDesktop.refused`, small-screen rule (`useSmallScreen`, `smallScreenWindow`).
 - `WindowLayer.tsx`: holds the frames, the F6 ring, the small-screen note. `focusFrame(id)` moves focus to a frame after render.
 - `BannerHost.tsx`: shows `banners[0]`; timer 6 s or 10 s; waits on `useGame.locked`; press handler.
-- `Wallpaper.tsx`: one element; the era 3 window is inline SVG.
+- `Wallpaper.tsx`, `wallpaperScene.ts`, `wallpaper.css`: one inline SVG per era from seeded path data (value noise, seeded stars, no dependency): 2026 gradients, 1998 Bayer dither with snapped points, 1986 amber outlines with seeded wobble, 1974 red with torn bands and the 4B window group scaled up. Opacity-only animation, off under reduced motion.
 - `useEraBreak.ts`: true for `ERA_GLITCH_MS` after the era falls; never under reduced motion.
 - `layout.ts`: `WindowId`, `Rect`, `LAYOUT`, `SMALL_SCREEN_PX`, `coveredWindows`.
 - `labels.ts`: interface words (`SHELL`, `APP_NAME`, `FOLDER_NAME`, `PAGE_NAME`). In-world text stays in `src/data/`.

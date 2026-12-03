@@ -1,0 +1,11 @@
+/* The wallpaper SVG fills the desktop behind the windows. Slice + bottom-centre keeps the tower and 4B in view. */
+.wallpaper .wp { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* Motion is opt-in: with reduced motion the tower light stays on and the stars stay still. Keep this block last. */
+@media (prefers-reduced-motion: no-preference) {
+  .wp-light { animation: wp-blink 2.4s ease-in-out infinite; }
+  .wp[data-wp-era="1"] .wp-light, .wp[data-wp-era="2"] .wp-light { animation-timing-function: steps(1, end); }
+  .wp-tw { animation: wp-twinkle var(--d, 9s) ease-in-out infinite; animation-delay: var(--dl, 0s); }
+  @keyframes wp-blink { 0% { opacity: 0.1; } 12%, 38% { opacity: 1; } 55%, 100% { opacity: 0.1; } }
+  @keyframes wp-twinkle { 0%, 100% { opacity: 0.2; } 50% { opacity: 0.95; } }
+}

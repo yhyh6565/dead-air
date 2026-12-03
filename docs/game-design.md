@@ -281,10 +281,10 @@ Each exposure moves the whole desktop one era back: menu bar, Dock, wallpaper an
 
 | Exposure | Era | Menu bar | Dock | Wallpaper | Window frames and buttons |
 |---|---|---|---|---|---|
-| 0 | 2026 | Frosted white, rounded, weekday in the clock | Floating, rounded, soft icons | Cool blue gradient | Rounded, soft shadow, three grey round buttons |
-| 1 | 1998 | Grey bevelled bar, clock in a sunken box | A flat strip along the bottom, 16-colour glyphs | Flat teal | Square bevels, blue title bar, square buttons |
-| 2 | 1986 | One amber text line, clock in brackets | A text row: `1 Mail  2 Browser  3 Desk ...` | Black, scanlines | Dashed boxes, amber glow, `[x]` |
-| 3-4 | 1974 | Red, letters drop out of labels | Mail and Browser vanish from the Dock: gaps that appear again under the cursor spotlight or keyboard focus. Desk, Chat, Notes, Files and Trash stay | Dark red, the lit window of 4B | Torn bands, crushed headings. Letters and clocks stay readable |
+| 0 | 2026 | Frosted white, rounded, weekday in the clock | Floating, rounded, soft icons | Night scene, clean gradients: town, hill, radio tower, one lit window (4B) | Rounded, soft shadow, three grey round buttons |
+| 1 | 1998 | Grey bevelled bar, clock in a sunken box | A flat strip along the bottom, 16-colour glyphs | Same scene, few colours, Bayer dither | Square bevels, blue title bar, square buttons |
+| 2 | 1986 | One amber text line, clock in brackets | A text row: `1 Mail  2 Browser  3 Desk ...` | Same scene as amber outlines on black, scanlines | Dashed boxes, amber glow, `[x]` |
+| 3-4 | 1974 | Red, letters drop out of labels | Mail and Browser vanish from the Dock: gaps that appear again under the cursor spotlight or keyboard focus. Desk, Chat, Notes, Files and Trash stay | Same scene in red, torn bands, 4B drawn large with a cat and a person in the window | Torn bands, crushed headings. Letters and clocks stay readable |
 
 From 1986 on, Close on Chat answers "Not now." as the Desk always does.
 
@@ -371,7 +371,7 @@ Not used anywhere: Apple logos, icons, fonts or the name macOS. No red, yellow a
 - 60 fps on a mid laptop with five windows open and the desk on air.
 - Windows never move or resize: no layout work per frame. The cursor spotlight and mic meter write CSS variables; nothing re-renders per mouse move.
 - Blur (backdrop-filter) is used only on the menu bar and the Dock in the first era. Not on windows. Off in every later era.
-- Wallpapers are static CSS gradients and one inline SVG. No images, audio or font files.
+- The wallpaper is one static inline SVG drawn in code from a fixed seed (`src/shell/wallpaper*`), restyled per era. Only the tower light and a few stars animate (opacity); reduced motion stops both. No images, audio or font files.
 - Era change flips one attribute on the desktop root. `--noise` is written in steps of 0.1, not on every change. Check long frames with the Browser open as well.
 - Menu clock re-renders once a minute. The flood clone covers the whole desktop: at most 2,500 text nodes with Desk, Chat, Notes and the Browser (Archive page) open, checked by a test. If it is over, only the three focused windows are cloned.
 - One banner in the DOM at a time.
