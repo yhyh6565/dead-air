@@ -21,7 +21,6 @@
 .skip-link:focus { top: var(--space-2); }
 
 .wallpaper { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
-.wallpaper__window { display: none; position: absolute; right: 8%; top: 18%; height: 56%; width: auto; color: #ff9a6a; opacity: 0.55; }
 
 /* ---------- Menu bar ---------- */
 .menubar { display: flex; align-items: center; gap: var(--space-4); padding: 0 var(--space-3); white-space: nowrap; font-size: var(--font-size-1); }

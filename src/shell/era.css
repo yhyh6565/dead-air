@@ -32,7 +32,7 @@
   --shell-title-off-fg: #525d6e;
   --shell-button: #b4bbc7;
   --shell-dock-bg: rgb(255 255 255 / 0.6);
-  --shell-wall: linear-gradient(165deg, #7fa8e6 0%, #b9d0f1 48%, #dbe7f8 100%);
+  --shell-wall: linear-gradient(180deg, #030815 0%, #0a2340 55%, #1a5d63 100%);
 }
 
 /* ---------- Era 1: 1998. Grey windows, square bevels, a teal desktop, dither. ---------- */
@@ -62,7 +62,7 @@
   --shell-title-off-fg: #ffffff;
   --shell-button: #c3c3c3;
   --shell-dock-bg: #c3c3c3;
-  --shell-wall: #0f6f70;
+  --shell-wall: #071730;
 }
 
 /* ---------- Era 2: 1986. Amber phosphor terminal, scanlines, glow. ---------- */
@@ -185,7 +185,6 @@
 .desktop[data-era="3"] .wframe:not([data-top="true"]) .wframe__title { filter: url('#era-crush'); }
 .desktop[data-era="3"] .dock__item:is([data-dock="mail"], [data-dock="browser"]) { opacity: 0; }
 .desktop[data-era="3"] .dock__item:is([data-dock="mail"], [data-dock="browser"]):is(:hover, :focus-visible) { opacity: 1; }
-.desktop[data-era="3"] .wallpaper__window { display: block; }
 
 /* Scanlines (era 2) and broken pixels + red tint (era 3) lie over the whole desktop. They never take input. */
 .desktop[data-era="2"]::after,

@@ -1,6 +1,6 @@
 # Tasks: desktop-shell
 
-- [x] 1. Desktop root with era attributes, shared ticker, skip link, era break hook, wallpaper. Test: `tests/shell/judge.test.tsx`, `tests/desk/era.test.tsx`; four eras change tokens on the root.
+- [x] 1. Desktop root with era attributes, shared ticker, skip link, era break hook, wallpaper (seeded night scene per era, `tests/shell/wallpaper.test.tsx`). Test: `tests/shell/judge.test.tsx`, `tests/desk/era.test.tsx`; four eras change tokens on the root.
 - [x] 2. Menu bar: logo, system name, top window, labels, mic meter, ON AIR, listeners, sound toggle, desk code, clock with prelude and two-clock rule. Test: `tests/shell/menubar.test.tsx`; `tests/state/format.test.ts` (menu clock properties).
 - [x] 3. Dock: seven items, dimmed before sign-in, roving tabindex, badges, dots, Trash opens the Trash folder. Test: `tests/shell/dock.test.tsx`.
 - [x] 4. Window frame and layer: fixed layouts, round buttons (Close real, two decoration), raise on press and focus, covered windows inert, Escape, F6, "Not now.", small-screen rule. Test: `tests/shell/windows.test.tsx`, `tests/state/desktop.test.ts`.

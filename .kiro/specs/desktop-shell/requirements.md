@@ -46,11 +46,12 @@ R30. The menu bar, Dock, wallpaper and window frames shall all change with the e
 
 | Era | Menu bar | Dock | Wallpaper | Window frames |
 |---|---|---|---|---|
-| 2026 | Frosted, rounded | Floating, rounded | Cool gradient | Rounded, soft shadow, round buttons |
-| 1998 | Grey bevel | Flat strip along the bottom | Flat teal | Square bevels, square buttons |
-| 1986 | Amber text line | Text row `1 Mail  2 Browser ...` | Black | Dashed boxes, `[x]` for Close |
-| 1974 | Red, broken | Mail and Browser hidden until hover or focus | Dark red, a lit window | Torn bands |
+| 2026 | Frosted, rounded | Floating, rounded | Night scene: town, hill, radio tower, one lit window (4B), clean gradients | Rounded, soft shadow, round buttons |
+| 1998 | Grey bevel | Flat strip along the bottom | Same scene, few colours, ordered dither | Square bevels, square buttons |
+| 1986 | Amber text line | Text row `1 Mail  2 Browser ...` | Same scene as amber outlines on black | Dashed boxes, `[x]` for Close |
+| 1974 | Red, broken | Mail and Browser hidden until hover or focus | Same scene in red with torn bands; 4B up close with a cat and a person | Torn bands |
 
+R30a. The wallpaper shall be one inline SVG from a fixed seed (same output every render), with no image files, `aria-hidden`. The tower light blinks about every 2.4 s and a few stars twinkle; under reduced motion neither animates. Exactly one window is lit in 2026, 1998 and 1986.
 R31. Each fall to a later era shall play a 650 ms break. Where the user prefers reduced motion, the era shall swap with no break.
 R32. Blur (`backdrop-filter`) shall be used only on the menu bar and Dock in the 2026 era.
 R33. Text and clocks shall keep at least 4.5:1 contrast in every era, in every window.
