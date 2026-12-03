@@ -1,7 +1,10 @@
 .desk { height: 100%; display: flex; flex-direction: column; overflow: hidden; background: var(--color-bg); color: var(--color-text); }
-.desk-head { flex: none; display: flex; align-items: center; justify-content: flex-end; padding: var(--space-2) var(--space-4); background: var(--color-surface); border-bottom: 1px solid var(--color-border); }
-.desk-head__clock { font-size: var(--font-size-3); }
-.desk-grid { flex: 1; display: grid; grid-template-columns: 14rem minmax(0, 1fr); min-height: 0; gap: var(--space-3); padding: var(--space-3); }
+.desk-head { flex: none; display: flex; align-items: center; gap: var(--space-3); padding: var(--space-1) var(--space-4); background: var(--color-surface); border-bottom: 1px solid var(--color-border); }
+.desk-head__id { margin: 0 auto 0 0; display: flex; align-items: center; gap: var(--space-2); font-size: var(--font-size-1); letter-spacing: 0.08em; text-transform: uppercase; }
+.desk-head__code { padding: 0 var(--space-2); border: 1px solid var(--color-border-strong); border-radius: var(--radius-1); letter-spacing: 0.04em; }
+.desk-wheel { flex: none; display: block; }
+.desk-head__clock { margin: 0; font-size: var(--font-size-4); font-variant-numeric: tabular-nums; }
+.desk-grid { flex: 1; display: grid; grid-template-columns: 18.5rem minmax(0, 1fr); min-height: 0; gap: var(--space-3); padding: var(--space-3); }
 .desk-grid[data-final="true"] { grid-template-columns: minmax(0, 1fr); }
 
 .desk-h { font-family: var(--font-display); font-size: var(--font-size-3); font-weight: 600; color: var(--color-text-muted); margin-bottom: var(--space-3); }
@@ -16,12 +19,25 @@
 /* On air: the feed drifts down by --inbox-offset (written from rAF) and fades at the bottom edge. */
 .desk-inbox__view[data-onair="true"] { -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent); mask-image: linear-gradient(to bottom, #000 80%, transparent); }
 .desk-inbox__view[data-onair="true"] ul { transform: translateY(var(--inbox-offset, 0px)); will-change: transform; }
-.desk-row { display: grid; grid-template-columns: auto 1fr; gap: 0 var(--space-3); width: 100%; text-align: left; padding: var(--space-2) var(--space-3); border: 1px solid transparent; border-radius: var(--radius-2); background: transparent; }
+.desk-row { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: baseline; gap: 0 var(--space-2); width: 100%; text-align: left; padding: var(--space-2) var(--space-3); border: 1px solid transparent; border-radius: var(--radius-2); background: transparent; }
 .desk-row:hover { background: var(--color-raised); }
 .desk-row[data-selected="true"] { background: var(--color-raised); border-color: var(--color-border); }
 .desk-row[data-top="true"] { background: var(--color-danger-subtle); }
-.desk-row__time { font-size: var(--font-size-1); color: var(--color-text-muted); }
-.desk-row__sender { font-size: var(--font-size-2); }
+.desk-row__time { font-size: var(--font-size-1); color: var(--color-text); font-weight: 600; }
+.desk-row__len { font-size: var(--font-size-1); color: var(--color-text-muted); }
+.desk-row__sender { font-size: var(--font-size-2); min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Status chips: broadcast colours on tokens only, so every era keeps >= 4.5:1. */
+.desk-chip { display: inline-block; padding: 0 var(--space-2); font-size: 0.6875rem; line-height: 1.5; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; border: 1px solid var(--color-border-strong); border-radius: var(--radius-1); color: var(--color-text); background: var(--color-raised); white-space: nowrap; }
+.desk-chip[data-status="next"] { background: var(--color-accent-onair); border-color: var(--color-accent-onair); color: var(--color-on-accent); }
+.desk-chip[data-status="aired"] { background: var(--color-danger-subtle); border-color: var(--color-accent-onair); color: var(--color-text); }
+.desk-chip[data-status="held"] { background: transparent; border-style: dashed; color: var(--color-text-muted); }
+/* The played log: fixed under the feed, so the drift and R4 are untouched. */
+.desk-log { flex: none; list-style: none; margin: var(--space-2) 0 0; padding: var(--space-2) 0 0; border-top: 1px solid var(--color-border-strong); }
+.desk-log__row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; gap: 0 var(--space-2); padding: 2px var(--space-2); border-left: 3px solid transparent; font-size: var(--font-size-1); }
+.desk-log__row[data-status="aired"], .desk-log__row[data-status="next"] { border-left-color: var(--color-accent-onair); }
+.desk-log__row[data-status="aired"] { background: var(--color-danger-subtle); }
+.desk-log__row[data-status="held"] { color: var(--color-text-muted); }
+.desk-log__sender { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .desk-row__line { grid-column: 1 / -1; font-size: var(--font-size-1); color: var(--color-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .desk-centre { position: relative; min-height: 0; display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
@@ -30,13 +46,16 @@
 .desk-slot__inner { display: flex; align-items: center; gap: var(--space-4); position: relative; padding-bottom: var(--space-3); }
 .desk-slot[data-shake] .desk-slot__inner { animation: desk-shake var(--motion-slow) var(--ease) 1; }
 .desk-slot__label { font-size: var(--font-size-1); color: var(--color-text-muted); }
-.desk-slot__letter { flex: 1; font-size: var(--font-size-3); }
+.desk-slot__letter { flex: 1; min-width: 0; font-size: var(--font-size-3); }
+/* Back-timer: the bar's seconds as m:ss. Red plate in the last five seconds (token pair, >= 4.5:1 in every era). */
+.desk-slot__count { flex: none; min-width: 4.4ch; padding: 0 var(--space-2); text-align: center; font-size: var(--font-size-6); line-height: 1.15; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--color-text); border: 1px solid var(--color-border-strong); border-radius: var(--radius-2); background: var(--color-raised); }
+.desk-slot__count[data-hot="true"] { background: var(--color-accent-onair); border-color: var(--color-accent-onair); color: var(--color-on-accent); animation: desk-bar-pulse 1s ease-in-out infinite; }
 .desk-slot__track { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: var(--color-raised); border-radius: var(--radius-pill); overflow: hidden; }
 .desk-slot__bar { display: block; height: 100%; width: calc(var(--bar) * 100%); background: var(--color-accent-onair); border-radius: var(--radius-pill); }
 .desk-slot[data-low="true"] .desk-slot__bar { animation: desk-bar-pulse 1s ease-in-out infinite; }
 @keyframes desk-bar-pulse { 50% { opacity: 0.35; } }
 @keyframes desk-shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(4px); } }
-@media (prefers-reduced-motion: reduce) { .desk-slot__inner { animation: none !important; } .desk-slot[data-low="true"] .desk-slot__bar { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .desk-slot__inner { animation: none !important; } .desk-slot[data-low="true"] .desk-slot__bar { animation: none; } .desk-slot__count[data-hot="true"] { animation: none; } }
 
 .desk-letter { flex: 1; min-height: 0; max-width: 44rem; width: 100%; overflow: auto; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-3); padding: var(--space-5); box-shadow: var(--shadow-1); }
 .desk-letter[data-empty="true"] { display: flex; align-items: center; justify-content: center; }

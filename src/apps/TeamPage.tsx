@@ -9,6 +9,7 @@ import { useDesktop } from '../state/desktop';
 import { LABELS } from '../desk/labels';
 import { ENDINGS } from '../data/endings';
 import { Shell } from '../public/pages';
+import { Roster } from './Roster';
 import '../endings/endings.css';
 
 export function TeamPage({ ending = false, children }: { ending?: boolean; children?: React.ReactNode }) {
@@ -26,7 +27,8 @@ export function TeamPage({ ending = false, children }: { ending?: boolean; child
   const status = ENDINGS.missing.staffStatus;
   const during = phase === 'desk';
   return (
-    <Shell menu={during} head={<header className="pub-head"><h1>{SITE.teamTitle}</h1></header>}>
+    <Shell staff menu={during} head={<header className="pub-head"><h1>{SITE.teamTitle}</h1></header>}>
+      {!ending && <Roster />}
       <table className="pub-staff">
         <thead>
           <tr>
@@ -96,6 +98,7 @@ export function TeamPage({ ending = false, children }: { ending?: boolean; child
           )}
         </tbody>
       </table>
+      {ending && <Roster />}
       {!ending && !during && <button type="button" className="pub-link" onClick={() => setPage('hr')}>{SITE.teamBack}</button>}
       {children}
     </Shell>

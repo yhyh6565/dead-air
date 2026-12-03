@@ -8,3 +8,4 @@
 - [x] 6. URL params `press`, `act`, `exposure`. Test: `tests/state/url.test.ts`.
 - [x] 7. Persona saved to localStorage. Test: `tests/state/persist.test.ts`.
 - [x] 8. Narrow-screen rule. Test: `tests/shell/windows.test.tsx` (below 1100 px only the Desk shows, with the note).
+- [x] 9. Radio-station chrome: dial, On air bar with Listen live, week grid, presenters, studio line, staff header. Test: `tests/public/station.test.tsx`.

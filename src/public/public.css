@@ -7,9 +7,6 @@
 [data-surface="public"] .pub-tag { color: var(--color-text-muted); margin-top: var(--space-2); font-size: var(--font-size-4); }
 [data-surface="public"] section { display: grid; gap: var(--space-3); align-content: start; }
 [data-surface="public"] section > h2 { margin-bottom: 0; }
-[data-surface="public"] .pub-sched { width: 100%; border-collapse: collapse; }
-[data-surface="public"] .pub-sched th, [data-surface="public"] .pub-sched td { text-align: left; padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--color-border); }
-[data-surface="public"] .pub-sched th { font-family: var(--font-mono); font-weight: 400; width: 6rem; }
 [data-surface="public"] .pub-card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-3); padding: var(--space-4); box-shadow: var(--shadow-1); }
 [data-surface="public"] .pub-transcript { display: grid; gap: var(--space-2); }
 [data-surface="public"] .pub-transcript p { display: flex; gap: var(--space-3); }

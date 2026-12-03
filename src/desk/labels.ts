@@ -1,6 +1,6 @@
 // UI labels only. In-world text lives in src/data/.
 export const LABELS = {
-  inbox: 'Inbox',
+  inbox: 'Letter log',
   approve: 'Approve',
   reject: 'Reject',
   nextOnAir: 'Next on air',
@@ -52,6 +52,13 @@ export const LABELS = {
   hideLog: 'Hide log',
   comment: 'Comment',
   deskTitle: 'Letter desk',
+  studio: 'Studio B',
+  chipNew: 'New',
+  chipNext: 'Next',
+  chipAired: 'Aired',
+  chipHeld: 'Held',
+  played: 'Played',
+  readLength: 'Read length',
   chatLog: 'Chat messages',
   soundPrompt: 'This shift is easier with headphones.',
   soundOn: 'Turn sound on',

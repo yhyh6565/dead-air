@@ -8,3 +8,4 @@
 - [x] 6. Notes: R.'s page, predecessor notes with spotlight, "No file.". Test: `tests/apps/notes.test.tsx`.
 - [x] 7. R.'s file: download card, one counter for every open path, third close to Trash. Test: `tests/state/desktop.test.ts`, `tests/apps/notes.test.tsx`.
 - [x] 8. Endings in the Browser. Test: `tests/endings/endings.test.tsx`.
+- [x] 9. Team page shift roster with the 04:45 cut. Test: `tests/apps/team-roster.test.tsx`, `tests/apps/teamOrder.test.tsx`.

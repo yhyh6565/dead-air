@@ -14,4 +14,5 @@
 - [x] 12. Noise hook and mic meter. Test: `tests/effects/noise.test.tsx`; normal hover stays green; fast sweep reaches red after 1.5 s; amber first.
 - [x] 13. Act 4 screen. Test: only Reject, Approve and Sign out are active.
 - [x] 14. Colleague contamination in Chat. Test: `tests/desk/contamination.test.tsx`.
+- [x] 16. Radio-software look: log rows with chips, slot back-timer, studio title and clock wheel. Test: `tests/desk/radio.test.tsx`.
 - [x] 15. End-to-end by the qa-player agent. Test: one run reaches each ending.

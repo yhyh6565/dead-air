@@ -33,7 +33,7 @@ R19. Only closing the Notes window while R.'s page is shown shall count as a clo
 R20. After the third close the Chat card shall read "This message was deleted.", the file shall move to Trash as an empty 0 KB file, and a Trash banner shall show in Acts 1 and 2. It shall not be restorable.
 
 ## Team page
-R21. The Team page shall list ND-01 to ND-06 as Missing, each with a log of times and actions (no explanations), and this desk's code as "On shift". Dana (PR-02) and Theo (EN-01) shall be added once they are deactivated.
+R21. The Team page shall show a shift roster: a bar from 01:00 to 04:44 for each of ND-01 to ND-06 on a 01:00 to 05:00 axis, with one cut drawn at 04:45 that every bar meets. Below it (above it on the Missing ending) the table shall list ND-01 to ND-06 as Missing, each with a log of times and actions (no explanations), and this desk's code as "On shift". Dana (PR-02) and Theo (EN-01) shall be added once they are deactivated.
 R22. The Team link shall appear in the staff portal once every persona field is confirmed. During the shift the Team page shall be reached from the site.
 R23. In the Missing ending this desk's row shall change from "On shift" to "Missing" and the next desk code shall be offered.
 

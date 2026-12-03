@@ -1,10 +1,12 @@
 # Design: desk
 
 ## Components (`src/desk/`)
-- `Desk`: the window content. A header with the shift clock (`data-testid="shift-clock"`) and a grid of `Inbox` and the centre column (`Slot`, `LetterView`). It calls `startTicker()`; it does not own a loop. In Act 4 the inbox and slot are not shown.
-- `Inbox`: list of letter rows. On air, a transform on the list moves by `--inbox-offset` (CSS var), not React state. Handled rows are removed after they pass the edge. Wheel-up and Up, Page Up, Home past the edge are ignored and call `useGame.noteScrollBack()`.
+- `Desk`: the window content. A header with the studio name and desk code (`desk-code`), `ClockWheel`, the shift clock (`data-testid="shift-clock"`), and a grid of `Inbox` and the centre column (`Slot`, `LetterView`). It calls `startTicker()`; it does not own a loop. In Act 4 the inbox and slot are not shown. The window title ("Studio B · Letter desk · ND-07") comes from `deskWindowTitle(code)` in `src/shell/labels.ts`, used by `WindowFrame`.
+- `ClockWheel`: inline SVG dial for 01:00-05:00 (240 min = full circle): elapsed arc, hour ticks, hand, red mark at minute 225 (`data-mark="04:45"`). `aria-hidden`.
+- `Inbox`: list of log rows (time, read length, sender, `desk-chip`, first line). On air, a transform on the list moves by `--inbox-offset` (CSS var), not React state. Handled rows are removed after they pass the edge. Wheel-up and Up, Page Up, Home past the edge are ignored and call `useGame.noteScrollBack()`. Under the feed, a fixed `desk-log` list (from `log.ts` `logEntries`) shows Next, Aired and Held rows as plain text; it sits outside the drifting list so the drift maths and focus order do not change.
+- `log.ts`: `mmss`, `readLength` (3 s + 4 s per line), `backTimer`, `logEntries`.
 - `LetterView`: header (sender, sent time, sent from), body lines; the hidden line uses `RevealLine`. Approve / Reject buttons.
-- `Slot`: one slot, bar (`--bar` 0..1), shake on a refused Approve.
+- `Slot`: one slot, bar (`--bar` 0..1), back-timer (`slot-count`, written from the store subscription when the second changes; `data-hot` for 5 s or less, red plate on tokens), shake on a refused Approve.
 - `Chat`: message list from `chatFeed` plus file cards for delivered notes; one input for the Act 3 name question.
 - `HandoffDoc`: rules and comments for R.'s page; rendered by `NotesApp`. Comments use a focusable rule (not `RevealLine`, which clips one nowrap line).
 - `SoundPrompt`: the sound sheet (see `desktop-shell`).

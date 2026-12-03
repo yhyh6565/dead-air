@@ -2,7 +2,11 @@
 
 Source: docs/game-design.md v7, sections 3.6, 4 (Act 0), 13. Code: `src/public/pages.tsx`, `src/data/{site,persona,offer}.ts`. The Mail window and the Team page are in the `apps` spec.
 
-R1. The Browser shall open on the station Home page: show name, schedule, the Archive, "Send a letter" and a small "Staff" link.
+R1. The Browser shall open on the station Home page: the wordmark with "98.7 FM" and a tuning dial, an "On air now" bar, a Mon to Sun schedule grid by daypart, presenter cards, the About text, the studio line with "Write to the studio", the Archive, "Send a letter" and a small "Staff" link.
+R1a. In era 3 the dial needle shall drift slowly by itself. Under reduced motion it shall not move.
+R1b. Before sign-in the On air bar shall say the show starts at 01:00 and Listen live shall do nothing. During the shift Listen live shall start the live programme only when pressed and only with sound on (carrier hiss, plus the desk noise replayed if the desk mic was loud). With sound off it shall show a muted note. It shall never start by itself and shall stop when the page is left.
+R1c. Vic's presenter card shall show an empty photo frame and the name only. The studio line shall be digits only; its last four digits shall come from the flat on file (apartment number, then the last two digits of the building number). The page shall never explain them.
+R1d. The HR, sign-in and Team pages and the era-3 details window shall show the staff header "Night Signal FM · Staff Services · Studio B" in place of the public station bar.
 R2. Home shall show the tagline "On air since 1974."
 R3. The Archive shall list past transcripts from `src/data/endings.ts`. Each transcript shall look normal except its last lines.
 R4. "Staff" shall open the staff portal, "Confirm your details for payroll".
