@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, within, fireEvent, render, screen } from '@testing-library/react';
 import { Chat } from '../../src/desk/Chat';
 import { useGame } from '../../src/state/store';
 import { useDesktop } from '../../src/state/desktop';
+
 
 vi.mock('../../src/data/chat', () => ({
   CHAT: [
@@ -14,6 +15,7 @@ vi.mock('../../src/data/chat', () => ({
   ],
 }));
 
+const pane = () => within(document.querySelector('.desk-pane') as HTMLElement);
 const d = () => useDesktop.getState();
 
 beforeEach(() => {
@@ -31,12 +33,15 @@ afterEach(() => {
 const FILE = 'handoff-notes.txt';
 
 describe("R.'s file card in chat", () => {
+  beforeEach(() => { d().setChatRoom('R'); });
+
   it('shows only once the note is delivered, labelled with its time', () => {
     render(<Chat />);
     expect(screen.queryByRole('button', { name: FILE })).toBeNull();
+    expect(screen.queryByRole('button', { name: /R\. \(deactivated\)/ })).toBeNull(); // no room before the file
     act(() => d().deliverNote('nd06', { silent: true }));
     expect(screen.getByRole('button', { name: FILE })).toBeTruthy();
-    expect(screen.getByText('04:44')).toBeTruthy();
+    expect(pane().getByText('04:44')).toBeTruthy();
   });
 
   it('downloads for 0.9 s on the first press, then opens the note once', () => {
@@ -45,7 +50,7 @@ describe("R.'s file card in chat", () => {
       act(() => d().deliverNote('nd06', { silent: true }));
       render(<Chat />);
       fireEvent.click(screen.getByRole('button', { name: FILE }));
-      expect(screen.getByText('Downloading...')).toBeTruthy();
+      expect(pane().getByText('Downloading...')).toBeTruthy();
       expect(d().noteOpen).toBeNull();
       fireEvent.click(screen.getByRole('button', { name: FILE })); // a second press while loading does nothing
       act(() => { vi.advanceTimersByTime(900); });
@@ -74,37 +79,45 @@ describe("R.'s file card in chat", () => {
       act(() => { d().closeWindow('notes', 0); });
     }
     expect(screen.queryByRole('button', { name: FILE })).toBeNull();
-    expect(screen.getByText('This message was deleted.')).toBeTruthy();
+    expect(pane().getByText('This message was deleted.')).toBeTruthy();
   });
 });
 
+const room = (name: RegExp | string) => screen.getByRole('button', { name });
+
 describe('chat', () => {
-  it('shows a time line only after its clock', () => {
+  it('shows a time line only after its clock, with its shift time in the bubble', () => {
     render(<Chat />);
-    expect(screen.queryByText(/Time line/)).toBeNull();
+    expect(pane().queryByText(/Time line/)).toBeNull();
     act(() => useGame.setState({ clock: 10 }));
-    expect(screen.getByText(/Time line for ND-0\d/)).toBeTruthy();
+    expect(pane().getByText(/Time line for ND-0\d/)).toBeTruthy();
+    expect(pane().getByText('01:10')).toBeTruthy();
   });
 
-  it('shows an event line after its event, and DMs greyed in Direct', () => {
+  it('puts the channel line in # night-desk and the R. direct line in Vic, greyed', () => {
     render(<Chat />);
-    expect(screen.queryByText(/Dead air,/)).toBeNull();
     act(() => useGame.setState({ log: { ...useGame.getState().log, deadAirCount: 1 } }));
-    expect(screen.getByText(/Dead air, /)).toBeTruthy();
-    expect(screen.getByText('Direct note.')).toBeTruthy();
-    expect(screen.getAllByText('(deactivated)').length).toBe(1); // the DM
+    expect(pane().getByText(/Dead air, /)).toBeTruthy();
+    expect(pane().queryByText('Direct note.')).toBeNull();
+    fireEvent.click(room(/^Vic/));
+    expect(pane().getByText('Direct note.')).toBeTruthy();
+    expect(pane().queryByText(/Dead air, /)).toBeNull();
+    expect(document.querySelector('li[data-deactivated="true"]')).toBeTruthy();
   });
 
-  it('asksName reply calls answerChat and shows as You', () => {
+  it('asksName reply lives in the Vic room, calls answerChat and shows as You on the right', () => {
     const spy = vi.fn();
     useGame.setState({ answerChat: spy });
     render(<Chat />);
-    expect(screen.queryByLabelText('Reply')).toBeNull();
     act(() => useGame.setState({ clock: 20 }));
+    expect(screen.queryByLabelText('Reply')).toBeNull(); // not in the channel
+    fireEvent.click(room(/^Vic/));
     fireEvent.change(screen.getByLabelText('Reply'), { target: { value: 'Jamie' } });
     fireEvent.click(screen.getByRole('button', { name: 'Send' }));
     expect(spy).toHaveBeenCalledWith('Jamie');
-    expect(screen.getByText('You')).toBeTruthy();
+    const you = pane().getByText('Jamie').closest('li')!;
+    expect(you.className).toContain('desk-msg--you');
+    expect(you.querySelector('time')!.textContent).toMatch(/^\d\d:\d\d$/);
     expect(screen.queryByLabelText('Reply')).toBeNull();
   });
 });

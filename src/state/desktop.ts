@@ -4,7 +4,7 @@
 import { create } from 'zustand';
 import { NOTE_BY_ID } from '../data/notes';
 import { useGame } from './store';
-import type { Banner, DesktopState, NoteId } from './desktopTypes';
+import type { Banner, DesktopState, NoteId, RoomId } from './desktopTypes';
 import type { WindowId } from '../shell/layout';
 
 export const HANDOFF_FADE = ['R7', 'R4'] as const;
@@ -38,6 +38,8 @@ const initial = () => ({
   notes: {} as DesktopState['notes'],
   handoff: { opens: 0, closes: 0, gone: false },
   banners: [] as Banner[],
+  chatRoom: 'night-desk' as RoomId,
+  chatRead: {} as DesktopState['chatRead'],
 });
 
 export const useDesktop = create<DesktopState>()((set, get) => ({
@@ -89,6 +91,8 @@ export const useDesktop = create<DesktopState>()((set, get) => ({
 
   setFolder: (folder) => set({ folder }),
   setPage: (page) => set({ page }),
+  setChatRoom: (chatRoom) => set({ chatRoom }),
+  markChatRead: (r, n) => set((d) => (d.chatRead[r] === n ? d : { chatRead: { ...d.chatRead, [r]: n } })),
 
   openNote: (id, now = performance.now()) => {
     const d = get();
@@ -130,7 +134,8 @@ export const useDesktop = create<DesktopState>()((set, get) => ({
 
   dismissBanner: () => set((d) => ({ banners: d.banners.slice(1) })),
 
-  resetForShift: () => set({ banners: [], refused: null }),
+  // Files from R. and K. stay (their notes stay); every other room starts over with the feed.
+  resetForShift: () => set((d) => ({ banners: [], refused: null, chatRoom: 'night-desk', chatRead: { R: d.chatRead.R, K: d.chatRead.K } })),
 
   resetAll: () => {
     lastHandoffOpenAt = -Infinity;

@@ -31,6 +31,7 @@ export function BannerHost() {
     const d = useDesktop.getState();
     if (banner.folder) d.setFolder(banner.folder);
     if (banner.page) d.setPage(banner.page);
+    if (banner.room) d.setChatRoom(banner.room);
     if (banner.note) d.openNote(banner.note);
     else if (d.openWindow(banner.target)) {
       d.focusWindow(banner.target);

@@ -43,7 +43,10 @@ R22. Chat shall play scripted messages from `src/data/chat.ts` at set clock time
 R23. In Act 1, Dana shall say "Keep that filled when we go live." while the slot is shown greyed.
 R24. In Act 3, Vic shall ask the reader's name. When the reader types a reply that contains the persona name, the system shall add exposure (game-state R12). Not replying shall cost nothing.
 R25. In Act 4, the system shall show Vic "This one's for you.", Dana "Need one more." and R. (deactivated) "If it's read, there are two of you."
-R26. A file from a deactivated user (R., K.) shall show as a card once its note has been delivered, with a time label, and shall open in Notes.
+R26. A file from a deactivated user shall show as an attachment bubble in that user's room (R. or K.) once its note has been delivered, with a time label, and shall open in Notes.
+R26a. Chat shall be a messenger: a room list on the left (avatar, name, last line, time, unread count) and the open room on the right (header with status, bubbles grouped by sender with a time in each, a composer bar). Rooms: # night-desk (every line that is not a direct message or a file; default), R. (deactivated), K. (deactivated), Vic (direct messages, including the name question and the reply box), and Dana or Theo (their burst lines, greyed once deactivated; in # night-desk their name turns grey and earlier lines stay).
+R26b. Each room shall show an unread count; opening a room marks it read; the Dock Chat badge shall be the total. Nothing shall switch the room by itself. A banner about a chat file shall open Chat on that room.
+R26c. The room list shall be buttons with `aria-current` on the open room. Only the open room shall be a polite live region. Room names and labels shall follow the copy rules.
 
 ## Noise
 R27. The mic meter shall show green, amber, red from pointer speed, click rate, scroll speed and typing speed. Amber shall come 1 s before red.

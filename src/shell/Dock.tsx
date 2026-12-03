@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useGame } from '../state/store';
 import { useDesktop } from '../state/desktop';
-import { feedKey } from '../state/chatFeed';
+import { totalUnread, useRoomCounts } from '../desk/chat/useRoomCounts';
 import { eraFor } from '../state/era';
 import { useReducedMotion } from '../effects/useReducedMotion';
 import { ICONS, type DockId } from './icons';
@@ -23,10 +23,8 @@ export function Dock() {
   const open = useDesktop((d) => d.open);
   const folder = useDesktop((d) => d.folder);
   const notes = useDesktop((d) => d.notes);
-  const feedCount = useGame((g) => {
-    const k = feedKey(g);
-    return k ? k.split('|').length : 0;
-  });
+  const counts = useRoomCounts();
+  const chatRead = useDesktop((d) => d.chatRead);
   const era = useGame((g) => eraFor(g.exposure));
   const reduced = useReducedMotion();
   const [cur, setCur] = useState(0);
@@ -39,14 +37,10 @@ export function Dock() {
   }, [pressed, era]);
   const refs = useRef<Record<string, HTMLButtonElement | null>>({});
 
-  // Chat is read while its window is open; lines that arrive after that light the badge.
-  const chatRead = useRef(feedCount);
-  if (open.includes('chat') || phase !== 'desk') chatRead.current = feedCount;
-
   const unseen = (place: string) => Object.values(notes).filter((n) => n && n.place === place && !n.seen).length;
   const badge = (id: DockId): number => {
     if (id === 'mail') return (phase === 'public' ? 1 : 0) + unseen('mail');
-    if (id === 'chat') return Math.max(0, feedCount - chatRead.current);
+    if (id === 'chat') return phase === 'desk' ? totalUnread(counts, chatRead) : 0; // the open room counts as read (Chat marks it)
     if (id === 'files') return unseen('downloads');
     return 0;
   };

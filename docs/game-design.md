@@ -48,7 +48,7 @@ The whole game happens on one computer: the night-desk workstation of Night Sign
 ```
 
 - Windows are fixed. They do not drag or resize. Clicking a window, or its Dock icon, brings it forward.
-- During the shift the Desk window sits on the left (58 by 66 percent of the stage). Chat (30 percent high) and Notes (44 percent high) stack in the right column, so reading a note never covers the Desk. Mail and Files open over the lower right and may overlap Notes. Only the Browser is large and covers the Desk. Reading costs attention, not space.
+- During the shift the Desk window sits on the left (58 by 66 percent of the stage). Chat (44 percent high, 31 percent wide) and Notes (44 percent high) stack in the right column, so reading a note never covers the Desk. Mail and Files open over the lower right and may overlap Notes. Only the Browser is large and covers the Desk. Reading costs attention, not space.
 - A window that has keyboard focus comes to the front. A window completely covered by another cannot take focus.
 - Below 1100 px wide the Desk window fills the screen, the Dock is hidden, and a "best on desktop" note shows. Nothing breaks.
 
@@ -66,7 +66,7 @@ The whole game happens on one computer: the night-desk workstation of Night Sign
 
 ### 3.3 Dock
 
-Seven items, always in this order: Mail, Browser, Desk, Chat, Notes, a divider, Files (opens Downloads), Trash. Open apps have a dot. Badges show unread: Mail (unread mail), Chat (unread messages), Files (files that arrived and have not been opened). Trash shows full or empty. Mouse and keyboard order never change, in any era.
+Seven items, always in this order: Mail, Browser, Desk, Chat, Notes, a divider, Files (opens Downloads), Trash. Open apps have a dot. Badges show unread: Mail (unread mail), Chat (unread lines over all rooms), Files (files that arrived and have not been opened). Trash shows full or empty. Mouse and keyboard order never change, in any era.
 
 Before sign-in (Mail, Browser only): Desk, Chat, Notes, Files and Trash are shown dimmed, with no dot or badge, and do not open (`aria-disabled`). After sign-in they all open. Files and Trash stay visible in every era.
 
@@ -85,7 +85,7 @@ Title bar with the app name and file or page name. Three round buttons at the le
 
 A banner in the top-right corner: app name, sender, one line. It shows for 6 seconds, or until pressed. Pressing it brings that app forward. It never takes keyboard focus. At most one banner at a time; the next waits. During a screen flood banners wait until the flood ends. Banners are announced to screen readers politely.
 
-Chat messages do not produce banners; they only light the Chat badge. The one exception is R.'s file at sign-in. Banners for notes and for file moves are shown only in Acts 1 and 2. From 03:00 on the same arrivals give a badge only. The Directory banner (a colleague deactivated) is always shown.
+Chat messages do not produce banners; they only light the Chat badge and the room's count. The exceptions are the files from R. and K.; pressing that banner opens Chat on R.'s or K.'s room. Banners for notes and for file moves are shown only in Acts 1 and 2. From 03:00 on the same arrivals give a badge only. The Directory banner (a colleague deactivated) is always shown.
 
 ### 3.6 Apps
 
@@ -122,7 +122,7 @@ Real time, computed from `ACTS` in `src/data/timings.ts`: Act 2 runs 230 s for 6
 | 7:42 | 02:58 | Act 2 | S.'s file arrives in Downloads if it has not already (banner) |
 | 7:50 | 03:00 | Act 3 | Slot bar 20 s. About 22 letters, about 50% wrong. Letters sent 03:00 to 03:33 are not from listeners. From here notes and file moves give a badge only |
 | 8:28 | 03:18 | Act 3 | Theo: the broadcast delay is four minutes longer than it was |
-| 8:53 | 03:30 | Act 3 | Vic in chat: "Sorry, I never caught it properly. What's your name?" A reply box appears. Not answering costs nothing |
+| 8:53 | 03:30 | Act 3 | A Vic room appears in Chat with a badge: "Sorry, I never caught it properly. What's your name?" The reply box is in that room. Not answering costs nothing |
 | 9:14 | 03:40 | Act 3 | D.'s file reaches the Trash if it has not already (badge only: the Trash icon turns full) |
 | 9:35 | 03:50 | Act 3 | The duplicate letter arrives. Its second copy has a different "sent from" |
 | 11:00 | 04:30 | Act 4 | The inbox, slot and bar stop. One letter, from 4B. Vic: "This one's for you." Dana: "Need one more." R. (deactivated): "If it's read, there are two of you." Two choices: Reject, then Sign out, or Approve |
@@ -167,7 +167,17 @@ When the bar runs out Vic reads whatever is in the slot. An empty slot is dead a
 
 ## 6. Chat
 
-One window, #night-desk, with Dana, Theo and Vic, plus messages from deactivated users. Lines fire once at a clock time or on an event. The script lives in `src/data/chat.ts`.
+Chat is a messenger: a room list on the left (round initial avatar, room name, last line, time, unread count) and the open room on the right (header with avatar, name and a status line, "online" or "deactivated"; message bubbles with a shift time in each; a "Tonight" chip; a composer bar). Consecutive lines from one sender are grouped. Lines fire once at a clock time or on an event. The script lives in `src/data/chat.ts`; `roomOf` in `src/state/chatFeed.ts` decides the room.
+
+| Room | Holds | Appears |
+|---|---|---|
+| # night-desk | Dana, Theo and Vic's channel lines, Theo's echo lines, R.'s Act 4 line (everything that is not a direct message and not a file) | Always. The default room |
+| R. (deactivated) | R.'s `handoff-notes.txt` card (0.9 s download, opens Notes, loses R7 then R4 on reopen, "This message was deleted." after the third close) | When the note is delivered |
+| K. (deactivated) | K.'s `handoff-ND-05.txt` card | When that note is delivered |
+| Vic | Direct messages to the reader only: Vic's name question (rule R6) and the reply box | When its first line arrives (Act 3, 03:30) |
+| Dana, Theo | The contamination burst lines of that colleague. Once they are deactivated the room is greyed and named "(deactivated)"; in # night-desk their name turns grey and their earlier lines stay (the replaced line is unchanged) | When their burst starts |
+
+Unread: each room shows a count of lines not yet read; opening a room marks it read; the Dock Chat badge is the total. Nothing switches rooms by itself, not even Vic's question: the Vic room gets a badge and the Dock lights. A banner about a chat file (R., K.) opens Chat on that room. Only the open room is a polite live region. The room list is a list of buttons; the open one has `aria-current`. The reply box exists only in the Vic room while a question is waiting; other rooms show "Read only". Era decay follows the tokens: 2026 round bubbles, 1998 square bevelled bubbles, 1986 amber lines with a ">" prefix and no bubble, 1974 red and square.
 
 | When | Who | Line |
 |---|---|---|
