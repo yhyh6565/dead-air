@@ -1,5 +1,7 @@
-import { useMemo, type ReactNode } from 'react';
+import { useEffect, useMemo, type ReactNode } from 'react';
 import { useGame } from '../state/store';
+import { useDesktop } from '../state/desktop';
+import { DARK_4B_MS } from '../data/timings';
 import { eraFor, type Era } from '../state/era';
 import { buildScene, CLOSE, H, W, type Kind, type Scene } from './wallpaperScene';
 import './wallpaper.css';
@@ -54,10 +56,13 @@ const Light = ({ s, c, era }: { s: Scene; c: string; era: Era }) => (
 /** The lit window of 4B. In 1974 it holds a cat and a person; the group is enlarged by the parent. */
 function Lit4B({ s, era, p }: { s: Scene; era: Era; p: Pal }) {
   const { x, y, w, h } = s.lit;
+  // The unlit window under the lit one. wallpaper.css shows it, and hides the rest, while the Address row's light-off runs.
+  const unlit = <rect data-wp="4b-dark" x={x} y={y} width={w} height={h} fill={era === 2 ? BG2 : p.win} />;
   if (era === 3) {
     const o = (dx: number, dy: number) => `${r(x + dx)} ${r(y + dy)}`;
     return (
       <g data-wp="4b" data-lit="true">
+        {unlit}
         <circle cx={x + w / 2} cy={y + h / 2} r={22} fill="url(#wp-glow)" />
         <rect x={x} y={y} width={w} height={h} fill="url(#wp-warm)" />
         <g fill="#120000">
@@ -76,6 +81,7 @@ function Lit4B({ s, era, p }: { s: Scene; era: Era; p: Pal }) {
   if (era === 2) {
     return (
       <g data-wp="4b" data-lit="true" fill="none" stroke={AMBER} strokeWidth={1.5}>
+        {unlit}
         <rect x={x} y={y} width={w} height={h} fill={BG2} />
         <path d={`M${x + 1} ${y + 4}h${w - 2}M${x + 1} ${y + 8}h${w - 2}M${x + 1} ${y + 12}h${w - 2}M${x + w / 2} ${y}v${h}`} strokeWidth={1} />
       </g>
@@ -83,6 +89,7 @@ function Lit4B({ s, era, p }: { s: Scene; era: Era; p: Pal }) {
   }
   return (
     <g data-wp="4b" data-lit="true">
+      {unlit}
       {era === 0 ? <circle cx={x + w / 2} cy={y + h / 2} r={34} fill="url(#wp-glow)" /> 
         : null}
       <rect x={x} y={y} width={w} height={h} fill={p.lit} />
@@ -238,5 +245,12 @@ function render(era: Era): ReactNode {
 export function Wallpaper() {
   const era = useGame((g) => eraFor(g.exposure));
   const svg = useMemo(() => render(era), [era]);
-  return <div className="wallpaper" aria-hidden="true">{svg}</div>;
+  const dark = useDesktop((d) => d.dark4b === 'dark');
+  // The light-off is not motion, so reduced motion keeps it; wallpaper.css makes it instant there.
+  useEffect(() => {
+    if (!dark) return;
+    const id = window.setTimeout(() => useDesktop.getState().relight4B(), DARK_4B_MS);
+    return () => window.clearTimeout(id);
+  }, [dark]);
+  return <div className="wallpaper" aria-hidden="true" data-dark4b={dark ? 'true' : undefined}>{svg}</div>;
 }

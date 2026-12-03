@@ -285,7 +285,7 @@ Every ladder letter mentions the station or the desk, so R2 always applies.
 | 5 | "Hi Vic. It's {name}, from 4B. I got home early tonight. {cat} was waiting by the door. I think I'll stay in. You can tell the desk they don't need to come back." Sent now, signed {name}. Vic reads it at once. Missing | 212 Hale St, Apt 4B |
 
 ### 9.2 Era decay of the whole desktop
-Each exposure moves the whole desktop one era back: menu bar, Dock, wallpaper and window frames. It never comes forward in a shift. Each fall plays a 650 ms break (red bands, shake, colour tear). Under reduced motion the era swaps with no break. A new desk code starts at the era of the act's starting exposure.
+Each exposure moves the whole desktop one era back: menu bar, Dock, wallpaper and window frames. It never comes forward in a shift. The falls to 1998 and 1986 play a 650 ms break (red bands, shake, colour tear); the fall to 1974 is a hard cut to black for 400 ms. Under reduced motion the era swaps with no break. A new desk code starts at the era of the act's starting exposure.
 
 | Exposure | Era | Menu bar | Dock | Wallpaper | Window frames and buttons |
 |---|---|---|---|---|---|
@@ -400,3 +400,10 @@ No copyrighted audio. Hold shots 1 and 4 for 3 seconds. Check every frame for an
 ## 18. Scope
 
 Everything in this document is built. Nothing is cut in advance. If the 12/3 00:00 check fails (Desk and Chat running inside window frames on the agents' branches), the fallback is to submit the live v6 build, which already has the offer email first.
+
+## The computer notices you (scare pass)
+
+- Tab title: "Night Signal FM"; while the tab is hidden during the shift it reads "Studio B - still on air". After 20 s or more hidden, one Directory banner from "ND-06 (deactivated)": "Desk idle 00:41. Nobody signed out." (the real hidden time). No game state changes; no permissions.
+- Return visit: localStorage `deadair.last` holds the last ending and desk code. The offer email becomes "Re: Your first night shift", sent 23:52, "Your details are already confirmed.", "Your desk code is ND-07. It is the same code as before.", then one line: Missing "The last night desk has not signed out." / Home "The last night desk signed out at 04:45." / Dead Air "The last night desk signed out. The slot was empty until morning." `?press=1` and a first visit show the original. `?forget=1` clears it. newShift and retry do not.
+- Sound: Act 1 room tone (sound on only); 8 s of total silence at the end of Act 3, before the 4B letter appears (the menu-bar clock keeps going).
+- Confirming the Address row on the staff portal darkens the lit 4B window for 1.5 s, once per shift (instant under reduced motion).

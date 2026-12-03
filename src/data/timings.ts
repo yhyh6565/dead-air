@@ -72,3 +72,13 @@ export const ECHO_MAX_PER_SHIFT = 3;
 export const ECHO_PULSE_MS = 160;
 export const ECHO_REDUCED_HOLD_MS = 1_000; // reduced motion: the highlight stays on this long after each replayed event
 export const ECHO_CLICK = { hz: 1800, q: 1.2, gain: 0.3, sec: 0.05, drive: 4 }; // radio-filtered click, before master
+
+// Scare pass: the shell and the sound.
+export const AWAY_MIN_MS = 20_000; // hidden at least this long during the shift: a banner notes the absence on return
+export const TITLE_BASE = 'Night Signal FM';
+export const TITLE_AWAY = 'Studio B - still on air';
+export const AUDIO_ROOM_GAIN = 0.035; // Act 1 room tone, before master: low-passed air, well under the bed
+export const AUDIO_ROOM_LOWPASS_HZ = 320;
+export const AUDIO_PRE4B_SILENCE_MS = 8_000; // all game audio muted for this long, ending when the 4B letter appears
+export const DARK_4B_MS = 1_500; // the lit 4B window goes dark when the Address row is confirmed (once per shift)
+export const ERA_CUT_MS = 400; // the 1974 fall is a hard cut to black, not the red bands

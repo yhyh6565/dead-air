@@ -46,6 +46,8 @@ export interface DesktopState {
   /** The room open in Chat, and how many lines of each room have been read. */
   chatRoom: RoomId;
   chatRead: Partial<Record<RoomId, number>>;
+  /** The lit 4B window in the wallpaper: goes 'dark' once when the Address row is confirmed, then 'done'. */
+  dark4b: 'idle' | 'dark' | 'done';
 
   openWindow(id: WindowId): boolean;
   focusWindow(id: WindowId): void;
@@ -61,6 +63,9 @@ export interface DesktopState {
   deliverNote(id: NoteId, opts?: { silent?: boolean }): void;
   pushBanner(b: Omit<Banner, 'id'>): void;
   dismissBanner(): void;
+  /** First call only: 4B goes dark. Later calls do nothing. */
+  darken4B(): void;
+  relight4B(): void;
   /** Retry: keep notes, handoff and windows; clear banners and refusal. */
   resetForShift(): void;
   /** New shift: everything. */

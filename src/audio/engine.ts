@@ -9,6 +9,8 @@ import {
   AUDIO_DRONE_BEAT_HZ,
   AUDIO_DRONE_GAIN,
   AUDIO_DRONE_HZ,
+  AUDIO_ROOM_GAIN,
+  AUDIO_ROOM_LOWPASS_HZ,
   AUDIO_ENDING_FADE_S,
   AUDIO_SPEECH_RATE,
   AUDIO_SPEECH_VOLUME,
@@ -30,7 +32,8 @@ const LIVE_HISS = { hz: 3200, q: 0.7, gain: 0.05, replayMs: 6000, clickGapMs: 22
 /** What the bed should be doing. 'ending' fades out; 'deadair' (the Dead Air ending) goes silent and stays silent. */
 export type StingKind = 'deadair' | 'wrong' | 'letter4b' | 'loud';
 
-export type AudioMode = 'off' | 'bed' | 'quiet' | 'ending' | 'deadair';
+/** 'room' is Act 1: the room tone only, no bed. */
+export type AudioMode = 'off' | 'room' | 'bed' | 'quiet' | 'ending' | 'deadair';
 
 /** Static loudness for a --noise value. Monotonic, clamped to [AUDIO_STATIC_MIN, AUDIO_STATIC_MAX]; NaN counts as 0. */
 export function noiseToGain(noise: number): number {
@@ -54,9 +57,11 @@ export function createEngine() {
   let master: GainNode;
   let stingBus: GainNode; // dead-air sting only: it must be heard while master is cut
   let bed: GainNode;
+  let room: GainNode; // Act 1 room tone
   let staticGain: GainNode;
   let analyser: AnalyserNode;
   let enabled = false;
+  let silenced = false; // the pre-4B silence: every game sound is muted
   let mode: AudioMode = 'off';
   let cutTimer: ReturnType<typeof setTimeout> | null = null;
   let liveHiss: { src: AudioBufferSourceNode; gain: GainNode } | null = null;
@@ -72,7 +77,7 @@ export function createEngine() {
   };
 
   /** Where the master should sit right now (ignoring a dead-air cut in progress). */
-  const masterTarget = () => (enabled && mode !== 'ending' && mode !== 'deadair' ? MASTER_MAX : 0);
+  const masterTarget = () => (enabled && !silenced && mode !== 'ending' && mode !== 'deadair' ? MASTER_MAX : 0);
 
   const build = (c: AudioContext) => {
     master = c.createGain();
@@ -113,6 +118,19 @@ export function createEngine() {
     staticGain.gain.value = AUDIO_STATIC_MIN;
     src.connect(lp).connect(staticGain).connect(bed);
     src.start();
+
+    // Room tone: the same noise, low-passed far down (air and a low hum, no oscillator). Its own gain, so it never rides the bed.
+    room = c.createGain();
+    room.gain.value = 0;
+    room.connect(master);
+    const rsrc = c.createBufferSource();
+    rsrc.buffer = buf;
+    rsrc.loop = true;
+    const rlp = c.createBiquadFilter();
+    rlp.type = 'lowpass';
+    rlp.frequency.value = AUDIO_ROOM_LOWPASS_HZ;
+    rsrc.connect(rlp).connect(room);
+    rsrc.start();
   };
 
   const loop = () => {
@@ -126,6 +144,7 @@ export function createEngine() {
     const fast = mode === 'deadair';
     const sec = mode === 'ending' ? AUDIO_ENDING_FADE_S : fast ? AUDIO_DEAD_AIR_FADE_S : 0.4;
     ramp(bed.gain, bedLevel(mode), mode === 'quiet' ? 2 : sec);
+    ramp(room.gain, mode === 'room' ? AUDIO_ROOM_GAIN : 0, mode === 'room' ? 2 : sec);
     if (mode === 'ending' || mode === 'deadair') clearCut();
     // Not while a dead-air cut is running: the cut's own timer restores the master.
     if (!cutTimer) ramp(master.gain, clampMaster(masterTarget()), mode === 'ending' || fast ? sec : 0.1);
@@ -273,9 +292,21 @@ export function createEngine() {
       o.stop(t + AUDIO_CHIME_DECAY_S + 0.05);
     },
 
+    /** The pre-4B silence: all game audio muted (master to 0 and the sting bus refused) until called with false. */
+    setSilenced(on: boolean) {
+      if (on === silenced) return;
+      silenced = on;
+      if (on) {
+        clearCut();
+        if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel();
+      }
+      if (ctx && enabled) ramp(master.gain, clampMaster(masterTarget()), on ? AUDIO_DEAD_AIR_FADE_S : 0.1);
+    },
+    isSilenced: () => silenced,
+
     /** Short synthesized stings. No-op while sound is off or an ending is playing. All peaks stay under MASTER_MAX. */
     sting(kind: StingKind) {
-      if (!ctx || !enabled || mode === 'ending' || mode === 'deadair') return;
+      if (!ctx || !enabled || silenced || mode === 'ending' || mode === 'deadair') return;
       const t = now();
       // One enveloped oscillator: fast attack, exponential decay, optional pitch glide.
       const tone = (to: AudioNode, hz: number, gain: number, at: number, attack: number, sec: number, endHz = hz, detune = 0) => {
@@ -328,7 +359,7 @@ export function createEngine() {
 
     /** Dead air: master to 0 in 50 ms, back after 2 s (unless an ending started meanwhile). */
     deadAirCut() {
-      if (!ctx || !enabled || mode === 'ending' || mode === 'deadair') return;
+      if (!ctx || !enabled || silenced || mode === 'ending' || mode === 'deadair') return;
       clearCut();
       ramp(master.gain, 0, AUDIO_DEAD_AIR_FADE_S);
       cutTimer = setTimeout(() => {
@@ -339,7 +370,7 @@ export function createEngine() {
 
     /** Read one line slowly and quietly. Returns false (and does nothing) if sound is off or speechSynthesis is missing. */
     speak(text: string): boolean {
-      if (!enabled || typeof speechSynthesis === 'undefined' || typeof SpeechSynthesisUtterance === 'undefined') return false;
+      if (!enabled || silenced || typeof speechSynthesis === 'undefined' || typeof SpeechSynthesisUtterance === 'undefined') return false;
       try {
         const u = new SpeechSynthesisUtterance(text);
         u.rate = AUDIO_SPEECH_RATE;
@@ -363,6 +394,7 @@ export function createEngine() {
       ctx = null;
       enabled = false;
       mode = 'off';
+      silenced = false;
       liveHiss = null;
       if (liveTimer) clearInterval(liveTimer);
       liveTimer = null;
