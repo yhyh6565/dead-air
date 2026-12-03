@@ -50,6 +50,8 @@ export interface GameStore extends State {
   /** v6 M3: replayed spells this shift, and Theo lines posted for them. */
   echoes: number;
   echoLines: number;
+  /** Shift clock minute at which a wrong letter first aired (null before). Lets the desk delay Vic's one chat reaction. */
+  wrongAiredAt: number | null;
   /** v7: attempts to scroll back up the inbox this shift (note nd04). Kept by retry, cleared by newShift. */
   scrollUps: number;
 
@@ -108,6 +110,7 @@ function fresh(persona: Persona = defaultPersona()) {
     /** Chat replies by line key. In the store so closing Chat cannot ask (and count) the name twice. */
     chatReplies: {} as Record<string, string>,
     scrollUps: 0,
+    wrongAiredAt: null as number | null,
   };
 }
 
@@ -170,6 +173,7 @@ export const useGame = create<GameStore>()((set, get) => {
       const who = R.nextContaminated(prev.contam.map((c) => c.who));
       if (who) v6.contam = [...prev.contam, { who, elapsed: 0 }];
     }
+    if (prev.wrongAiredAt === null && next.aired.some((id) => NOT_REAL.has(id))) v6.wrongAiredAt = next.clock;
     set({ ...next, queued, stamps, ...v6, ...onActChange(prev, next, { queued, stamps }) });
   };
 
@@ -244,7 +248,9 @@ export const useGame = create<GameStore>()((set, get) => {
       const reload = next.act >= 2 ? onActChange({ ...next, act: 0 } as State, next, { queued, stamps }) : {};
       const gone = g.goneAtActStart;
       const contam = g.contam.filter((c) => gone[c.who] !== undefined);
-      set({ ...next, queued, stamps, selected: null, rejected4B: false, ...reload, gone, contam, locked: false });
+      // A wrong letter aired before this act is long past: its chat reaction is due at once.
+      const wrongAiredAt = next.aired.some((id) => NOT_REAL.has(id)) ? 0 : null;
+      set({ ...next, queued, stamps, selected: null, rejected4B: false, ...reload, gone, contam, locked: false, wrongAiredAt });
     },
 
     newShift: () => set(fresh()),

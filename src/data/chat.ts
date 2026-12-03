@@ -19,6 +19,8 @@ export interface ChatLine {
   text: string; // may use {name}, {cat}, {desk}
   at?: number; // clock minute
   on?: ChatEvent;
+  /** Event lines only: shift-clock minutes to wait after the event (about 20 to 40 s on air). */
+  delayMin?: number;
   /** Direct message instead of the channel. */
   dm?: boolean;
   /** This line asks the desk's name (rule R6). The desk shows a reply box after it. */
@@ -40,7 +42,7 @@ export const CHAT: ChatLine[] = [
   { id: 'C1-theo-signal', from: 'Theo', at: 38, text: 'Odd. The meter says we have one more listener than the transmitter does.' },
   { id: 'C2-dana-onair', from: 'Dana', on: 'onair', text: "We're live. Keep it moving." },
   { id: 'C2-dana-deadair', from: 'Dana', on: 'firstDeadAir', text: "That happens. Nobody noticed. Try to keep the slot filled, that's all." },
-  { id: 'C2-vic-wrong', from: 'Vic', on: 'firstWrongAired', text: 'Oh, that was a nice one. Thank you. More like that, if you have them.' },
+  { id: 'C2-vic-wrong', from: 'Vic', on: 'firstWrongAired', delayMin: 10, text: 'Oh, that was a nice one. Thank you. More like that, if you have them.' },
   { id: 'C2-theo-hiss', from: 'Theo', at: 82, text: 'Carrier has a hiss on it I did not put there. It is gone when I check.' },
   { id: 'C2-theo-count', from: 'Theo', at: 104, text: "Listener count just went up by one and I can't find where it came from." },
   { id: 'C3-dana-busy', from: 'Dana', on: 'act3', text: "Can't talk, the phones are lit. Slot, please." },

@@ -9,22 +9,22 @@ import { ROOMS, type NoteId, type RoomId } from './desktopTypes';
 
 const ACT1_IDS = new Set(ACT1_LETTERS.map((l) => l.id));
 
-type Src = Pick<GameStore, 'phase' | 'act' | 'clock' | 'log' | 'aired' | 'rejected'>;
+type Src = Pick<GameStore, 'phase' | 'act' | 'clock' | 'log' | 'aired' | 'rejected'> & { wrongAiredAt?: number | null };
 
 /** Events the desk can see in the store. firstReject: a rejected letter that is not an Act 1 letter, so it arrived on air. */
-function happened(g: Src, e: ChatEvent): boolean {
+function happened(g: Src, e: ChatEvent, delayMin = 0): boolean {
   switch (e) {
     case 'signin': return g.phase === 'desk';
     case 'onair': return g.act >= 2;
     case 'act3': return g.act >= 3;
     case 'act4': return g.act === 4;
     case 'firstDeadAir': return g.log.deadAirCount >= 1;
-    case 'firstWrongAired': return g.aired.some((id) => NOT_REAL.has(id));
+    case 'firstWrongAired': return g.aired.some((id) => NOT_REAL.has(id)) && g.clock >= (g.wrongAiredAt ?? -Infinity) + delayMin;
     case 'firstReject': return g.act >= 2 && g.rejected.some((id) => !ACT1_IDS.has(id));
   }
 }
 
-export const due = (g: Src, l: ChatLine) => (l.at !== undefined && l.at <= g.clock) || (l.on !== undefined && happened(g, l.on));
+export const due = (g: Src, l: ChatLine) => (l.at !== undefined && l.at <= g.clock) || (l.on !== undefined && happened(g, l.on, l.delayMin));
 
 /** Scripted lines due now (file cards are not here: they show once their note is delivered, from useDesktop). A deactivated colleague keeps only the lines they had said before they went. */
 export function visibleScripted(g: Src & Pick<GameStore, 'gone'>): ChatLine[] {

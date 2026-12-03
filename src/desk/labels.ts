@@ -5,6 +5,7 @@ export const LABELS = {
   reject: 'Reject',
   nextOnAir: 'Next on air',
   emptySlot: 'Empty',
+  nowReading: 'Now reading',
   pullBack: 'Pull back',
   signOut: 'Sign out',
   noLetter: 'Select a letter from the inbox.',

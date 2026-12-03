@@ -7,7 +7,7 @@ R1. The Desk window shall show the letter log (left), the letter with the Next-o
 R2. The desk shall not show any count, quota, segment or exposure value.
 R2a. The Desk window title shall read "Studio B · Letter desk · ND-NN", where NN is the current desk code.
 R2b. The clock wheel shall cover the 01:00-05:00 shift, show a hand at the shift clock and a red mark at 04:45, and be hidden from screen readers; the "Shift HH:MM" text shall stay.
-R2c. Each log row shall show the sent time (monospace), a read length (m:ss, from the line count), the sender, a status chip and the first line. Chips: New, Next (slot), Aired, Held. A chip shall never show whether a letter is wrong.
+R2c. Each log row shall show the sent time (monospace), a read length (m:ss, from the line count), the sender, a status chip and the first line. Chips: New, Next (slot), Aired, Held. The Aired chip shall look like the other chips, with no red judgement. A chip shall never show whether a letter is wrong.
 R2d. The slot shall show the bar's remaining seconds as m:ss next to the bar. For the last five seconds it shall turn red; it shall not change any timing.
 
 ## Letters
@@ -56,3 +56,6 @@ R28. While the meter is red, letter text in view shall break (text-effects Break
 
 ## Act 4
 R29. When Act 4 starts, the system shall place the 4B letter in view, stop the bar and the mic exposure, and show only Reject, Approve and (after Reject) Sign out.
+
+R2d. When a letter airs on air (Acts 2 and 3), the Desk shall show a caption that types out the letter as Vic reads it, using each line's hidden text where it has one, with {name} and {cat} filled. With reduced motion lines appear whole. The caption shall not take focus or block input.
+R2e. Vic's one chat reaction to the first wrong letter shall come about 20 to 40 s after it airs (10 shift minutes). In Act 3 the back-timer shall not pulse.
